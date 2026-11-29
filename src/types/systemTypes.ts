@@ -89,6 +89,7 @@ export interface AvailabilitySchedule {
 // Usuario del sistema. No tiene tabla en la base de datos (ver pendientes de la documentación) se genera de data del staff...
 export interface UserSystem {
     id: string;
+    idOrganization: string; // Tenant al que pertenece el usuario
     idHeadquarter: string[];
     name: string;
     lastName?: string;
@@ -104,6 +105,7 @@ export interface UserSystem {
 // Personal (tabla staff). Un solo rol y un solo estatus a la vez
 export interface Staff {
     id: string;
+    idOrganization: string; // Tenant al que pertenece el personal
     idHeadquarter: string[];
     name: string;
     lastName: string;
@@ -139,6 +141,7 @@ export type { Headquarters } from "./headquarters";
 // Servicios (tabla services)
 export interface Service {
     id: string;
+    idOrganization: string; // Tenant al que pertenece el servicio
     name: string;
     description?: string;
     price: number;
@@ -157,6 +160,7 @@ export interface HeadquartersService {
 // Clientes (tabla clients)
 export interface Client {
     id: string;
+    idOrganization: string; // Tenant al que pertenece el cliente
     idHeadquarter: string;
     name: string;
     lastName: string;
@@ -169,6 +173,7 @@ export interface Client {
 // Citas (tabla schedules)
 export interface Schedule {
     id: string;
+    idOrganization: string; // Tenant al que pertenece la cita
     idHeadquarter: string;
     idClient: string;
     idService: string;

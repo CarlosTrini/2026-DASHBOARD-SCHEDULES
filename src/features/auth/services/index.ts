@@ -19,6 +19,7 @@ export const AuthActionService = {
             // status ok
             return {
                 id: user?.id,
+                idOrganization: user?.idOrganization,
                 token: 'soy-un-token-fake',
                 idHeadquarter: user?.idHeadquarter,
                 name: user?.name,

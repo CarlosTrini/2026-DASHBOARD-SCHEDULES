@@ -15,6 +15,9 @@ import type {
 } from "@/types/headquarters"
 
 
+export const MOCK_ORGANIZATION_ID = "org_dental_sonrisas_01";
+export const MOCK_ORGANIZATION_ID_2 = "org_dental_chimuelos_02";
+
 export const mockDelay = (ms: number = 600) => new Promise(res => setTimeout(res, ms)); // Simula delay de red reutilizable
 
 
@@ -24,7 +27,10 @@ export const mockDelay = (ms: number = 600) => new Promise(res => setTimeout(res
 export const mockHeadquarters: Headquarters[] = [
     {
         id: "11111111-1111-4111-8111-111111111101",
+        idOrganization: MOCK_ORGANIZATION_ID,
         name: "Dental Sonrisas - Sede Centro",
+        status: "active",
+        image: "https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=600&q=80",
         cp: "06000",
         street: "Av. Juárez",
         number: "120",
@@ -37,7 +43,10 @@ export const mockHeadquarters: Headquarters[] = [
     },
     {
         id: "11111111-1111-4111-8111-111111111102",
+        idOrganization: MOCK_ORGANIZATION_ID,
         name: "Dental Sonrisas - Sede Del Valle",
+        status: "active",
+        image: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=600&q=80",
         cp: "03920",
         street: "Av. Insurgentes Sur",
         number: "1450",
@@ -50,7 +59,10 @@ export const mockHeadquarters: Headquarters[] = [
     },
     {
         id: "11111111-1111-4111-8111-111111111103",
+        idOrganization: MOCK_ORGANIZATION_ID,
         name: "Dental Sonrisas - Sede Polanco",
+        status: "active",
+        image: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=600&q=80",
         cp: "11560",
         street: "Av. Homero",
         number: "1420",
@@ -63,13 +75,30 @@ export const mockHeadquarters: Headquarters[] = [
     },
     {
         id: "11111111-1111-4111-8111-111111111104",
+        idOrganization: MOCK_ORGANIZATION_ID,
         name: "Dental Sonrisas - Sede Santa Fe",
+        status: "inactive",
+        image: "https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=600&q=80",
         cp: "05348",
         street: "Av. Vasco de Quiroga",
         number: "3800",
         city: "Ciudad de México",
         state: "CDMX",
         email: "santafe@dentalsonrisas.com",
+        phone: "5577778888",
+        whatsapp: "5215577778888",
+        createdAt: "2026-10-20T11:15:00.000Z",
+    },
+    {
+        id: "11111111-1111-4111-8111-111111133304",
+        idOrganization: MOCK_ORGANIZATION_ID_2,
+        name: "Dental Chimuelos - Sede iztapalapa",
+        cp: "05348",
+        street: "Av. tlahuac y ermita",
+        number: "3800",
+        city: "Ciudad de México",
+        state: "CDMX",
+        email: "iztapalapa@dentalchimuelos.com",
         phone: "5577778888",
         whatsapp: "5215577778888",
         createdAt: "2026-10-20T11:15:00.000Z",
@@ -82,6 +111,7 @@ export const mockHeadquarters: Headquarters[] = [
 export const mockStaff: Staff[] = [
     {
         id: "22222222-2222-4222-8222-22222222342201",
+        idOrganization: MOCK_ORGANIZATION_ID,
         idHeadquarter: [],
         name: "Empty",
         lastName: "Empty",
@@ -103,6 +133,7 @@ export const mockStaff: Staff[] = [
     },
     {
         id: "22222222-2222-4222-8222-222222222201",
+        idOrganization: MOCK_ORGANIZATION_ID,
         idHeadquarter: [
             "11111111-1111-4111-8111-111111111101",
             "11111111-1111-4111-8111-111111111103",
@@ -127,6 +158,7 @@ export const mockStaff: Staff[] = [
     },
     {
         id: "22222222-2222-4222-8222-222222222202",
+        idOrganization: MOCK_ORGANIZATION_ID,
         idHeadquarter: [
             "11111111-1111-4111-8111-111111111101",
         ],
@@ -157,6 +189,7 @@ export const mockStaff: Staff[] = [
     },
     {
         id: "22222222-2222-4222-8222-222222222203",
+        idOrganization: MOCK_ORGANIZATION_ID,
         idHeadquarter: [
             "11111111-1111-4111-8111-111111111101",
             "11111111-1111-4111-8111-111111111102",
@@ -181,6 +214,7 @@ export const mockStaff: Staff[] = [
     },
     {
         id: "22222222-2222-4222-8222-222222222204",
+        idOrganization: MOCK_ORGANIZATION_ID,
         idHeadquarter: [
             "11111111-1111-4111-8111-111111111101",
             "11111111-1111-4111-8111-111111111102",
@@ -208,6 +242,7 @@ export const mockStaff: Staff[] = [
     },
     {
         id: "22222222-2222-4222-8222-222222222205",
+        idOrganization: MOCK_ORGANIZATION_ID,
         idHeadquarter: [
             "11111111-1111-4111-8111-111111111101",
         ],
@@ -232,6 +267,7 @@ export const mockStaff: Staff[] = [
     },
     {
         id: "22222222-2222-4222-8222-222222222206",
+        idOrganization: MOCK_ORGANIZATION_ID,
         idHeadquarter: [
             "11111111-1111-4111-8111-111111111102",
         ],
@@ -255,6 +291,7 @@ export const mockStaff: Staff[] = [
     },
     {
         id: "22222222-2222-4222-8222-222222222207",
+        idOrganization: MOCK_ORGANIZATION_ID,
         idHeadquarter: [
             "11111111-1111-4111-8111-111111111102",
             "11111111-1111-4111-8111-111111111104",
@@ -280,6 +317,7 @@ export const mockStaff: Staff[] = [
     },
     {
         id: "22222222-2222-4222-8222-222222222208",
+        idOrganization: MOCK_ORGANIZATION_ID,
         idHeadquarter: [
             "11111111-1111-4111-8111-111111111101",
             "11111111-1111-4111-8111-111111111102",
@@ -304,6 +342,7 @@ export const mockStaff: Staff[] = [
     },
     {
         id: "22222222-2222-4222-8222-222222222209",
+        idOrganization: MOCK_ORGANIZATION_ID,
         idHeadquarter: [
             "11111111-1111-4111-8111-111111111102",
         ],
@@ -335,6 +374,7 @@ export const mockStaff: Staff[] = [
     },
     {
         id: "22222222-2222-4222-8222-222222222210",
+        idOrganization: MOCK_ORGANIZATION_ID,
         idHeadquarter: [
             "11111111-1111-4111-8111-111111111103",
             "11111111-1111-4111-8111-111111111104",
@@ -359,6 +399,7 @@ export const mockStaff: Staff[] = [
     },
     {
         id: "22222222-2222-4222-8222-222222222211",
+        idOrganization: MOCK_ORGANIZATION_ID,
         idHeadquarter: [
             "11111111-1111-4111-8111-111111111101",
         ],
@@ -382,6 +423,7 @@ export const mockStaff: Staff[] = [
     },
     {
         id: "22222222-2222-4222-8222-222222222212",
+        idOrganization: MOCK_ORGANIZATION_ID,
         idHeadquarter: [
             "11111111-1111-4111-8111-111111111102",
         ],
@@ -413,6 +455,7 @@ export const mockStaff: Staff[] = [
     },
     {
         id: "22222222-2222-4222-8222-222222222213",
+        idOrganization: MOCK_ORGANIZATION_ID,
         idHeadquarter: [
             "11111111-1111-4111-8111-111111111101",
             "11111111-1111-4111-8111-111111111103",
@@ -437,6 +480,7 @@ export const mockStaff: Staff[] = [
     },
     {
         id: "22222222-2222-4222-8222-222222222214",
+        idOrganization: MOCK_ORGANIZATION_ID,
         idHeadquarter: [
             "11111111-1111-4111-8111-111111111103",
             "11111111-1111-4111-8111-111111111104",
@@ -461,6 +505,7 @@ export const mockStaff: Staff[] = [
     },
     {
         id: "22222222-2222-4222-8222-222222222215",
+        idOrganization: MOCK_ORGANIZATION_ID,
         idHeadquarter: [
             "11111111-1111-4111-8111-111111111103",
         ],
@@ -485,6 +530,7 @@ export const mockStaff: Staff[] = [
     },
     {
         id: "22222222-2222-4222-8222-222222222216",
+        idOrganization: MOCK_ORGANIZATION_ID,
         idHeadquarter: [
             "11111111-1111-4111-8111-111111111104",
         ],
@@ -508,6 +554,7 @@ export const mockStaff: Staff[] = [
     },
     {
         id: "22222222-2222-4222-8222-222222222217",
+        idOrganization: MOCK_ORGANIZATION_ID,
         idHeadquarter: [
             "11111111-1111-4111-8111-111111111101",
             "11111111-1111-4111-8111-111111111102",
@@ -534,6 +581,7 @@ export const mockStaff: Staff[] = [
     },
     {
         id: "22222222-2222-4222-8222-222222222218",
+        idOrganization: MOCK_ORGANIZATION_ID,
         idHeadquarter: [
             "11111111-1111-4111-8111-111111111104",
         ],
@@ -574,6 +622,7 @@ export const mockStaff: Staff[] = [
 export const mockServices: Service[] = [
     {
         id: "33333333-3333-4333-8333-333333333301",
+        idOrganization: MOCK_ORGANIZATION_ID,
         name: "Consulta General",
         description: "Valoración inicial completa",
         price: 500,
@@ -583,6 +632,7 @@ export const mockServices: Service[] = [
     },
     {
         id: "33333333-3333-4333-8333-333333333302",
+        idOrganization: MOCK_ORGANIZATION_ID,
         name: "Sesión Especializada",
         description: "Atención profunda con seguimiento",
         price: 950,
@@ -592,6 +642,7 @@ export const mockServices: Service[] = [
     },
     {
         id: "33333333-3333-4333-8333-333333333303",
+        idOrganization: MOCK_ORGANIZATION_ID,
         name: "Paquete Express",
         description: "Revisión rápida de control",
         price: 300,
@@ -630,6 +681,7 @@ export const mockHeadquartersServices: HeadquartersService[] = [
 export const mockClients: Client[] = [
     {
         id: "44444444-4444-4444-8444-444444444401",
+        idOrganization: MOCK_ORGANIZATION_ID,
         idHeadquarter: "11111111-1111-4111-8111-111111111101",
         name: "Ana",
         lastName: "Gómez",
@@ -639,6 +691,7 @@ export const mockClients: Client[] = [
     },
     {
         id: "44444444-4444-4444-8444-444444444402",
+        idOrganization: MOCK_ORGANIZATION_ID,
         idHeadquarter: "11111111-1111-4111-8111-111111111101",
         name: "Diego",
         lastName: "Paredes",
@@ -648,6 +701,7 @@ export const mockClients: Client[] = [
     },
     {
         id: "44444444-4444-4444-8444-444444444403",
+        idOrganization: MOCK_ORGANIZATION_ID,
         idHeadquarter: "11111111-1111-4111-8111-111111111102",
         name: "Valeria",
         lastName: "Soto",
@@ -757,6 +811,7 @@ export const mockAvailabilitySchedule: AvailabilitySchedule = {
 export const mockSchedules: Schedule[] = [
     {
         id: "55555555-5555-4555-8555-555555555501",
+        idOrganization: MOCK_ORGANIZATION_ID,
         idHeadquarter: "11111111-1111-4111-8111-111111111101",
         idClient: "44444444-4444-4444-8444-444444444401",
         idService: "33333333-3333-4333-8333-333333333301",
@@ -768,6 +823,7 @@ export const mockSchedules: Schedule[] = [
     },
     {
         id: "55555555-5555-4555-8555-555555555502",
+        idOrganization: MOCK_ORGANIZATION_ID,
         idHeadquarter: "11111111-1111-4111-8111-111111111101",
         idClient: "44444444-4444-4444-8444-444444444402",
         idService: "33333333-3333-4333-8333-333333333302",
@@ -779,6 +835,7 @@ export const mockSchedules: Schedule[] = [
     },
     {
         id: "55555555-5555-4555-8555-555555555503",
+        idOrganization: MOCK_ORGANIZATION_ID,
         idHeadquarter: "11111111-1111-4111-8111-111111111102",
         idClient: "44444444-4444-4444-8444-444444444403",
         idService: "33333333-3333-4333-8333-333333333303",

@@ -6,6 +6,25 @@ import { mockDelay, mockHeadquarters } from "@/utils/fakeData";
 
 export const HeadquartersActionService = {
 
+    getAllHqByIdOrg: async (idOrg: string): Promise<Headquarters[]> => {
+
+        try {
+            await mockDelay();
+
+            if (!idOrg) throw new Error('El id de la organización es necesario');
+
+            const hqsFounded = mockHeadquarters.filter(hq => hq.idOrganization == idOrg);
+
+            if (!hqsFounded) throw new Error('No se encontro la sede con el id proporcionado')
+
+            return hqsFounded;
+
+        } catch (error) {
+            console.error('getHqByIdOrg', error)
+            throw error;
+        }
+    },
+
     getHqsById: async (idHq: string): Promise<Headquarters> => {
         try {
 

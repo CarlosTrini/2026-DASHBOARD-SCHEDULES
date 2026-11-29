@@ -1,0 +1,430 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="2400" height="1600" viewBox="0 0 2400 1600" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style>
+      .title { font-family: Inter, system-ui, sans-serif; font-weight: 800; font-size: 26px; fill: #FFFFFF; }
+      .subtitle { font-family: Inter, system-ui, sans-serif; font-weight: 500; font-size: 14px; fill: #94A3B8; }
+      .table-title { font-family: Inter, system-ui, sans-serif; font-weight: 700; font-size: 16px; fill: #FFFFFF; }
+      .table-type { font-family: Inter, system-ui, sans-serif; font-weight: 500; font-size: 11px; fill: #94A3B8; }
+      .col-name { font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; font-weight: 600; fill: #F1F5F9; }
+      .col-type { font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12px; font-weight: 400; fill: #64748B; }
+      .badge-pk { font-family: Inter, system-ui, sans-serif; font-weight: 700; font-size: 10px; fill: #F59E0B; }
+      .badge-fk { font-family: Inter, system-ui, sans-serif; font-weight: 700; font-size: 10px; fill: #38BDF8; }
+      .badge-tenant { font-family: Inter, system-ui, sans-serif; font-weight: 700; font-size: 10px; fill: #A855F7; }
+      .note-title { font-family: Inter, system-ui, sans-serif; font-weight: 700; font-size: 15px; fill: #F8FAFC; }
+      .note-text { font-family: Inter, system-ui, sans-serif; font-size: 13px; fill: #94A3B8; line-height: 1.5; }
+      .card-bg { fill: #0F172A; stroke: #334155; stroke-width: 1.5; rx: 14px; }
+      .row-divider { stroke: #1E293B; stroke-width: 1; }
+    </style>
+
+    <!-- Gradiente de fondo del lienzo -->
+    <linearGradient id="canvasBg" x1="0" y1="0" x2="2400" y2="1600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090D16"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+
+    <!-- Sombra de tarjetas -->
+    <filter id="cardShadow" x="-10" y="-10" width="380" height="500" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#000000" flood-opacity="0.4"/>
+    </filter>
+
+    <!-- Marcadores para conectores de relación -->
+    <marker id="crowMany" viewBox="0 0 16 16" refX="14" refY="8" markerWidth="12" markerHeight="12" orient="auto-start-reverse">
+      <path d="M2 2L14 8L2 14M14 2V14" stroke="#60A5FA" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </marker>
+    <marker id="oneOne" viewBox="0 0 16 16" refX="2" refY="8" markerWidth="10" markerHeight="10" orient="auto">
+      <circle cx="8" cy="8" r="4" fill="#3B82F6"/>
+    </marker>
+  </defs>
+
+  <!-- 1. LIENZO DE FONDO (CANVAS) -->
+  <rect width="2400" height="1600" fill="url(#canvasBg)"/>
+
+  <!-- Cuadrícula sutil de fondo (Grid) -->
+  <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+    <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1E293B" stroke-width="0.75" stroke-opacity="0.4"/>
+  </pattern>
+  <rect width="2400" height="1600" fill="url(#grid)"/>
+
+  <!-- ======================================================== -->
+  <!-- HEADER & TÍTULO PRINCIPAL (PARA FIGMA)                  -->
+  <!-- ======================================================== -->
+  <g transform="translate(80, 60)">
+    <rect width="72" height="72" rx="20" fill="#3B82F6" fill-opacity="0.15" stroke="#3B82F6" stroke-width="1.5"/>
+    <path d="M24 36H48M36 24V48" stroke="#38BDF8" stroke-width="4" stroke-linecap="round"/>
+    <text x="94" y="32" class="title">Esquema de Base de Datos SaaS Multi-Tenant</text>
+    <text x="94" y="58" class="subtitle">Modelo Entidad-Relación (ERD) • Arquitectura Multi-Sede • Formas Normales (1FN - BCNF)</text>
+    
+    <!-- Leyendas / Indicadores -->
+    <g transform="translate(1400, 10)">
+      <rect width="760" height="60" rx="12" fill="#1E293B" fill-opacity="0.7" stroke="#334155" stroke-width="1"/>
+      <circle cx="28" cy="30" r="6" fill="#F59E0B"/>
+      <text x="42" y="34" class="col-name" font-size="12">PK (Primary Key)</text>
+      
+      <circle cx="190" cy="30" r="6" fill="#38BDF8"/>
+      <text x="204" y="34" class="col-name" font-size="12">FK (Foreign Key)</text>
+      
+      <circle cx="340" cy="30" r="6" fill="#A855F7"/>
+      <text x="354" y="34" class="col-name" font-size="12">Tenant Isolation (idOrganization)</text>
+
+      <path d="M570 30L630 30" stroke="#60A5FA" stroke-width="2" marker-end="url(#crowMany)"/>
+      <text x="640" y="34" class="col-name" font-size="12">Relación 1 a N (1:N)</text>
+    </g>
+  </g>
+
+  <!-- ======================================================== -->
+  <!-- TABLA 1: ORGANIZATIONS (TENANT RAÍZ)                     -->
+  <!-- ======================================================== -->
+  <g id="table-organizations" transform="translate(1000, 180)">
+    <rect width="360" height="280" class="card-bg" stroke="#8B5CF6"/>
+    <path d="M0 14C0 6.268 6.268 0 14 0H346C353.732 0 360 6.268 360 14V50H0V14Z" fill="#6D28D9"/>
+    <text x="20" y="32" class="table-title">🏢 organizations (Tenants)</text>
+    <text x="280" y="32" class="table-type">Root Table</text>
+    
+    <!-- Columnas -->
+    <text x="20" y="80" class="col-name"><tspan class="badge-pk">[PK] </tspan>id</text>
+    <text x="260" y="80" class="col-type">UUID</text>
+    <line x1="20" y1="95" x2="340" y2="95" class="row-divider"/>
+
+    <text x="20" y="120" class="col-name">name</text>
+    <text x="260" y="120" class="col-type">VARCHAR(120)</text>
+    <line x1="20" y1="135" x2="340" y2="135" class="row-divider"/>
+
+    <text x="20" y="160" class="col-name">slug</text>
+    <text x="260" y="160" class="col-type">VARCHAR(60) UNIQ</text>
+    <line x1="20" y1="175" x2="340" y2="175" class="row-divider"/>
+
+    <text x="20" y="200" class="col-name">plan</text>
+    <text x="260" y="200" class="col-type">VARCHAR(20)</text>
+    <line x1="20" y1="215" x2="340" y2="215" class="row-divider"/>
+
+    <text x="20" y="240" class="col-name">status</text>
+    <text x="260" y="240" class="col-type">VARCHAR(20)</text>
+    <line x1="20" y1="255" x2="340" y2="255" class="row-divider"/>
+  </g>
+
+  <!-- ======================================================== -->
+  <!-- TABLA 2: HEADQUARTERS (SEDES FÍSICAS)                   -->
+  <!-- ======================================================== -->
+  <g id="table-headquarters" transform="translate(540, 520)">
+    <rect width="360" height="340" class="card-bg" stroke="#3B82F6"/>
+    <path d="M0 14C0 6.268 6.268 0 14 0H346C353.732 0 360 6.268 360 14V50H0V14Z" fill="#1D4ED8"/>
+    <text x="20" y="32" class="table-title">📍 headquarters (Sucursales)</text>
+    
+    <text x="20" y="80" class="col-name"><tspan class="badge-pk">[PK] </tspan>id</text>
+    <text x="260" y="80" class="col-type">UUID</text>
+    <line x1="20" y1="95" x2="340" y2="95" class="row-divider"/>
+
+    <text x="20" y="120" class="col-name"><tspan class="badge-tenant">[TENANT] </tspan>id_organization</text>
+    <text x="260" y="120" class="col-type">UUID (FK)</text>
+    <line x1="20" y1="135" x2="340" y2="135" class="row-divider"/>
+
+    <text x="20" y="160" class="col-name">name</text>
+    <text x="260" y="160" class="col-type">VARCHAR(100)</text>
+    <line x1="20" y1="175" x2="340" y2="175" class="row-divider"/>
+
+    <text x="20" y="200" class="col-name">address</text>
+    <text x="260" y="200" class="col-type">VARCHAR(200)</text>
+    <line x1="20" y1="215" x2="340" y2="215" class="row-divider"/>
+
+    <text x="20" y="240" class="col-name">phone</text>
+    <text x="260" y="240" class="col-type">VARCHAR(25)</text>
+    <line x1="20" y1="255" x2="340" y2="255" class="row-divider"/>
+
+    <text x="20" y="280" class="col-name">status</text>
+    <text x="260" y="280" class="col-type">VARCHAR(20)</text>
+    <line x1="20" y1="295" x2="340" y2="295" class="row-divider"/>
+
+    <text x="20" y="320" class="col-name">created_at</text>
+    <text x="260" y="320" class="col-type">TIMESTAMP</text>
+  </g>
+
+  <!-- ======================================================== -->
+  <!-- TABLA 3: STAFF (PERSONAL / USUARIOS)                     -->
+  <!-- ======================================================== -->
+  <g id="table-staff" transform="translate(1460, 520)">
+    <rect width="360" height="380" class="card-bg" stroke="#3B82F6"/>
+    <path d="M0 14C0 6.268 6.268 0 14 0H346C353.732 0 360 6.268 360 14V50H0V14Z" fill="#1D4ED8"/>
+    <text x="20" y="32" class="table-title">👥 staff (Colaboradores)</text>
+    
+    <text x="20" y="80" class="col-name"><tspan class="badge-pk">[PK] </tspan>id</text>
+    <text x="260" y="80" class="col-type">UUID</text>
+    <line x1="20" y1="95" x2="340" y2="95" class="row-divider"/>
+
+    <text x="20" y="120" class="col-name"><tspan class="badge-tenant">[TENANT] </tspan>id_organization</text>
+    <text x="260" y="120" class="col-type">UUID (FK)</text>
+    <line x1="20" y1="135" x2="340" y2="135" class="row-divider"/>
+
+    <text x="20" y="160" class="col-name">name</text>
+    <text x="260" y="160" class="col-type">VARCHAR(60)</text>
+    <line x1="20" y1="175" x2="340" y2="175" class="row-divider"/>
+
+    <text x="20" y="200" class="col-name">last_name</text>
+    <text x="260" y="200" class="col-type">VARCHAR(60)</text>
+    <line x1="20" y1="215" x2="340" y2="215" class="row-divider"/>
+
+    <text x="20" y="240" class="col-name">email</text>
+    <text x="260" y="240" class="col-type">VARCHAR(120)</text>
+    <line x1="20" y1="255" x2="340" y2="255" class="row-divider"/>
+
+    <text x="20" y="280" class="col-name">role</text>
+    <text x="260" y="280" class="col-type">VARCHAR(25)</text>
+    <line x1="20" y1="295" x2="340" y2="295" class="row-divider"/>
+
+    <text x="20" y="320" class="col-name">status</text>
+    <text x="260" y="320" class="col-type">VARCHAR(20)</text>
+    <line x1="20" y1="335" x2="340" y2="335" class="row-divider"/>
+
+    <text x="20" y="360" class="col-name">created_at</text>
+    <text x="260" y="360" class="col-type">TIMESTAMP</text>
+  </g>
+
+  <!-- ======================================================== -->
+  <!-- TABLA 4: PIVOTE STAFF_HEADQUARTERS (RELACIÓN N:M 1FN)    -->
+  <!-- ======================================================== -->
+  <g id="table-staff-headquarters" transform="translate(1000, 600)">
+    <rect width="360" height="200" class="card-bg" stroke="#06B6D4"/>
+    <path d="M0 14C0 6.268 6.268 0 14 0H346C353.732 0 360 6.268 360 14V50H0V14Z" fill="#0891B2"/>
+    <text x="20" y="32" class="table-title">🔗 staff_headquarters (1FN: N:M)</text>
+    
+    <text x="20" y="80" class="col-name"><tspan class="badge-pk">[PK]</tspan><tspan class="badge-fk">[FK] </tspan>id_staff</text>
+    <text x="260" y="80" class="col-type">UUID</text>
+    <line x1="20" y1="95" x2="340" y2="95" class="row-divider"/>
+
+    <text x="20" y="120" class="col-name"><tspan class="badge-pk">[PK]</tspan><tspan class="badge-fk">[FK] </tspan>id_headquarter</text>
+    <text x="260" y="120" class="col-type">UUID</text>
+    <line x1="20" y1="135" x2="340" y2="135" class="row-divider"/>
+
+    <text x="20" y="160" class="col-name">assigned_at</text>
+    <text x="260" y="160" class="col-type">TIMESTAMP</text>
+  </g>
+
+  <!-- ======================================================== -->
+  <!-- TABLA 5: SERVICES (SERVICIOS DEL NEGOCIO)                -->
+  <!-- ======================================================== -->
+  <g id="table-services" transform="translate(80, 520)">
+    <rect width="360" height="300" class="card-bg" stroke="#10B981"/>
+    <path d="M0 14C0 6.268 6.268 0 14 0H346C353.732 0 360 6.268 360 14V50H0V14Z" fill="#059669"/>
+    <text x="20" y="32" class="table-title">💼 services (Catálogo Servicios)</text>
+    
+    <text x="20" y="80" class="col-name"><tspan class="badge-pk">[PK] </tspan>id</text>
+    <text x="260" y="80" class="col-type">UUID</text>
+    <line x1="20" y1="95" x2="340" y2="95" class="row-divider"/>
+
+    <text x="20" y="120" class="col-name"><tspan class="badge-tenant">[TENANT] </tspan>id_organization</text>
+    <text x="260" y="120" class="col-type">UUID (FK)</text>
+    <line x1="20" y1="135" x2="340" y2="135" class="row-divider"/>
+
+    <text x="20" y="160" class="col-name">name</text>
+    <text x="260" y="160" class="col-type">VARCHAR(100)</text>
+    <line x1="20" y1="175" x2="340" y2="175" class="row-divider"/>
+
+    <text x="20" y="200" class="col-name">price</text>
+    <text x="260" y="200" class="col-type">DECIMAL(10,2)</text>
+    <line x1="20" y1="215" x2="340" y2="215" class="row-divider"/>
+
+    <text x="20" y="240" class="col-name">duration_minutes</text>
+    <text x="260" y="240" class="col-type">INT</text>
+    <line x1="20" y1="255" x2="340" y2="255" class="row-divider"/>
+
+    <text x="20" y="280" class="col-name">available</text>
+    <text x="260" y="280" class="col-type">BOOLEAN</text>
+  </g>
+
+  <!-- ======================================================== -->
+  <!-- TABLA 6: CLIENTS (PACIENTES / CLIENTES)                  -->
+  <!-- ======================================================== -->
+  <g id="table-clients" transform="translate(1940, 520)">
+    <rect width="360" height="300" class="card-bg" stroke="#F59E0B"/>
+    <path d="M0 14C0 6.268 6.268 0 14 0H346C353.732 0 360 6.268 360 14V50H0V14Z" fill="#D97706"/>
+    <text x="20" y="32" class="table-title">🧑‍💼 clients (Clientes / Pacientes)</text>
+    
+    <text x="20" y="80" class="col-name"><tspan class="badge-pk">[PK] </tspan>id</text>
+    <text x="260" y="80" class="col-type">UUID</text>
+    <line x1="20" y1="95" x2="340" y2="95" class="row-divider"/>
+
+    <text x="20" y="120" class="col-name"><tspan class="badge-tenant">[TENANT] </tspan>id_organization</text>
+    <text x="260" y="120" class="col-type">UUID (FK)</text>
+    <line x1="20" y1="135" x2="340" y2="135" class="row-divider"/>
+
+    <text x="20" y="160" class="col-name">name</text>
+    <text x="260" y="160" class="col-type">VARCHAR(60)</text>
+    <line x1="20" y1="175" x2="340" y2="175" class="row-divider"/>
+
+    <text x="20" y="200" class="col-name">email</text>
+    <text x="260" y="200" class="col-type">VARCHAR(120)</text>
+    <line x1="20" y1="215" x2="340" y2="215" class="row-divider"/>
+
+    <text x="20" y="240" class="col-name">phone</text>
+    <text x="260" y="240" class="col-type">VARCHAR(25)</text>
+    <line x1="20" y1="255" x2="340" y2="255" class="row-divider"/>
+
+    <text x="20" y="280" class="col-name">created_at</text>
+    <text x="260" y="280" class="col-type">TIMESTAMP</text>
+  </g>
+
+  <!-- ======================================================== -->
+  <!-- TABLA 7: AVAILABILITY & SLOTS (HORARIOS Y TURNOS 2FN)   -->
+  <!-- ======================================================== -->
+  <g id="table-availability" transform="translate(80, 960)">
+    <rect width="360" height="260" class="card-bg" stroke="#06B6D4"/>
+    <path d="M0 14C0 6.268 6.268 0 14 0H346C353.732 0 360 6.268 360 14V50H0V14Z" fill="#0891B2"/>
+    <text x="20" y="32" class="table-title">📅 availability (Horario Semanal)</text>
+    
+    <text x="20" y="80" class="col-name"><tspan class="badge-pk">[PK] </tspan>id</text>
+    <text x="260" y="80" class="col-type">UUID</text>
+    <line x1="20" y1="95" x2="340" y2="95" class="row-divider"/>
+
+    <text x="20" y="120" class="col-name"><tspan class="badge-fk">[FK] </tspan>id_headquarter</text>
+    <text x="260" y="120" class="col-type">UUID</text>
+    <line x1="20" y1="135" x2="340" y2="135" class="row-divider"/>
+
+    <text x="20" y="160" class="col-name">day_of_week</text>
+    <text x="260" y="160" class="col-type">VARCHAR(10)</text>
+    <line x1="20" y1="175" x2="340" y2="175" class="row-divider"/>
+
+    <text x="20" y="200" class="col-name">status</text>
+    <text x="260" y="200" class="col-type">open|closed</text>
+  </g>
+
+  <g id="table-availability-slots" transform="translate(540, 960)">
+    <rect width="360" height="260" class="card-bg" stroke="#06B6D4"/>
+    <path d="M0 14C0 6.268 6.268 0 14 0H346C353.732 0 360 6.268 360 14V50H0V14Z" fill="#0891B2"/>
+    <text x="20" y="32" class="table-title">⏱️ availability_slots (Bloques 2FN)</text>
+    
+    <text x="20" y="80" class="col-name"><tspan class="badge-pk">[PK] </tspan>id</text>
+    <text x="260" y="80" class="col-type">UUID</text>
+    <line x1="20" y1="95" x2="340" y2="95" class="row-divider"/>
+
+    <text x="20" y="120" class="col-name"><tspan class="badge-fk">[FK] </tspan>id_availability</text>
+    <text x="260" y="120" class="col-type">UUID</text>
+    <line x1="20" y1="135" x2="340" y2="135" class="row-divider"/>
+
+    <text x="20" y="160" class="col-name">start_time</text>
+    <text x="260" y="160" class="col-type">TIME (HH:mm)</text>
+    <line x1="20" y1="175" x2="340" y2="175" class="row-divider"/>
+
+    <text x="20" y="200" class="col-name">end_time</text>
+    <text x="260" y="200" class="col-type">TIME (HH:mm)</text>
+    <line x1="20" y1="215" x2="340" y2="215" class="row-divider"/>
+
+    <text x="20" y="240" class="col-name">is_available</text>
+    <text x="260" y="240" class="col-type">BOOLEAN</text>
+  </g>
+
+  <!-- ======================================================== -->
+  <!-- TABLA 8: SCHEDULES (CITAS / AGENDA PRINCIPAL 3FN)        -->
+  <!-- ======================================================== -->
+  <g id="table-schedules" transform="translate(1100, 960)">
+    <rect width="400" height="460" class="card-bg" stroke="#E11D48" stroke-width="2"/>
+    <path d="M0 14C0 6.268 6.268 0 14 0H386C393.732 0 400 6.268 400 14V50H0V14Z" fill="#BE123C"/>
+    <text x="20" y="32" class="table-title">📌 schedules (Agenda &amp; Citas 3FN)</text>
+    
+    <text x="20" y="80" class="col-name"><tspan class="badge-pk">[PK] </tspan>id</text>
+    <text x="300" y="80" class="col-type">UUID</text>
+    <line x1="20" y1="95" x2="380" y2="95" class="row-divider"/>
+
+    <text x="20" y="120" class="col-name"><tspan class="badge-tenant">[TENANT] </tspan>id_organization</text>
+    <text x="300" y="120" class="col-type">UUID (FK)</text>
+    <line x1="20" y1="135" x2="380" y2="135" class="row-divider"/>
+
+    <text x="20" y="160" class="col-name"><tspan class="badge-fk">[FK] </tspan>id_headquarter</text>
+    <text x="300" y="160" class="col-type">UUID</text>
+    <line x1="20" y1="175" x2="380" y2="175" class="row-divider"/>
+
+    <text x="20" y="200" class="col-name"><tspan class="badge-fk">[FK] </tspan>id_client</text>
+    <text x="300" y="200" class="col-type">UUID</text>
+    <line x1="20" y1="215" x2="380" y2="215" class="row-divider"/>
+
+    <text x="20" y="240" class="col-name"><tspan class="badge-fk">[FK] </tspan>id_service</text>
+    <text x="300" y="240" class="col-type">UUID</text>
+    <line x1="20" y1="255" x2="380" y2="255" class="row-divider"/>
+
+    <text x="20" y="280" class="col-name"><tspan class="badge-fk">[FK] </tspan>id_staff</text>
+    <text x="300" y="280" class="col-type">UUID</text>
+    <line x1="20" y1="295" x2="380" y2="295" class="row-divider"/>
+
+    <text x="20" y="320" class="col-name">status</text>
+    <text x="300" y="320" class="col-type">pending|confirmed...</text>
+    <line x1="20" y1="335" x2="380" y2="335" class="row-divider"/>
+
+    <text x="20" y="360" class="col-name">start_at</text>
+    <text x="300" y="360" class="col-type">TIMESTAMP</text>
+    <line x1="20" y1="375" x2="380" y2="375" class="row-divider"/>
+
+    <text x="20" y="400" class="col-name">end_at</text>
+    <text x="300" y="400" class="col-type">TIMESTAMP</text>
+    <line x1="20" y1="415" x2="380" y2="415" class="row-divider"/>
+
+    <text x="20" y="440" class="col-name">notes</text>
+    <text x="300" y="440" class="col-type">TEXT</text>
+  </g>
+
+  <!-- ======================================================== -->
+  <!-- LÍNEAS DE CONEXIÓN ENTRE TABLAS (RELACIONES 1:N Y N:M)   -->
+  <!-- ======================================================== -->
+  <g id="connectors" opacity="0.85">
+    <!-- organizations -> headquarters (1:N) -->
+    <path d="M1000 320C720 320 720 440 720 520" stroke="#8B5CF6" stroke-width="2" fill="none" marker-end="url(#crowMany)"/>
+
+    <!-- organizations -> staff (1:N) -->
+    <path d="M1360 320C1640 320 1640 440 1640 520" stroke="#8B5CF6" stroke-width="2" fill="none" marker-end="url(#crowMany)"/>
+
+    <!-- organizations -> services (1:N) -->
+    <path d="M1000 240C260 240 260 420 260 520" stroke="#8B5CF6" stroke-width="2" fill="none" marker-end="url(#crowMany)"/>
+
+    <!-- organizations -> clients (1:N) -->
+    <path d="M1360 240C2120 240 2120 420 2120 520" stroke="#8B5CF6" stroke-width="2" fill="none" marker-end="url(#crowMany)"/>
+
+    <!-- headquarters <-> staff_headquarters (N:M 1FN) -->
+    <path d="M900 680L1000 680" stroke="#38BDF8" stroke-width="2.5" fill="none" marker-end="url(#crowMany)"/>
+
+    <!-- staff <-> staff_headquarters (N:M 1FN) -->
+    <path d="M1460 680L1360 680" stroke="#38BDF8" stroke-width="2.5" fill="none" marker-end="url(#crowMany)"/>
+
+    <!-- headquarters -> availability (1:N) -->
+    <path d="M600 860C600 910 260 910 260 960" stroke="#06B6D4" stroke-width="2" fill="none" marker-end="url(#crowMany)"/>
+
+    <!-- availability -> availability_slots (1:N 2FN) -->
+    <path d="M440 1080L540 1080" stroke="#06B6D4" stroke-width="2" fill="none" marker-end="url(#crowMany)"/>
+
+    <!-- headquarters -> schedules (1:N) -->
+    <path d="M800 860C800 920 1100 920 1100 1080" stroke="#3B82F6" stroke-width="2" fill="none" marker-end="url(#crowMany)"/>
+
+    <!-- staff -> schedules (1:N) -->
+    <path d="M1640 900C1640 1020 1500 1020 1500 1080" stroke="#3B82F6" stroke-width="2" fill="none" marker-end="url(#crowMany)"/>
+
+    <!-- clients -> schedules (1:N) -->
+    <path d="M2120 820C2120 1080 1560 1080 1500 1160" stroke="#F59E0B" stroke-width="2" fill="none" marker-end="url(#crowMany)"/>
+  </g>
+
+  <!-- ======================================================== -->
+  <!-- BLOQUE DE COMENTARIOS Y EXPLICACIÓN DE FORMAS NORMALES    -->
+  <!-- ======================================================== -->
+  <g id="notes-panel" transform="translate(1620, 960)">
+    <rect width="680" height="460" rx="16" fill="#1E293B" stroke="#334155" stroke-width="1.5"/>
+    <rect width="680" height="48" rx="16" fill="#334155" fill-opacity="0.6"/>
+    <text x="24" y="32" class="note-title">💡 Reglas de Normalización &amp; Multi-Tenant</text>
+
+    <!-- 1FN -->
+    <text x="24" y="80" class="col-name" fill="#38BDF8">1FN (Primera Forma Normal - Atomicidad &amp; Arrays):</text>
+    <text x="24" y="104" class="note-text">• En BD Relacional NO se guardan arrays como idHeadquarter: [id1, id2].</text>
+    <text x="24" y="126" class="note-text">• Se crea la tabla pivote staff_headquarters con clave compuesta (id_staff, id_headquarter).</text>
+
+    <!-- 2FN -->
+    <text x="24" y="165" class="col-name" fill="#38BDF8">2FN (Segunda Forma Normal - Dependencia Total):</text>
+    <text x="24" y="189" class="note-text">• Separamos availability (días de semana) de availability_slots (turnos).</text>
+    <text x="24" y="211" class="note-text">• Cada turno depende enteramente de su slot específico y no del día genérico.</text>
+
+    <!-- 3FN -->
+    <text x="24" y="250" class="col-name" fill="#38BDF8">3FN (Tercera Forma Normal - Cero Dependencias Transitivas):</text>
+    <text x="24" y="274" class="note-text">• En schedules (citas) NO guardamos el nombre del cliente ni el precio del servicio.</text>
+    <text x="24" y="296" class="note-text">• Solo guardamos id_client e id_service para evitar inconsistencias si el cliente cambia de nombre.</text>
+
+    <!-- BCNF / Multi-Tenant Isolation -->
+    <text x="24" y="335" class="col-name" fill="#A855F7">BCNF &amp; Aislamiento Multi-Tenant (Tenant Isolation):</text>
+    <text x="24" y="359" class="note-text">• Cada tabla transaccional lleva id_organization indexado.</text>
+    <text x="24" y="381" class="note-text">• Índice Compuesto Clave: INDEX (id_organization, id) en todas las tablas.</text>
+    <text x="24" y="403" class="note-text">• Garantiza que el query nunca se filtre hacia otra empresa (Data Leak Prevention).</text>
+  </g>
+</svg>

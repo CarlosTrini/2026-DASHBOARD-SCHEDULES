@@ -1,4 +1,5 @@
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import HeadquartersCards from "./components/HeadquartersCards";
 
 const HeadquartersView = () => {
     return (
@@ -7,12 +8,9 @@ const HeadquartersView = () => {
                 <div className="shrink-0">
                     <PageBreadcrumb pageTitle="Administración de Sedes" />
                 </div>
-                {/* <div className="shrink-0">
-                    <Metrics />
+                <div className="flex-1 min-h-0 flex flex-col overflow-hidden mt-2 sm:mt-3">
+                    <HeadquartersCards />
                 </div>
-                <div className="flex-1 min-h-0 flex flex-col overflow-hidden mt-3 sm:mt-8">
-                    <StaffTable />
-                </div> */}
             </div>
         </>
     );
