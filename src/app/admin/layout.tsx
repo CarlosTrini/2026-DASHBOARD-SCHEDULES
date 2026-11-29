@@ -6,9 +6,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     return (
         <SidebarProvider>
             <DashboardLayout>
-
                 {children}
-
             </DashboardLayout>
         </SidebarProvider>
     );

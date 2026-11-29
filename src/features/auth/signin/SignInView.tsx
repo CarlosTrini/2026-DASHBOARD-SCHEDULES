@@ -54,7 +54,7 @@ export default function SignInView() {
     const Navigate = useRouter();
 
     // ZUSTAND
-    const { setToken, setUserInfo, setIsAuthenticated, setUserRole } = useUserStore();
+    const { setToken, setUserInfo, setIsAuthenticated, setPermissions, setUserRole } = useUserStore();
     const { setCurrentHeadquarter, setAllHeadquarters, allHeadquarters } = useHeadquarterStore();
 
 
@@ -96,7 +96,9 @@ export default function SignInView() {
 
                 setToken(dataUser.token);
                 setUserInfo(dataUser);
+                setUserRole(dataUser.role)
                 setIsAuthenticated(true);
+                setPermissions(dataUser.permissions);
                 reset();
                 // Navigate.push('/admin');
 

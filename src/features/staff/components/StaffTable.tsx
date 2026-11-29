@@ -14,6 +14,7 @@ import {
     Phone,
     MailIcon,
     PhoneCall,
+    UserPlusIcon,
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { StaffActionService } from "../services";
@@ -36,6 +37,8 @@ import Pagination from "@/components/common/Pagination";
 import { useSearchParams } from "next/navigation";
 import { useParamsUrl } from "@/hooks/useParamsUrl";
 import { useHeadquarterStore } from "@/store/useHeadquarterStore";
+import EmptyDataFilters from "@/components/shared/EmptyDataFilters";
+import Button from "@/components/ui/button/Button";
 
 // Configuración de columnas de la tabla
 const COLUMNS = [
@@ -122,7 +125,6 @@ const StaffTable: React.FC = () => {
     const filteredStaff = useMemo(() => {
         if (!dataStaff) return [];
         if (!searchTerm.trim()) {
-            deleteParam('search');
             return dataStaff;
         }
 
@@ -141,7 +143,6 @@ const StaffTable: React.FC = () => {
                 statusLabel.includes(term)
             );
         });
-        updateAddParam('search', searchTerm);
         return filterData;
     }, [dataStaff, searchTerm]);
 
@@ -164,7 +165,7 @@ const StaffTable: React.FC = () => {
             <div className="h-10 w-full rounded-xl bg-gray/10 dark:bg-gray/20" />
             {[...Array(4)].map((_, i) => (
                 <div
-                    key={i}
+                    key={`staff-table-loader-skeleton-${i}`}
                     className="flex items-center justify-between gap-4 py-3 border-b border-gray/10 dark:border-gray/20 last:border-0"
                 >
                     <div className="flex items-center gap-3">
@@ -186,109 +187,126 @@ const StaffTable: React.FC = () => {
     // EFFECTS
     // Adaptación automática a móvil
     useEffect(() => {
-        console.log(isMobile)
         setToggleTable(isMobile ? "cards" : "table");
     }, [isMobile]);
 
 
     // RENDERS
-    // Componente de Sin Resultados
-    const NoDataStaffPlaceholder = () => (
-        <div className="h-[40vh] flex flex-col items-center justify-center gap-3 text-center p-6">
-            <figure className="size-26 overflow-hidden rounded-full border border-gray/20">
-                <Image
-                    src="/images/no-results.png"
-                    alt="Sin resultados"
-                    width={150}
-                    height={150}
-                    className="object-cover size-full"
-                />
-            </figure>
-            <div className="space-y-1">
-                <h4 className="font-bold text-base text-gray-dark dark:text-light-accent">
-                    No se encontraron colaboradores
-                </h4>
-                <p className="text-xs text-gray dark:text-gray-light/70 max-w-sm">
-                    {searchTerm
-                        ? `No hay coincidencias para "${searchTerm}". Intenta con otro término de búsqueda.`
-                        : "No hay personal registrado en este momento."}
-                </p>
-            </div>
-        </div>
-    );
 
     return (
-        <div className="flex-1 min-h-0 flex flex-col space-y-3">
+        <div className="flex-1 min-h-0 flex flex-col sm:space-y-3">
             {/* Buscador + Contador + Selector de Vista */}
-            <div className="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-0">
                 {/* Buscador de personal */}
-                <div className="relative flex-1 max-w-md">
+                <div className="relative flex-1 max-w-xs">
                     <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-gray dark:text-light" />
                     <input
                         type="text"
                         value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
+                        onChange={(e) => {
+                            const value = e.target.value;
+                            setSearchTerm(value);
+
+                            if (!value.trim()) {
+                                deleteParam('search');
+                            } else {
+                                updateAddParam('search', value);
+                            }
+                        }
+                        }
                         placeholder="Buscar por nombre, puesto, correo, rol o estado..."
-                        className="w-full pl-10 pr-4 py-2 text-sm rounded-xl system-generic-border-shadow bg-light dark:bg-black-light text-gray-dark dark:text-light-accent placeholder:text-gray/50 focus:outline-none focus:ring-2 focus:ring-brand/30 transition"
+                        className=" w-full pl-10 py-2 text-sm rounded-xl system-generic-border-shadow bg-light dark:bg-black-light text-gray-dark dark:text-light-accent placeholder:text-gray/50 placeholder:text-xs focus:outline-none focus:ring-2 focus:ring-brand/30 transition"
                     />
+
                 </div>
 
-                {/* Acciones y selector de vista */}
-                <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
-                    <span className="text-xs font-semibold text-gray/70 dark:text-gray-light/70">
-                        Coincidencias:{" "}
-                        <span className="text-gray-dark dark:text-light-accent font-bold">
-                            {filteredStaff.length}
-                        </span>
-                    </span>
 
-                    {/* Toggle Tabla / Cards (Oculto en móvil) */}
-                    {!isMobile && (
-                        <div className="flex items-center p-1 rounded-xl border border-gray/20 bg-light-accent dark:border-gray/30 dark:bg-black-light gap-1">
-                            <Tooltip content="Vista Tabla">
-                                <button
-                                    type="button"
-                                    onClick={() => setToggleTable("table")}
-                                    className={`p-1.5 rounded-lg transition-colors cursor-pointer ${toggleTable === "table"
-                                        ? "bg-brand text-light-accent shadow-xs"
-                                        : "text-gray hover:text-gray-dark dark:text-gray-light/70 dark:hover:text-light-accent"
-                                        }`}
-                                    aria-label="Vista Tabla"
-                                >
-                                    <TableCellsMerge className="size-4" />
-                                </button>
-                            </Tooltip>
 
-                            <Tooltip content="Vista Cards">
-                                <button
-                                    type="button"
-                                    onClick={() => setToggleTable("cards")}
-                                    className={`p-1.5 rounded-lg transition-colors cursor-pointer ${toggleTable === "cards"
-                                        ? "bg-brand text-light-accent shadow-xs"
-                                        : "text-gray hover:text-gray-dark dark:text-gray-light/70 dark:hover:text-light-accent"
-                                        }`}
-                                    aria-label="Vista Cards"
-                                >
-                                    <WalletCardsIcon className="size-4" />
-                                </button>
-                            </Tooltip>
-                        </div>
-                    )}
+
+                {/* botón nuevo empleado */}
+                <div className="text-end mb-3 sm:mb-0">
+                    <Button
+                        variant="solid"
+                        typeButton="primary"
+                        size="xs"
+                        className="h-9 px-3 rounded-xl"
+                        onClick={() => { }}
+                        startIcon={<UserPlusIcon className="size-4" />}
+                    >
+                        Añadir Empleado
+                    </Button>
                 </div>
+
             </div>
 
             {/* Contenedor con Fallback */}
             <Fallback
                 id="staff-table-fallback"
-                className="flex-1 min-h-0 flex flex-col"
+                data={filteredStaff}
                 isLoading={isLoading}
                 isError={isError}
-                data={filteredStaff}
                 errorMsg={error?.message}
                 customLoader={<StaffSkeleton />}
+                className="flex-1 min-h-0 flex flex-col"
                 onRetry={() => refetch()}
-                noDataPlaceholder={<NoDataStaffPlaceholder />}
+                noDataPlaceholder={
+                    <EmptyDataFilters
+                        message="No encontramos resultados"
+                        searchTerm={searchTerm}
+                        onReset={searchTerm ? () => {
+                            setSearchTerm('');
+                            deleteParam('search');
+                        } : undefined}
+                    />
+                }
             >
+                <div className="flex items-center justify-center gap-3 mb-1">
+                    {/* INDICADOR DE COINCIDENCIAS */}
+                    <div className="text-xs font-semibold text-center system-bg-theme-light-dark">
+                        Coincidencias:{" "}
+                        <span className="text-gray-dark dark:text-light-accent font-bold">
+                            {filteredStaff.length}
+                        </span>
+                    </div>
+                    {/* Acciones y selector de vista */}
+                    <div className="flex items-center justify-start gap-3 ">
+
+                        {/* Toggle Tabla / Cards (Oculto en móvil) */}
+                        {!isMobile && (
+                            <div className="flex items-center p-1 rounded-xl border border-gray/20 bg-light-accent dark:border-gray/30 dark:bg-black-light gap-1">
+                                <Tooltip content="Vista Tabla">
+                                    <button
+                                        type="button"
+                                        onClick={() => setToggleTable("table")}
+                                        className={`p-1.5 rounded-lg transition-colors cursor-pointer ${toggleTable === "table"
+                                            ? "bg-brand text-light-accent shadow-xs"
+                                            : "text-gray hover:text-gray-dark dark:text-gray-light/70 dark:hover:text-light-accent"
+                                            }`}
+                                        aria-label="Vista Tabla"
+                                    >
+                                        <TableCellsMerge className="size-4" />
+                                    </button>
+                                </Tooltip>
+
+                                <Tooltip content="Vista Cards">
+                                    <button
+                                        type="button"
+                                        onClick={() => setToggleTable("cards")}
+                                        className={`p-1.5 rounded-lg transition-colors cursor-pointer ${toggleTable === "cards"
+                                            ? "bg-brand text-light-accent shadow-xs"
+                                            : "text-gray hover:text-gray-dark dark:text-gray-light/70 dark:hover:text-light-accent"
+                                            }`}
+                                        aria-label="Vista Cards"
+                                    >
+                                        <WalletCardsIcon className="size-4" />
+                                    </button>
+                                </Tooltip>
+                            </div>
+                        )}
+                    </div>
+
+                </div>
+
                 {/* VISTA 1: TABLA (Escritorio / Laptop) */}
                 {toggleTable === "table" && (
                     <section className="w-full flex-1 min-h-0 flex flex-col">

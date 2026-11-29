@@ -12,7 +12,7 @@ const StaffView = () => {
             <div className="shrink-0">
                 <Metrics />
             </div>
-            <div className="flex-1 min-h-0 flex flex-col overflow-hidden mt-8">
+            <div className="flex-1 min-h-0 flex flex-col overflow-hidden mt-3 sm:mt-8">
                 <StaffTable />
             </div>
         </div>

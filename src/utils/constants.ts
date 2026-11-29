@@ -11,7 +11,7 @@ export const ROUTES_LINKS = {
 
     overlay_route: `${PREFIX_PATH_ADMIN}/overlay`,
     admin_route: `${PREFIX_PATH_ADMIN}`,
-    analytics_route: `${PREFIX_PATH_ADMIN}/analytics`,
+    headquarters_route: `${PREFIX_PATH_ADMIN}/headquarters`,
     clients_route: `${PREFIX_PATH_ADMIN}/clients`,
     schedules_route: `${PREFIX_PATH_ADMIN}/schedules`,
     opending_hours_route: `${PREFIX_PATH_ADMIN}/opening_hours`,  // PENDIENTE DE DEFINIR PERMANENCIA

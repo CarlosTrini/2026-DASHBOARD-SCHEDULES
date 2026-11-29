@@ -1,35 +1,39 @@
-import { ResponseDataPaginated } from "@/types/apiTypes";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
-
 
 export const useParamsUrl = () => {
     const searchParams = useSearchParams();
-    const params = new URLSearchParams(searchParams.toString());
 
+    const updateAddParam = (nameParam = '', value = '') => {
+        if (!nameParam || !value) return;
 
-    const updateAddParam = (nameParam: string = '', value: string = '') => {
-        if (!nameParam || nameParam == '' || !value || value == '') return;
+        const params = new URLSearchParams(searchParams.toString());
         params.set(nameParam, value);
-        updateUrl();
-    }
+        updateUrl(params);
+    };
 
-    const deleteParam = (nameParam: string = '') => {
-        if (!nameParam || nameParam == '') return;
+    const deleteParam = (nameParam = '') => {
+        if (!nameParam) return;
+
+        const params = new URLSearchParams(searchParams.toString());
         params.delete(nameParam);
-        updateUrl();
-    }
+        updateUrl(params);
+    };
 
-    const getParam = (nameParam: string = '') => {
-        if (!nameParam || nameParam == '') return;
-        return params.get(nameParam);
-    }
+    const getParam = (nameParam = '') => {
+        return searchParams.get(nameParam);
+    };
 
-    const updateUrl = () => {
-        if (!window) return;
+    const updateUrl = (params: URLSearchParams) => {
         const query = params.toString();
-        window.history.replaceState(null, '', query ? `?${query}` : window.location.pathname);
-    }
+
+        window.history.replaceState(
+            null,
+            '',
+            query
+                ? `${window.location.pathname}?${query}`
+                : window.location.pathname
+        );
+    };
 
     return {
         getParam,

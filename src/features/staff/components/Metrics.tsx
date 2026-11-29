@@ -6,6 +6,7 @@ import { StaffActionService } from '../services';
 import Fallback from '@/components/fallbackQuery/Fallback';
 import Skeleton from '@/components/skeleton/Skeleton';
 import { useHeadquarterStore } from '@/store/useHeadquarterStore';
+import Badge from '@/components/ui/badge/Badge';
 
 function Metrics() {
 
@@ -21,16 +22,18 @@ function Metrics() {
 
 
     // RENDERS
+
+    // LOADER SKELETON
     const LoaderMetrics = () => (
         <div className='w-full grid grid-cols-1 md:grid-cols-2 gap-4 mb-5' aria-hidden={true}>
-            <Skeleton type='container' className=" flex flex-col gap-2">
-                <Skeleton type='text' className='w-[25%] h-5' />
-                <Skeleton type='text' className='w-full h-5' />
-            </Skeleton>
-            <Skeleton type='container' className=" flex flex-col gap-2">
-                <Skeleton type='text' className='w-[25%] h-5' />
-                <Skeleton type='text' className='w-full h-5' />
-            </Skeleton>
+            {
+                [1, 2].map((s) =>
+                    <Skeleton key={`metrics-loader-skeleton-${s}`} type='container' className=" flex flex-col gap-2">
+                        <Skeleton type='text' className='w-[25%] h-5' />
+                        <Skeleton type='text' className='w-full h-5' />
+                    </Skeleton>
+                )
+            }
         </div>
     );
 
@@ -42,12 +45,12 @@ function Metrics() {
             isError={isError}
             data={staffMetrics}
             customLoader={<LoaderMetrics />}
-            noDataPlaceholder={<div><p className='text-center text-error italic font-light'>No se encontraron métricas</p></div>}
+            errorPlaceholder={<div className='flex justify-center'><Badge variant='light' color='error'> <p className='text-center text-error italic font-light'>No se pudieron obtener las métricas</p></Badge></div>}
         >
 
-            <section className="w-full grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+            <section className="w-full grid grid-cols-1 sm:grid-cols-2 gap-4 mb-3 sm:mb-0">
                 {/* CARD 1: TOTAL DE PERSONAL */}
-                <article className="relative flex items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl system-generic-border-shadow system-bg-theme-light-dark overflow-hidden transition-all hover:shadow-theme-md">
+                <article className="relative flex items-center justify-between gap-4 p-4 sm:p-5 rounded-xl border system-generic-border-shadow system-bg-theme-light-dark overflow-hidden transition-all hover:shadow-theme-md">
                     <div className="flex items-center gap-4 min-w-0">
                         <div className="relative flex size-13 shrink-0 items-center justify-center rounded-xl bg-brand/10 dark:bg-brand-dark/30 text-brand dark:text-brand-light border border-brand/20">
                             <User2Icon className="size-6 stroke-2" />
@@ -58,12 +61,9 @@ function Metrics() {
                             <span className="text-theme-xs font-semibold uppercase tracking-wider text-brand dark:text-brand-light truncate">
                                 Personal registrado
                             </span>
-                            <h3 className="text-theme-sm font-medium system-text-theme-light-gray truncate">
-                                Total de empleados
-                            </h3>
+
                             <p className="text-theme-xs text-gray/60 dark:text-gray-light/50 truncate mt-0.5">
-                                {/* {currentHeadquarter?.name || "Sede actual"} */}
-                                Sede actual
+                                {currentHeadquarter?.name || "Sede actual"}
                             </p>
                         </div>
                     </div>
@@ -79,7 +79,7 @@ function Metrics() {
                 </article>
 
                 {/* CARD 2: EN CONSULTA Y OPERATIVIDAD (%) */}
-                <article className="flex flex-col justify-between gap-3 p-4 sm:p-5 rounded-2xl system-generic-border-shadow system-bg-theme-light-dark transition-all hover:shadow-theme-md">
+                <article className="flex flex-col justify-between gap-3 p-4 sm:p-5 rounded-xl system-generic-border-shadow system-bg-theme-light-dark transition-all hover:shadow-theme-md">
                     <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
                             <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-blue-light/10 dark:bg-blue-light-dark/25 text-blue-light dark:text-blue-light-light border border-blue-light/20">

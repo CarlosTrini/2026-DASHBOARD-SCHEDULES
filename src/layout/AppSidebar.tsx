@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/utils";
@@ -20,6 +21,7 @@ import {
   FileCheck,
   Clock,
   CircleOffIcon,
+  Building2,
 } from "lucide-react";
 import type { SidebarNavItem } from "@/types/navTypes";
 import { PREFIX_PATH_ADMIN, ROUTES_LINKS } from "@/utils/constants";
@@ -42,14 +44,7 @@ const navigationSections: NavigationSection[] = [
         label: "Dashboard",
         icon: <LayoutDashboard className="h-5 w-5" />,
         path: ROUTES_LINKS.admin_route,
-      },
-      {
-        key: "analytics",
-        label: "Analítica",
-        icon: <BarChart3 className="h-5 w-5" />,
-        path: ROUTES_LINKS.analytics_route,
-        badge: "",
-      },
+      }
     ],
   },
   {
@@ -72,6 +67,12 @@ const navigationSections: NavigationSection[] = [
         label: "Horarios de atención",
         icon: <Clock className="h-5 w-5" />,
         path: ROUTES_LINKS.opending_hours_route,
+      },
+      {
+        key: "headquarters",
+        label: "Sedes",
+        icon: <Building2 className="h-5 w-5" />,
+        path: ROUTES_LINKS.headquarters_route,
       }
     ],
   },
@@ -211,16 +212,23 @@ const AppSidebar: React.FC = () => {
           href="/"
           className="flex items-center gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-xl"
         >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand text-light shadow-theme-xs transition-transform duration-200 group-hover:scale-105">
-            <LayoutDashboard className="h-5 w-5" />
+          <div className="relative rounded-2xl  flex h-10 w-10 shrink-0 items-center justify-center transition-transform duration-200 group-hover:scale-105">
+            <Image
+              src="/images/logo.webp"
+              alt="Logo Dashboard de citas"
+              width={40}
+              height={40}
+              className="size-9 object-contain drop-shadow-xs select-none pointer-events-none"
+              priority
+            />
           </div>
 
           {isSidebarVisibleExpanded && (
             <div className="flex flex-col overflow-hidden animate-in fade-in duration-200">
-              <span className="text-sm font-bold tracking-tight text-gray-dark dark:text-light leading-tight">
+              <span className="text-sm font-bold text-gray-dark dark:text-light leading-tight">
                 Admin Panel
               </span>
-              <span className="text-[12px] font-medium text-gray dark:text-gray-400">
+              <span className="text-[13px] font-semibold system-text-theme-light-gray italic">
                 Dashboard de citas
               </span>
             </div>
@@ -476,10 +484,10 @@ const AppSidebar: React.FC = () => {
         {/* Footer del Sidebar: Perfil de Usuario & Sesión */}
         <div className="mt-auto border-t border-gray-light/60 dark:border-white/6 pt-3">
           {isSidebarVisibleExpanded ? (
-            <div className="flex items-center justify-between gap-2.5 rounded-xl bg-gray-light/40 dark:bg-white/3 p-2 border border-gray-light/50 dark:border-white/4">
+            <div className="group flex items-center justify-between gap-2.5 rounded-xl p-2 bg-gray/5 hover:bg-gray/10 dark:bg-white/4 dark:hover:bg-white/8 border border-gray/15 hover:border-gray/25 dark:border-white/8 dark:hover:border-white/15 transition-all duration-200 shadow-2xs">
               {/* Avatar + Info */}
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="relative h-9 w-9 shrink-0 rounded-full bg-brand/10 ring-1 ring-brand/20 flex items-center justify-center overflow-hidden">
+                <div className="relative h-9 w-9 shrink-0 rounded-full ring-2 ring-brand/20 dark:ring-white/10 flex items-center justify-center overflow-hidden transition-transform duration-200 group-hover:scale-105">
                   <img
                     width={36}
                     height={36}
@@ -487,18 +495,12 @@ const AppSidebar: React.FC = () => {
                     alt="Foto de perfil del usuario"
                     className="h-full w-full object-cover"
                   />
-                  <span
-                    title="En línea"
-                    className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-success ring-2 ring-light-accent dark:ring-gray-dark"
-                  />
+                  <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-success ring-2 ring-light-accent dark:ring-black-light" />
                 </div>
 
                 <div className="flex flex-col min-w-0">
-                  <span className="truncate text-xs font-semibold text-gray-dark dark:text-light leading-tight">
-                    {userInfo?.name}
-                  </span>
-                  <span className="truncate text-[11px] text-gray dark:text-gray-400">
-                    {userInfo?.email}
+                  <span className="truncate text-xs font-semibold text-gray-dark dark:text-light-accent group-hover:text-error dark:group-hover:text-error-light transition-colors leading-tight">
+                    Cerrar sesión
                   </span>
                 </div>
               </div>
@@ -509,15 +511,15 @@ const AppSidebar: React.FC = () => {
                 onClick={closeSession}
                 title="Cerrar Sesión"
                 aria-label="Cerrar Sesión"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray hover:bg-error/10 hover:text-error dark:text-gray-light dark:hover:bg-error/20 dark:hover:text-error-light transition-colors cursor-pointer"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray hover:text-error hover:bg-error/10 dark:text-gray-light dark:hover:text-error-light dark:hover:bg-error/20 transition-all duration-200 cursor-pointer"
               >
-                <LogOut className="h-4 w-4" />
+                <LogOut className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
               </button>
             </div>
           ) : (
             /* Modo Colapsado: Avatar y Logout Centrados */
-            <div className="flex flex-col items-center gap-2">
-              <div className="relative h-9 w-9 shrink-0 rounded-full bg-brand/10 ring-1 ring-brand/20 flex items-center justify-center overflow-hidden">
+            <div className="flex flex-col items-center gap-2.5 p-1.5 rounded-xl bg-gray/5 dark:bg-white/4 border border-gray/15 dark:border-white/8 transition-all duration-200">
+              <div className="relative h-9 w-9 shrink-0 rounded-full ring-2 ring-brand/20 dark:ring-white/10 flex items-center justify-center overflow-hidden hover:scale-105 transition-transform duration-200">
                 <img
                   width={36}
                   height={36}
@@ -525,7 +527,7 @@ const AppSidebar: React.FC = () => {
                   alt="Foto de perfil"
                   className="h-full w-full object-cover"
                 />
-                <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-success ring-2 ring-light-accent dark:ring-gray-dark" />
+                <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-success ring-2 ring-light-accent dark:ring-black-light" />
               </div>
 
               <button
@@ -533,12 +535,12 @@ const AppSidebar: React.FC = () => {
                 onClick={closeSession}
                 title="Cerrar Sesión"
                 aria-label="Cerrar Sesión"
-                className="group relative flex h-9 w-9 items-center justify-center rounded-lg text-gray hover:bg-error/10 hover:text-error dark:text-gray-light dark:hover:bg-error/20 dark:hover:text-error-light transition-colors cursor-pointer"
+                className="group relative flex h-8 w-8 items-center justify-center rounded-lg text-gray hover:text-error hover:bg-error/10 dark:text-gray-light dark:hover:text-error-light dark:hover:bg-error/20 transition-all duration-200 cursor-pointer"
               >
-                <LogOut className="h-4 w-4" />
+                <LogOut className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
                 <div
                   role="tooltip"
-                  className="pointer-events-none absolute left-full top-1/2 z-50 ml-3 -translate-y-1/2 whitespace-nowrap rounded-lg bg-error px-2.5 py-1 text-xs font-semibold text-white shadow-theme-md opacity-0 transition-all duration-150 group-hover:opacity-100 group-hover:translate-x-0 -translate-x-1.5"
+                  className="pointer-events-none absolute left-full top-1/2 z-50 ml-3 -translate-y-1/2 whitespace-nowrap rounded-lg bg-gray-dark dark:bg-black-light border border-white/10 text-light-accent px-2.5 py-1 text-xs font-semibold shadow-theme-md opacity-0 transition-all duration-150 group-hover:opacity-100 group-hover:translate-x-0 -translate-x-1.5"
                 >
                   Cerrar Sesión
                 </div>

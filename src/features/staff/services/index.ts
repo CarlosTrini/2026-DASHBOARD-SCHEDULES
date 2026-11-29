@@ -30,7 +30,7 @@ export const StaffActionService = {
     },
 
     getStaffMetrics: async function (idHq: string): Promise<StaffMetrics> {
-        // todo el personal
+        // todo el personal de la sede
         try {
             // const res = await fetch('/api/staff');
             // if (!res.ok) throw new Error(`HTTP ${res.status}`);

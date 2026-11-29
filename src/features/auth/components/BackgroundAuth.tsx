@@ -16,7 +16,7 @@ const BackgroundAuth = ({ children }: Props) => {
         <section className="relative min-h-screen w-full flex items-center justify-center p-4 sm:p-6 overflow-hidden">
             {/* IMAGEN FULL DE FONDO */}
             <Image
-                src="/images/auth.png"
+                src="/images/auth.webp"
                 alt="Fondo de autenticación"
                 fill
                 priority

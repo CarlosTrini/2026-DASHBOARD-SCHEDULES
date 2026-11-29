@@ -55,7 +55,7 @@ export default function NotFound() {
         {/* ILUSTRACIÓN */}
         <div className="relative mx-auto my-6 w-full max-w-md overflow-hidden rounded-2xl border border-gray/10 dark:border-white/10 bg-light-accent/60 dark:bg-white/2 p-4 shadow-xl">
           <Image
-            src="/images/not-found.png"
+            src="/images/not-found.webp"
             alt="Ilustración 404 página no encontrada"
             width={480}
             height={240}
