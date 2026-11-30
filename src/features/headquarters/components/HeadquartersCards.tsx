@@ -12,6 +12,8 @@ import {
     Building2,
     MapPin,
     Plus,
+    Clock,
+    Dot,
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import Fallback from "@/components/fallbackQuery/Fallback";
@@ -24,6 +26,7 @@ import Tooltip from "@/components/ui/tooltip/Tooltip";
 import type { Headquarters } from "@/types/headquarters";
 import { HeadquartersActionService } from "../services";
 import { useUserStore } from "@/store/useUserStore";
+import { TRANSLATE_DAYS } from "@/utils/constants";
 
 const HeadquartersCards: React.FC = () => {
 
@@ -267,6 +270,26 @@ const HeadquartersCards: React.FC = () => {
                                                         </a>
                                                     </div>
                                                 )}
+                                            </div>
+
+                                            {/* horarios de atención */}
+                                            <div className="mt-2 border-y border-brand/50 py-3">
+                                                <div className="mb-2 flex items-center  gap-2">
+                                                    <p className="flex gap-1 font-bold text-xs text-brand dark:text-brand-light"><Clock className="size-3.5" /> Horarios de atención</p>
+                                                </div>
+                                                {
+                                                    hq.schedules?.map((schedule) => (
+                                                        <div key={`${schedule.dayOfWeek}-${hq.id}`} className="flex items-center gap-2 mb-1 italic pl-4 group-hover">
+                                                            <span className="flex items-center gap-1 text-xs text-gray dark:text-gray-light group-hover:text-brand-light">
+                                                                <Dot />
+                                                                {TRANSLATE_DAYS[schedule.dayOfWeek]}
+                                                            </span>
+                                                            <span className="text-xs text-gray dark:text-gray-light">
+                                                                {schedule.startTime} - {schedule.endTime}
+                                                            </span>
+                                                        </div>
+                                                    ))
+                                                }
                                             </div>
                                         </div>
 

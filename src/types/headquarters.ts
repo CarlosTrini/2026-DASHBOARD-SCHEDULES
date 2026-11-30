@@ -1,3 +1,14 @@
+import type { Days } from "./systemTypes";
+
+// Horario de la sede
+export interface headquarterDaySchedule {
+    dayOfWeek: Days;          // 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday'
+    isActive: boolean;        // true = labora, false = día de descanso
+    startTime: string;        // formato HH:mm (ej. "09:00")
+    endTime: string;          // formato HH:mm (ej. "18:00")
+}
+
+
 // headquarters.ts
 export interface Headquarters {
     id: string;
@@ -13,5 +24,6 @@ export interface Headquarters {
     whatsapp?: string;
     status?: "active" | "inactive";
     createdAt: string;
+    schedules: headquarterDaySchedule[]; // Horarios de trabajo
     image?: string;
 }

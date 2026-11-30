@@ -1,37 +1,14 @@
-import { authLoginData } from "@/features/auth/signin/schemas/authLoginSchema";
+import { ROLE_SYSTEM, STATUS_STAFF, SYSTEM_PERMISSIONS } from "@/utils/constants";
 
 // systemTypes.ts
 export type Days = "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday";
 export type StatusSchedule = 'pending' | 'confirmed' | 'cancelled' | 'completed' | 'rescheduled';
-export type RoleSystem = "administrator" | "employee" | 'receptionist' | '';
-export type StatusStaff = "active" | "inactive" | "vacation" | "sick" | "leave" | "dayOff";
 export type StatusDay = 'open' | 'closed' | 'half-day';
-
+export type RoleSystem = (typeof ROLE_SYSTEM)[number];
+export type StatusStaff = (typeof STATUS_STAFF)[number];
 // Catálogo de permisos básicos del sistema (módulo:acción)
-export type SystemPermission =
-    // Citas / Agenda
-    | 'schedules:read'
-    | 'schedules:create'
-    | 'schedules:manage'
+export type SystemPermission = (typeof SYSTEM_PERMISSIONS)[number];
 
-    // Clientes / Pacientes
-    | 'clients:read'
-    | 'clients:manage'
-
-    // Personal / Staff
-    | 'staff:read'
-    | 'staff:manage'
-
-    // Servicios
-    | 'services:read'
-    | 'services:manage'
-
-    // Horarios de atención y Sede
-    | 'opening_hours:manage'
-    | 'headquarters:manage'
-
-    // Analítica y Reportes
-    | 'analytics:read';
 
 // Catálogo completo de permisos para admins/owners
 export const ALL_SYSTEM_PERMISSIONS: SystemPermission[] = [
@@ -102,6 +79,22 @@ export interface UserSystem {
     token: string;
 }
 
+// Horario de un día para el colaborador
+export interface StaffDaySchedule {
+    dayOfWeek: Days;          // 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday'
+    isActive: boolean;        // true = labora, false = día de descanso
+    startTime: string;        // formato HH:mm (ej. "09:00")
+    endTime: string;          // formato HH:mm (ej. "18:00")
+    breakStartTime?: string;  // formato HH:mm (ej. "14:00")
+    breakEndTime?: string;    // formato HH:mm (ej. "15:00")
+}
+
+// Configuración semanal de horarios del colaborador vinculada por sede
+// export interface StaffScheduleConfig {
+//     idHeadquarter: string;          // Sede a la que aplica este horario
+//     schedule: StaffDaySchedule[];   // Configuración para los días de la semana
+// }
+
 // Personal (tabla staff). Un solo rol y un solo estatus a la vez
 export interface Staff {
     id: string;
@@ -124,8 +117,9 @@ export interface Staff {
     state?: string;
     zipCode?: string;
     country?: string;
+    schedules?: StaffDaySchedule[]; // Horarios de trabajo del colaborador por sede
+    updatedAt: string;
     createdAt: string;
-
 }
 
 // heardquartes (sedes)

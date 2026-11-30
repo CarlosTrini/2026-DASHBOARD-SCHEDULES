@@ -11,7 +11,8 @@ import {
     type UserSystem,
 } from "@/types/systemTypes";
 import type {
-    Headquarters
+    Headquarters,
+    headquarterDaySchedule,
 } from "@/types/headquarters"
 
 
@@ -40,6 +41,15 @@ export const mockHeadquarters: Headquarters[] = [
         phone: "5511112222",
         whatsapp: "5215511112222",
         createdAt: "2026-10-01T09:00:00.000Z",
+        schedules: [
+            { dayOfWeek: "monday", isActive: true, startTime: "08:00", endTime: "20:00" },
+            { dayOfWeek: "tuesday", isActive: true, startTime: "08:00", endTime: "20:00" },
+            { dayOfWeek: "wednesday", isActive: true, startTime: "08:00", endTime: "20:00" },
+            { dayOfWeek: "thursday", isActive: true, startTime: "08:00", endTime: "20:00" },
+            { dayOfWeek: "friday", isActive: true, startTime: "08:00", endTime: "20:00" },
+            { dayOfWeek: "saturday", isActive: true, startTime: "09:00", endTime: "15:00" },
+            { dayOfWeek: "sunday", isActive: false, startTime: "09:00", endTime: "14:00" },
+        ],
     },
     {
         id: "11111111-1111-4111-8111-111111111102",
@@ -56,6 +66,15 @@ export const mockHeadquarters: Headquarters[] = [
         phone: "5533334444",
         whatsapp: "5215533334444",
         createdAt: "2026-10-05T10:30:00.000Z",
+        schedules: [
+            { dayOfWeek: "monday", isActive: true, startTime: "09:00", endTime: "19:00" },
+            { dayOfWeek: "tuesday", isActive: true, startTime: "09:00", endTime: "19:00" },
+            { dayOfWeek: "wednesday", isActive: true, startTime: "09:00", endTime: "19:00" },
+            { dayOfWeek: "thursday", isActive: true, startTime: "09:00", endTime: "19:00" },
+            { dayOfWeek: "friday", isActive: true, startTime: "09:00", endTime: "19:00" },
+            { dayOfWeek: "saturday", isActive: true, startTime: "09:00", endTime: "14:00" },
+            { dayOfWeek: "sunday", isActive: false, startTime: "09:00", endTime: "14:00" },
+        ],
     },
     {
         id: "11111111-1111-4111-8111-111111111103",
@@ -72,6 +91,15 @@ export const mockHeadquarters: Headquarters[] = [
         phone: "5555556666",
         whatsapp: "5215555556666",
         createdAt: "2026-10-12T08:00:00.000Z",
+        schedules: [
+            { dayOfWeek: "monday", isActive: true, startTime: "08:30", endTime: "19:30" },
+            { dayOfWeek: "tuesday", isActive: true, startTime: "08:30", endTime: "19:30" },
+            { dayOfWeek: "wednesday", isActive: true, startTime: "08:30", endTime: "19:30" },
+            { dayOfWeek: "thursday", isActive: true, startTime: "08:30", endTime: "19:30" },
+            { dayOfWeek: "friday", isActive: true, startTime: "08:30", endTime: "19:30" },
+            { dayOfWeek: "saturday", isActive: true, startTime: "09:00", endTime: "16:00" },
+            { dayOfWeek: "sunday", isActive: true, startTime: "10:00", endTime: "14:00" },
+        ],
     },
     {
         id: "11111111-1111-4111-8111-111111111104",
@@ -88,11 +116,21 @@ export const mockHeadquarters: Headquarters[] = [
         phone: "5577778888",
         whatsapp: "5215577778888",
         createdAt: "2026-10-20T11:15:00.000Z",
+        schedules: [
+            { dayOfWeek: "monday", isActive: true, startTime: "09:00", endTime: "18:00" },
+            { dayOfWeek: "tuesday", isActive: true, startTime: "09:00", endTime: "18:00" },
+            { dayOfWeek: "wednesday", isActive: true, startTime: "09:00", endTime: "18:00" },
+            { dayOfWeek: "thursday", isActive: true, startTime: "09:00", endTime: "18:00" },
+            { dayOfWeek: "friday", isActive: true, startTime: "09:00", endTime: "18:00" },
+            { dayOfWeek: "saturday", isActive: false, startTime: "09:00", endTime: "14:00" },
+            { dayOfWeek: "sunday", isActive: false, startTime: "09:00", endTime: "14:00" },
+        ],
     },
     {
         id: "11111111-1111-4111-8111-111111133304",
         idOrganization: MOCK_ORGANIZATION_ID_2,
         name: "Dental Chimuelos - Sede iztapalapa",
+        status: "active",
         cp: "05348",
         street: "Av. tlahuac y ermita",
         number: "3800",
@@ -102,6 +140,15 @@ export const mockHeadquarters: Headquarters[] = [
         phone: "5577778888",
         whatsapp: "5215577778888",
         createdAt: "2026-10-20T11:15:00.000Z",
+        schedules: [
+            { dayOfWeek: "monday", isActive: true, startTime: "09:00", endTime: "18:00" },
+            { dayOfWeek: "tuesday", isActive: true, startTime: "09:00", endTime: "18:00" },
+            { dayOfWeek: "wednesday", isActive: true, startTime: "09:00", endTime: "18:00" },
+            { dayOfWeek: "thursday", isActive: true, startTime: "09:00", endTime: "18:00" },
+            { dayOfWeek: "friday", isActive: true, startTime: "09:00", endTime: "18:00" },
+            { dayOfWeek: "saturday", isActive: true, startTime: "09:00", endTime: "15:00" },
+            { dayOfWeek: "sunday", isActive: false, startTime: "09:00", endTime: "14:00" },
+        ],
     },
 ];
 
@@ -129,6 +176,7 @@ export const mockStaff: Staff[] = [
         state: "CDMX",
         zipCode: "03920",
         country: "México",
+        updatedAt: "2026-10-01T09:15:00.000Z",
         createdAt: "2026-10-01T09:15:00.000Z",
     },
     {
@@ -154,6 +202,7 @@ export const mockStaff: Staff[] = [
         state: "CDMX",
         zipCode: "03920",
         country: "México",
+        updatedAt: "2026-10-01T09:15:00.000Z",
         createdAt: "2026-10-01T09:15:00.000Z",
     },
     {
@@ -185,6 +234,7 @@ export const mockStaff: Staff[] = [
         state: "CDMX",
         zipCode: "06000",
         country: "México",
+        updatedAt: "2026-10-02T11:00:00.000Z",
         createdAt: "2026-10-02T11:00:00.000Z",
     },
     {
@@ -210,6 +260,7 @@ export const mockStaff: Staff[] = [
         state: "Jalisco",
         zipCode: "44160",
         country: "México",
+        updatedAt: "2026-10-06T12:00:00.000Z",
         createdAt: "2026-10-06T12:00:00.000Z",
     },
     {
@@ -238,6 +289,7 @@ export const mockStaff: Staff[] = [
         zipCode: "66220",
         country: "México",
         image: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80",
+        updatedAt: "2026-10-08T08:30:00.000Z",
         createdAt: "2026-10-08T08:30:00.000Z",
     },
     {
@@ -263,6 +315,7 @@ export const mockStaff: Staff[] = [
         zipCode: "06600",
         country: "México",
         image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80",
+        updatedAt: "2026-10-10T09:00:00.000Z",
         createdAt: "2026-10-10T09:00:00.000Z",
     },
     {
@@ -287,6 +340,7 @@ export const mockStaff: Staff[] = [
         state: "Puebla",
         zipCode: "72000",
         country: "México",
+        updatedAt: "2026-10-12T10:15:00.000Z",
         createdAt: "2026-10-12T10:15:00.000Z",
     },
     {
@@ -313,6 +367,7 @@ export const mockStaff: Staff[] = [
         zipCode: "76030",
         country: "México",
         image: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=150&q=80",
+        updatedAt: "2026-10-14T11:45:00.000Z",
         createdAt: "2026-10-14T11:45:00.000Z",
     },
     {
@@ -338,6 +393,7 @@ export const mockStaff: Staff[] = [
         state: "CDMX",
         zipCode: "03300",
         country: "México",
+        updatedAt: "2026-10-15T08:00:00.000Z",
         createdAt: "2026-10-15T08:00:00.000Z",
     },
     {
@@ -370,6 +426,7 @@ export const mockStaff: Staff[] = [
         zipCode: "44140",
         country: "México",
         image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=150&q=80",
+        updatedAt: "2026-10-18T13:20:00.000Z",
         createdAt: "2026-10-18T13:20:00.000Z",
     },
     {
@@ -395,6 +452,7 @@ export const mockStaff: Staff[] = [
         state: "Nuevo León",
         zipCode: "64700",
         country: "México",
+        updatedAt: "2026-10-20T14:10:00.000Z",
         createdAt: "2026-10-20T14:10:00.000Z",
     },
     {
@@ -419,6 +477,7 @@ export const mockStaff: Staff[] = [
         state: "CDMX",
         zipCode: "06700",
         country: "México",
+        updatedAt: "2026-10-22T09:30:00.000Z",
         createdAt: "2026-10-22T09:30:00.000Z",
     },
     {
@@ -451,6 +510,7 @@ export const mockStaff: Staff[] = [
         zipCode: "76130",
         country: "México",
         image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80",
+        updatedAt: "2026-10-25T15:00:00.000Z",
         createdAt: "2026-10-25T15:00:00.000Z",
     },
     {
@@ -476,6 +536,7 @@ export const mockStaff: Staff[] = [
         state: "CDMX",
         zipCode: "03104",
         country: "México",
+        updatedAt: "2026-10-28T10:00:00.000Z",
         createdAt: "2026-10-28T10:00:00.000Z",
     },
     {
@@ -501,6 +562,7 @@ export const mockStaff: Staff[] = [
         state: "Nuevo León",
         zipCode: "66269",
         country: "México",
+        updatedAt: "2026-11-01T11:00:00.000Z",
         createdAt: "2026-11-01T11:00:00.000Z",
     },
     {
@@ -526,6 +588,7 @@ export const mockStaff: Staff[] = [
         zipCode: "44610",
         country: "México",
         image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80",
+        updatedAt: "2026-11-04T12:30:00.000Z",
         createdAt: "2026-11-04T12:30:00.000Z",
     },
     {
@@ -550,6 +613,7 @@ export const mockStaff: Staff[] = [
         state: "Puebla",
         zipCode: "72000",
         country: "México",
+        updatedAt: "2026-11-06T08:45:00.000Z",
         createdAt: "2026-11-06T08:45:00.000Z",
     },
     {
@@ -577,6 +641,7 @@ export const mockStaff: Staff[] = [
         zipCode: "11560",
         country: "México",
         image: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80",
+        updatedAt: "2026-11-10T09:15:00.000Z",
         createdAt: "2026-11-10T09:15:00.000Z",
     },
     {
@@ -608,6 +673,7 @@ export const mockStaff: Staff[] = [
         state: "Querétaro",
         zipCode: "76000",
         country: "México",
+        updatedAt: "2026-11-12T16:00:00.000Z",
         createdAt: "2026-11-12T16:00:00.000Z",
     },
 ];

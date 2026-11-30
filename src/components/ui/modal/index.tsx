@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import { X } from "lucide-react";
+import { cn } from "@/utils";
 
 interface ModalProps {
   isOpen: boolean;
@@ -55,38 +56,57 @@ export const Modal: React.FC<ModalProps> = ({
   if (!isOpen) return null;
 
   const contentClasses = isFullscreen
-    ? "w-full h-full"
-    : "relative w-full rounded-3xl bg-light-accent dark:bg-gray-dark";
+    ? "w-full h-full p-6 sm:p-8"
+    : "relative w-full max-w-lg rounded-3xl border border-gray/15 dark:border-white/30 bg-light-accent dark:bg-black shadow-2xl p-6 sm:p-7 animate-in fade-in zoom-in-95 duration-200";
 
   return (
-    <div className="modal fixed inset-0 z-99999 flex items-center justify-center overflow-y-auto">
+    <div className="modal fixed inset-0 z-99999 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+
       {!isFullscreen && (
         <div
-          className="fixed inset-0 h-full w-full bg-gray/50 backdrop-blur-[32px]"
+          className="fixed inset-0 h-full w-full bg-black/60 dark:bg-black/80 backdrop-blur-sm transition-opacity"
           onClick={onClose}
         />
       )}
+
+      {/* Contenedor del Modal */}
       <div
         ref={modalRef}
-        className={`${contentClasses} ${className}`}
+        className={cn(contentClasses, className)}
         onClick={(e) => e.stopPropagation()}
       >
-        {(title || showCloseButton) && (
-          <header className="flex justify-between items-center pb-2">
-            {title && title !== "" && <div>{title}</div>}
+        {/* Cabecera con Título y Botón Cerrar integrado */}
+        {title ? (
+          <header className="flex items-center justify-between gap-3 pb-3 mb-4 border-b border-gray/10 dark:border-white/10">
+            <div className="text-base sm:text-lg font-bold text-gray-dark dark:text-light-accent tracking-tight">
+              {title}
+            </div>
             {showCloseButton && (
-              <div className="absolute top-4 right-4 h-8 w-8 rounded-full flex items-center justify-center">
-                <button
-                  onClick={onClose}
-                  className="text-error hover:bg-error/10 p-1 rounded-full transition-colors cursor-pointer"
-                  aria-label="Cerrar modal"
-                >
-                  <X className="size-5" />
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                className="p-1.5 -mr-1 rounded-xl text-gray hover:text-gray-dark hover:bg-gray/10 dark:text-gray-light dark:hover:text-white dark:hover:bg-white/10 transition-colors cursor-pointer"
+                aria-label="Cerrar modal"
+              >
+                <X className="size-5" />
+              </button>
             )}
           </header>
+        ) : (
+          /* Si no hay título pero sí botón cerrar, se posiciona en la esquina superior */
+          showCloseButton && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="absolute top-4 right-4 z-20 p-1.5 rounded-xl text-gray hover:text-gray-dark hover:bg-gray/10 dark:text-gray-light dark:hover:text-white dark:hover:bg-white/10 transition-colors cursor-pointer"
+              aria-label="Cerrar modal"
+            >
+              <X className="size-5" />
+            </button>
+          )
         )}
+
+        {/* Contenido del modal */}
         <div>{children}</div>
       </div>
     </div>

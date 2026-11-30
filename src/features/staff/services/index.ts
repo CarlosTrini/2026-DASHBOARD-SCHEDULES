@@ -29,6 +29,23 @@ export const StaffActionService = {
         }
     },
 
+    getStaffById: async function (id: string): Promise<Staff> {
+        try {
+            await mockDelay();
+
+            const staffFounded = mockStaff.find(s => s.id == id);
+
+            if (!staffFounded) throw new Error('No se ha encontrado a este usuario');
+
+
+            return staffFounded;
+        } catch (error) {
+            console.error('getStaffId =>', error);
+            throw error;
+        }
+
+    },
+
     getStaffMetrics: async function (idHq: string): Promise<StaffMetrics> {
         // todo el personal de la sede
         try {
