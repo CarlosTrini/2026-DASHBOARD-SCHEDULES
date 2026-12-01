@@ -90,9 +90,9 @@ const Select: React.FC<SelectProps> = ({
     resetSelect();
   }, [reset]);
 
-  let selectClasses = `${SIZE[size]} w-full appearance-none rounded-lg border border-gray-light bg-transparent text-sm shadow-theme-xs placeholder:text-gray/40 focus:border-brand-light focus:ring-3 focus:ring-brand/10 focus:outline-hidden dark:border-gray/40 dark:bg-gray-dark dark:placeholder:text-light-accent/30 dark:focus:border-brand-dark ${selectedValue
-      ? "text-gray-dark dark:text-light-accent/90"
-      : "text-gray/40 dark:text-light-accent/30"
+  let selectClasses = `${SIZE[size]} w-full appearance-none rounded-lg border border-gray-light bg-transparent text-sm shadow-theme-xs placeholder:text-gray/40 focus:border-brand-light focus:ring-3 focus:ring-brand/10 focus:outline-hidden dark:border-gray dark:bg-gray-dark dark:placeholder:text-light-accent/30 dark:focus:border-brand-dark ${selectedValue
+    ? "text-gray-dark dark:text-light-accent/90"
+    : "text-gray/40 dark:text-light-accent/30"
     } ${className}`;
 
   if (disabled) {

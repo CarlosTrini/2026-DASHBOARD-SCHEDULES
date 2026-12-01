@@ -156,7 +156,7 @@ const MultiSelect = React.forwardRef<HTMLSelectElement, MultiSelectProps>(
 
     const borderClasses = error
       ? "border-error focus-within:border-error-light focus-within:ring-3 focus-within:ring-error/20 dark:border-error-dark"
-      : "border-gray-light focus-within:border-brand-light focus-within:ring-3 focus-within:ring-brand/10 dark:border-gray-dark";
+      : "border border-gray-light dark:border-gray  focus:border-brand focus-within:ring-3 focus-within:ring-brand/10 ";
 
     return (
       <div className={`w-full ${className}`} ref={dropdownRef}>
@@ -257,8 +257,8 @@ const MultiSelect = React.forwardRef<HTMLSelectElement, MultiSelectProps>(
                       key={optValue}
                       onClick={() => handleSelect(optValue)}
                       className={`flex cursor-pointer items-center justify-between rounded-md px-3 py-2 text-sm transition ${isSelected
-                          ? "bg-brand/10 font-semibold text-brand dark:bg-brand/20 dark:text-brand-light"
-                          : "text-gray-dark hover:bg-light dark:text-gray-light dark:hover:bg-light-accent/5"
+                        ? "bg-brand/10 font-semibold text-brand dark:bg-brand/20 dark:text-brand-light"
+                        : "text-gray-dark hover:bg-light dark:text-gray-light dark:hover:bg-light-accent/5"
                         }`}
                     >
                       <span className="truncate">{optLabel}</span>

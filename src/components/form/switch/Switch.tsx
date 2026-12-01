@@ -80,7 +80,7 @@ const Switch: React.FC<SwitchProps> = ({
   }, []);
 
   return (
-    <>
+    <div className="relative inline-flex items-center">
       {/* LÓGICA DEL INPUT */}
       <input
         id={id + '-' + idR}
@@ -110,7 +110,7 @@ const Switch: React.FC<SwitchProps> = ({
 
 
       </label>
-    </>
+    </div>
   );
 };
 

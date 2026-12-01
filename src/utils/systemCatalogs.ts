@@ -1,6 +1,7 @@
-import type { RoleSystem, SystemPermission } from "@/types/systemTypes";
-import { PERMISSIONS_ADMIN, PERMISSIONS_EMPLOYEE, PERMISSIONS_RECEPTIONIST } from "./constants";
+import type { Days, RoleSystem, SystemPermission } from "@/types/systemTypes";
+import { ALL_WEEK_DAYS, PERMISSIONS_ADMIN, PERMISSIONS_EMPLOYEE, PERMISSIONS_RECEPTIONIST, TRANSLATE_DAYS } from "./constants";
 
+// PERMISOS
 export const translatePermissionsCatalog = (permission: SystemPermission): string => {
     const translateSection = {
         dashboard: 'Dashboard',
@@ -44,3 +45,14 @@ export const getPermissionsCatalog = (
         label: translatePermissionsCatalog(p)
     }));
 };
+
+// DIAS DE HORARIOS
+
+export const getScheduleDaysCatalog = () => {
+    const catalog = ALL_WEEK_DAYS.map(d => ({
+        label: TRANSLATE_DAYS[d],
+        value: d
+    }));
+
+    return catalog;
+}

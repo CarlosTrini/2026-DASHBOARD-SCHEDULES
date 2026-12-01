@@ -43,7 +43,7 @@ export const AddUpdateStaffSchema = z.object({
     status: z.enum(STATUS_STAFF),
     role: z.enum(ROLE_SYSTEM, { message: "El rol es requerido" }),
     permissions: z.array(z.enum(SYSTEM_PERMISSIONS)),
-    schedules: z.array(StaffDayScheduleSchema).optional() //horario de trabajo del personal
+    schedules: z.array(StaffDayScheduleSchema) //horario de trabajo del personal
 });
 
 export type AddUpdateStaffData = z.infer<typeof AddUpdateStaffSchema>;

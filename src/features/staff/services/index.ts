@@ -95,6 +95,21 @@ export const StaffActionService = {
             console.error('update staff ==>', error);
             throw error;
         }
-    }
+    },
+
+    deleteStaff: async function (idStaff: string = '', idHq: string = '') {
+        try {
+
+            await mockDelay();
+            if (!idStaff || !idHq) throw new Error('No se recibió id del personal o sede');
+
+
+
+            return mockStaff;
+        } catch (error) {
+            console.error('update staff ==>', error);
+            throw error;
+        }
+    },
 }
 

@@ -14,6 +14,7 @@ import {
     Plus,
     Clock,
     Dot,
+    ChevronDown,
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import Fallback from "@/components/fallbackQuery/Fallback";
@@ -23,10 +24,23 @@ import EmptyDataFilters from "@/components/shared/EmptyDataFilters";
 import Button from "@/components/ui/button/Button";
 import Badge from "@/components/ui/badge/Badge";
 import Tooltip from "@/components/ui/tooltip/Tooltip";
+import { Dropdown } from "@/components/ui/dropdown/Dropdown";
 import type { Headquarters } from "@/types/headquarters";
+import type { Days } from "@/types/systemTypes";
 import { HeadquartersActionService } from "../services";
 import { useUserStore } from "@/store/useUserStore";
 import { TRANSLATE_DAYS } from "@/utils/constants";
+
+
+const DAYS_BY_INDEX: Days[] = [
+    "sunday",
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+    "saturday",
+];
 
 const HeadquartersCards: React.FC = () => {
 
@@ -37,6 +51,7 @@ const HeadquartersCards: React.FC = () => {
 
     // STATES
     const [searchTerm, setSearchTerm] = useState(getParam('search') || '');
+    const [openScheduleId, setOpenScheduleId] = useState<string | null>(null);
 
     // QUERY
     // Consulta de las sedes pertenecientes a la organización del usuario
@@ -189,13 +204,13 @@ const HeadquartersCards: React.FC = () => {
                             return (
                                 <article
                                     key={hq.id}
-                                    className={`group flex flex-col justify-between rounded-xl border system-bg-theme-light-dark transition-all duration-200 overflow-hidden shadow-theme-xs hover:shadow-theme-md ${isCurrent
+                                    className={`group relative flex flex-col justify-between rounded-xl border system-bg-theme-light-dark transition-all duration-200 shadow-theme-xs hover:shadow-theme-md ${isCurrent
                                         ? "border-2 border-brand dark:border-brand-light"
                                         : "border-gray/15 hover:border-brand/50 dark:border-gray/20"
                                         }`}
                                 >
                                     {/* 1. IMAGEN DE CABECERA */}
-                                    <div className="relative h-50 w-full overflow-hidden bg-gray/10 shrink-0">
+                                    <div className="relative h-50 w-full rounded-t-xl overflow-hidden bg-gray/10 shrink-0">
                                         <Image
                                             src={hq.image || ''}
                                             alt={hq.name}
@@ -272,25 +287,73 @@ const HeadquartersCards: React.FC = () => {
                                                 )}
                                             </div>
 
-                                            {/* horarios de atención */}
-                                            <div className="mt-2 border-y border-brand/50 py-3">
-                                                <div className="mb-2 flex items-center  gap-2">
-                                                    <p className="flex gap-1 font-bold text-xs text-brand dark:text-brand-light"><Clock className="size-3.5" /> Horarios de atención</p>
-                                                </div>
-                                                {
-                                                    hq.schedules?.map((schedule) => (
-                                                        <div key={`${schedule.dayOfWeek}-${hq.id}`} className="flex items-center gap-2 mb-1 italic pl-4 group-hover">
-                                                            <span className="flex items-center gap-1 text-xs text-gray dark:text-gray-light group-hover:text-brand-light">
-                                                                <Dot />
-                                                                {TRANSLATE_DAYS[schedule.dayOfWeek]}
-                                                            </span>
-                                                            <span className="text-xs text-gray dark:text-gray-light">
-                                                                {schedule.startTime} - {schedule.endTime}
-                                                            </span>
+                                            {/* HORARIOS */}
+                                            {(() => {
+                                                const todayKey = DAYS_BY_INDEX[new Date().getDay()];
+                                                const todaySchedule = hq.schedules?.find((s) => s.dayOfWeek === todayKey);
+
+                                                return (
+                                                    <>
+                                                        {/* Dropdown flotante de horarios */}
+                                                        <div className="relative mt-3">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    setOpenScheduleId((prev) => (prev === hq.id ? null : hq.id))
+                                                                }
+                                                                className="dropdown-toggle w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border border-gray/15 dark:border-gray/25 bg-gray/5 dark:bg-white/3 hover:border-brand/40 transition-colors text-xs cursor-pointer"
+                                                            >
+                                                                <span className="flex items-center gap-1.5 font-semibold text-brand dark:text-brand-light">
+                                                                    <Clock className="size-3.5" />
+                                                                    Horarios de atención
+                                                                </span>
+                                                                <span className="flex items-center gap-1.5 text-[11px] text-gray dark:text-gray-light">
+                                                                    {todaySchedule?.isActive
+                                                                        ? `Hoy ${todaySchedule.startTime} - ${todaySchedule.endTime}`
+                                                                        : "Hoy cerrado"}
+                                                                    <ChevronDown
+                                                                        className={`size-3.5 transition-transform duration-200 ${openScheduleId === hq.id ? "rotate-180 text-brand" : ""}`}
+                                                                    />
+                                                                </span>
+                                                            </button>
+
+                                                            <Dropdown
+                                                                isOpen={openScheduleId === hq.id}
+                                                                onClose={() => setOpenScheduleId(null)}
+                                                                className="w-full p-2.5 mt-1.5 border! border-gray/50!"
+
+                                                            >
+                                                                <div className="space-y-1">
+                                                                    {hq.schedules?.map((schedule) => {
+                                                                        const isToday = schedule.dayOfWeek === todayKey;
+                                                                        return (
+                                                                            <div
+                                                                                key={`dropdown-${schedule.dayOfWeek}-${hq.id}`}
+                                                                                className={`flex items-center justify-between text-xs rounded-lg px-2 py-1.5 ${isToday
+                                                                                    ? "bg-brand/10 dark:bg-brand/20 font-semibold text-brand dark:text-brand-light"
+                                                                                    : "text-gray dark:text-gray-light"
+                                                                                    }`}
+                                                                            >
+                                                                                <span className="flex items-center gap-1">
+                                                                                    <Dot className="size-4 -ml-1 shrink-0" />
+                                                                                    {TRANSLATE_DAYS[schedule.dayOfWeek]}
+                                                                                </span>
+                                                                                <span>
+                                                                                    {
+                                                                                        schedule.isActive
+                                                                                            ? `${schedule.startTime} - ${schedule.endTime}`
+                                                                                            : <span className={`${isActive ? "text-error" : ""}`}>Cerrado</span>
+                                                                                    }
+                                                                                </span>
+                                                                            </div>
+                                                                        );
+                                                                    })}
+                                                                </div>
+                                                            </Dropdown>
                                                         </div>
-                                                    ))
-                                                }
-                                            </div>
+                                                    </>
+                                                );
+                                            })()}
                                         </div>
 
                                         {/* 3. FOOTER DE ACCIONES */}

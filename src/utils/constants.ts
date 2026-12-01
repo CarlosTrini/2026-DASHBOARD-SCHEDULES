@@ -1,16 +1,21 @@
-import type { RoleSystem, SystemPermission } from "@/types/systemTypes";
+import { Option } from "@/components/form/select/Select";
+import type { Days, SystemPermission } from "@/types/systemTypes";
 
 export const PREFIX_PATH_ADMIN = "/admin";
 export const PREFIX_PATH_AUTH = "/auth";
 
 // ============================================== CONSTANTES QUE SIRVE PARA TYPES
 export const STATUS_STAFF = [
-    "active",
-    "inactive",
-    "vacation",
-    "sick",
-    "leave",
-    "dayOff"
+    "active",      // Activo / Laborando
+    "inactive",    // Inactivo temporalmente
+    "vacation",    // Vacaciones
+    "sick",        // Incapacidad médica
+    "leave",       // Permiso / Licencia
+    "dayOff",      // Día libre / Descanso
+    "training",    // En capacitación
+    "pending",     // Pendiente de alta / Onboarding
+    "suspended",   // Suspendido
+    "terminated",  // Baja definitiva
 ] as const;
 
 export const ROLE_SYSTEM = [
@@ -51,7 +56,7 @@ export const SYSTEM_PERMISSIONS = [
 
 
 
-// ============================================== PERMISOS DEFAULT POR ROL CONSTANTES SIMPLES
+// ============================================== PERMISOS DEFAULT POR ROL  y CONSTANTES SIMPLES
 export const PERMISSIONS_ADMIN: SystemPermission[] = [...SYSTEM_PERMISSIONS];
 export const PERMISSIONS_EMPLOYEE: SystemPermission[] = [
     // Clientes / Pacientes
@@ -101,6 +106,7 @@ export const ROUTES_LINKS = {
     opending_hours_route: `${PREFIX_PATH_ADMIN}/opening_hours`,  // PENDIENTE DE DEFINIR PERMANENCIA
     staff_route: `${PREFIX_PATH_ADMIN}/staff`,
     staff_edit_route: (id: string | number) => `${PREFIX_PATH_ADMIN}/staff/${id}`,
+    staff_new_route: `${PREFIX_PATH_ADMIN}/staff/new`,
     permissions_route: `${PREFIX_PATH_ADMIN}/permissions`,
     services_route: `${PREFIX_PATH_ADMIN}/services` // PENDIENTE DE DEFINIR PERMANENCIA
 };
@@ -113,11 +119,23 @@ export const TRANSLATE_DAYS = {
     'friday': 'Viernes',
     'saturday': 'Sabado',
     'sunday': 'Domingo'
-}
+};
+
+export const ALL_WEEK_DAYS: Days[] = [
+    "sunday",
+    "saturday",
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+];
 
 // ============================================== CATÁLOGOS PARA SELECTS
-export const ROLE_CATALOG = [
+export const ROLE_CATALOG: Option[] = [
     { value: "administrator", label: "Administrador" },
     { value: "employee", label: "Empleado" },
     { value: "receptionist", label: "Recepcionista" },
 ];
+
+export const STATUS_CATALOG: Option[] = [...STATUS_STAFF].map(s => ({ value: s, label: s }));

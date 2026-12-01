@@ -11,8 +11,9 @@ import Select from "@/components/form/select/Select";
 import Button from "@/components/ui/button/Button";
 import Avatar from "@/components/ui/avatar/Avatar";
 import Badge from "@/components/ui/badge/Badge";
-import { ROLE_CATALOG, ROUTES_LINKS } from "@/utils/constants";
+import { ROLE_CATALOG, ROUTES_LINKS, STATUS_CATALOG } from "@/utils/constants";
 import { getPermissionsCatalog } from "@/utils/systemCatalogs";
+import StaffScheduleEditor from "./components/StaffScheduleEditor";
 import Link from "next/link";
 import {
     User,
@@ -34,6 +35,7 @@ import {
     EyeIcon,
     EyeClosedIcon,
     Loader2,
+    Calendar,
 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -46,13 +48,14 @@ import Radio from "@/components/form/input/Radio";
 import Alert from "@/components/ui/alert/Alert";
 
 interface Props {
-    idStaff: string; // id del personal... se manda desde app/admin/staff/[id]/page.tsx
+    idStaff: string | undefined; // id del personal... se manda desde app/admin/staff/[id]/page.tsx
+    isNewStaff?: boolean;
 }
 
 
 // COMPONENTE.................
 
-const EditStaffView = ({ idStaff }: Props) => {
+const EditStaffView = ({ idStaff, isNewStaff = false }: Props) => {
 
 
     // STORES
@@ -132,6 +135,7 @@ const EditStaffView = ({ idStaff }: Props) => {
     });
 
     const selectedPermissions = watch('permissions') || [];
+    const selectedSchedules = watch('schedules') || [];
 
 
     // FUNCTIONS 
@@ -179,7 +183,7 @@ const EditStaffView = ({ idStaff }: Props) => {
         <div className="max-h-[calc(100dvh-8rem)] flex flex-col min-h-0  overflow-hidden">
             {/* Breadcrumb */}
             <div className="shrink-0">
-                <PageBreadcrumb pageTitle="Edición de personal" />
+                <PageBreadcrumb pageTitle={isNewStaff ? 'Creación de personal' : 'Edición de personal'} />
             </div>
 
             {/* Área con scroll */}
@@ -372,6 +376,7 @@ const EditStaffView = ({ idStaff }: Props) => {
                                     </div>
                                 </div>
 
+
                                 {/* Sede Asignada (Select vacío por ahora) */}
                                 <div>
                                     <Label htmlFor="staff-headquarters">
@@ -391,24 +396,44 @@ const EditStaffView = ({ idStaff }: Props) => {
                                     {errors?.idHeadquarter && errors?.idHeadquarter?.message && <ErrorMsgInput message={errors.idHeadquarter.message} />}
                                 </div>
 
-                                {/* Rol en el sistema */}
-                                <div>
-                                    <Label htmlFor="staff-role">
-                                        <span className="flex items-center gap-1.5">
-                                            <Shield className="size-3.5 text-gray" />
-                                            Rol en el Sistema
-                                        </span>
-                                    </Label>
-                                    <Select
-                                        options={ROLE_CATALOG}
-                                        {...register('role', {
-                                            onChange: () => changeCatalogPermissions('current'),
-                                        })}
-                                        defaultValue={getValues('role') ? getValues('role') : ''}
-                                        placeholder="Seleccionar rol"
-                                    />
-                                    {errors?.role && errors?.role?.message && <ErrorMsgInput message={errors.role.message} />}
+                                {/* estatus y rol del sistema */}
+                                <div className="md:grid md:grid-cols-2 gap-4 ">
+                                    {/* estatus */}
+                                    <div className="w- ">
+                                        <Label htmlFor="staff-status" className="system-text-theme-light-gray">
+                                            <span className="flex items-center gap-1.5">
+                                                <Hash className="size-3.5 text-gray" />
+                                                Estatus
+                                            </span>
+                                        </Label>
+                                        <Select
+                                            id="staff-status"
+                                            {...register}
+                                            options={STATUS_CATALOG}
+                                            defaultValue={getValues('status')}
+                                        />
+                                    </div>
+
+                                    {/* Rol en el sistema */}
+                                    <div className="">
+                                        <Label htmlFor="staff-role">
+                                            <span className="flex items-center gap-1.5">
+                                                <Shield className="size-3.5 text-gray" />
+                                                Rol en el Sistema
+                                            </span>
+                                        </Label>
+                                        <Select
+                                            options={ROLE_CATALOG}
+                                            {...register('role', {
+                                                onChange: () => changeCatalogPermissions('current'),
+                                            })}
+                                            defaultValue={getValues('role') ? getValues('role') : ''}
+                                            placeholder="Seleccionar rol"
+                                        />
+                                        {errors?.role && errors?.role?.message && <ErrorMsgInput message={errors.role.message} />}
+                                    </div>
                                 </div>
+
 
                                 {/* Permisos en el sistema */}
                                 <div>
@@ -442,7 +467,7 @@ const EditStaffView = ({ idStaff }: Props) => {
                                         />
 
                                     </div>
-                                    <div className="mt-1">
+                                    <div className="mt-2">
                                         {/* <Label htmlFor="staff-permissions">Permisos Asignados</Label> */}
                                         <MultiSelect
                                             options={permisionsCatalog}
@@ -470,6 +495,7 @@ const EditStaffView = ({ idStaff }: Props) => {
 
 
                                 </div>
+
                             </section>
 
                             {/* 3. DATOS DE CONTACTO */}
@@ -641,6 +667,18 @@ const EditStaffView = ({ idStaff }: Props) => {
                                 </div>
                             </section>
 
+                            {/* 5. HORARIO LABORAL SEMANAL */}
+                            <StaffScheduleEditor
+                                schedules={selectedSchedules}
+                                onChange={(updatedSchedules) => {
+                                    setValue('schedules', updatedSchedules, {
+                                        shouldValidate: true,
+                                        shouldDirty: true,
+                                    })
+                                }
+                                }
+                                error={errors.schedules?.message}
+                            />
 
                         </div>
 

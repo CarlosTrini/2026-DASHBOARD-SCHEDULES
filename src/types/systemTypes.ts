@@ -94,7 +94,7 @@ export interface Staff {
     state?: string;
     zipCode?: string;
     country?: string;
-    schedules?: StaffDaySchedule[]; // Horarios de trabajo del colaborador por sede
+    schedules: StaffDaySchedule[]; // Horarios de trabajo del colaborador por sede
     updatedAt: string;
     createdAt: string;
 }

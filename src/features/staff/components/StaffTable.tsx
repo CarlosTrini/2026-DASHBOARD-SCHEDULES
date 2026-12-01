@@ -16,7 +16,7 @@ import {
     PhoneCall,
     UserPlusIcon,
 } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { StaffActionService } from "../services";
 import type { Staff } from "@/types/systemTypes";
 import Fallback from "@/components/fallbackQuery/Fallback";
@@ -40,6 +40,8 @@ import EmptyDataFilters from "@/components/shared/EmptyDataFilters";
 import Button from "@/components/ui/button/Button";
 import { ROUTES_LINKS } from "@/utils/constants";
 import Link from "next/link";
+import Alert from "@/components/ui/alert/Alert";
+import Skeleton from "@/components/skeleton/Skeleton";
 
 // Configuración de columnas de la tabla
 const COLUMNS = [
@@ -67,7 +69,7 @@ const STATUS_CONFIG: Record<
     Staff["status"],
     {
         label: string;
-        color: "success" | "error" | "warning" | "dark" | "light";
+        color: "success" | "error" | "warning" | "info" | "dark" | "light";
         pulse?: boolean;
     }
 > = {
@@ -77,6 +79,10 @@ const STATUS_CONFIG: Record<
     sick: { label: "Incapacidad", color: "error" },
     leave: { label: "Permiso", color: "warning" },
     dayOff: { label: "Día libre", color: "light" },
+    training: { label: "Capacitación", color: "info" },
+    pending: { label: "Pendiente", color: "info" },
+    suspended: { label: "Suspendido", color: "error" },
+    terminated: { label: "Baja", color: "dark" },
 };
 
 const StaffTable: React.FC = () => {
@@ -121,6 +127,19 @@ const StaffTable: React.FC = () => {
         placeholderData: (previousData) => previousData,
     });
 
+    const { mutate: handleDeleteStaff, isPending: isPendingDelete, isSuccess: isSuccessDelete, isError: isErrorDelete, error: errorDelete } = useMutation({
+        mutationKey: ['delete-staff'],
+        mutationFn: async (idStaff: string) => {
+            await StaffActionService.deleteStaff(idStaff, currentHeadquarter?.id!);
+        },
+        onSuccess: async () => {
+            refetch();
+        },
+        onError: (error) => {
+            console.error('update staff ==>', error);
+        }
+    });
+
 
     // FUNCTIONS
     // Filtrado de personal en memoria (por nombre, apellido, correo, puesto o rol)
@@ -163,25 +182,31 @@ const StaffTable: React.FC = () => {
 
     // SKELETON LOADER
     const StaffSkeleton = () => (
-        <div className="w-full rounded-2xl border border-gray/15 bg-light-accent dark:border-gray/20 dark:bg-black-light p-4 space-y-4 animate-pulse">
-            <div className="h-10 w-full rounded-xl bg-gray/10 dark:bg-gray/20" />
-            {[...Array(4)].map((_, i) => (
-                <div
-                    key={`staff-table-loader-skeleton-${i}`}
-                    className="flex items-center justify-between gap-4 py-3 border-b border-gray/10 dark:border-gray/20 last:border-0"
-                >
-                    <div className="flex items-center gap-3">
-                        <div className="size-10 rounded-full bg-gray/20 dark:bg-gray/30 shrink-0" />
-                        <div className="space-y-1.5">
-                            <div className="h-3 w-20 rounded bg-gray/15 dark:bg-gray/20" />
+        <>
+            <Skeleton type="container" className="w-40 h-10 mx-auto flex items-center justify-center p-1 mb-2">
+                <Skeleton type='text' className="w-30 h-5"></Skeleton>
+            </Skeleton>
+            <Skeleton type="container" className="w-full p-4 space-y-4">
+                <Skeleton type="text" className="h-10 w-full rounded-xl" />
+                {[...Array(5)].map((_, i) => (
+                    <div
+                        key={`staff-table-loader-skeleton-${i}`}
+                        className="flex items-center justify-between gap-4 py-3 border-b border-gray/10 dark:border-gray/20 last:border-0"
+                    >
+                        <div className="flex items-center gap-3">
+                            <Skeleton type="avatar" className="size-10 shrink-0" />
+                            <div className="space-y-1.5">
+                                <Skeleton type="text" className="h-3.5 w-28" />
+                                <Skeleton type="text" className="h-2.5 w-20" />
+                            </div>
                         </div>
+                        <Skeleton type="text" className="h-4 w-40 hidden md:block" />
+                        <Skeleton type="text" className="h-6 w-24 rounded-full" />
+                        <Skeleton type="text" className="h-8 w-16 rounded-lg" />
                     </div>
-                    <div className="h-4 w-40 rounded bg-gray/15 dark:bg-gray/20 hidden md:block" />
-                    <div className="h-6 w-24 rounded-full bg-gray/15 dark:bg-gray/20" />
-                    <div className="h-8 w-16 rounded-lg bg-gray/15 dark:bg-gray/20" />
-                </div>
-            ))}
-        </div>
+                ))}
+            </Skeleton>
+        </>
     );
 
 
@@ -228,16 +253,13 @@ const StaffTable: React.FC = () => {
 
                     {/* botón nuevo empleado */}
                     <div className="text-end mb-3 sm:mb-0">
-                        <Button
-                            variant="solid"
-                            typeButton="primary"
-                            size="xs"
-                            className="h-9 px-3 rounded-xl"
-                            onClick={() => { }}
-                            startIcon={<UserPlusIcon className="size-4" />}
+                        <Link
+                            href={ROUTES_LINKS.staff_new_route}
+                            className="flex items-center gap-1.5 py-1.5 px-2 rounded-lg text-xs bg-brand dark:bg-brand-dark text-gray-light hover:bg-brand-dark dark:hover:bg-brand/30 transition cursor-pointer"
+                            aria-label="Agregar nuevo personal"
                         >
-                            Añadir Empleado
-                        </Button>
+                            <UserPlusIcon className="size-3" />Añadir Personal
+                        </Link>
                     </div>
 
                 </div>
@@ -246,7 +268,7 @@ const StaffTable: React.FC = () => {
                 <Fallback
                     id="staff-table-fallback"
                     data={filteredStaff}
-                    isLoading={isLoading}
+                    isLoading={isLoading || isPendingDelete}
                     isError={isError}
                     errorMsg={error?.message}
                     customLoader={<StaffSkeleton />}
@@ -440,6 +462,9 @@ const StaffTable: React.FC = () => {
                                                                         type="button"
                                                                         className="p-1.5 rounded-lg text-error hover:bg-error/10 dark:hover:bg-error/20 transition cursor-pointer"
                                                                         aria-label="Eliminar"
+                                                                        onClick={() => {
+                                                                            handleDeleteStaff(staff.id);
+                                                                        }}
                                                                     >
                                                                         <Trash2 className="size-4" />
                                                                     </button>
@@ -565,13 +590,13 @@ const StaffTable: React.FC = () => {
 
                                                 <div className="flex items-center gap-1">
                                                     <Tooltip content="Editar">
-                                                        <button
-                                                            type="button"
+                                                        <Link
                                                             className="p-1.5 rounded-lg text-brand hover:bg-brand/10 transition cursor-pointer"
                                                             aria-label="Editar"
+                                                            href={ROUTES_LINKS.staff_edit_route(staff.id)}
                                                         >
                                                             <Pencil className="size-4" />
-                                                        </button>
+                                                        </Link>
                                                     </Tooltip>
 
                                                     <Tooltip content="Eliminar">
@@ -579,6 +604,9 @@ const StaffTable: React.FC = () => {
                                                             type="button"
                                                             className="p-1.5 rounded-lg text-error hover:bg-error/10 transition cursor-pointer"
                                                             aria-label="Eliminar"
+                                                            onClick={() => {
+                                                                handleDeleteStaff(staff.id);
+                                                            }}
                                                         >
                                                             <Trash2 className="size-4" />
                                                         </button>
@@ -602,6 +630,19 @@ const StaffTable: React.FC = () => {
                     </div>
 
                 </Fallback>
+
+
+                {/* ALERTS DE ERROR O ÉXITO SI ALGO FALLA AL GUARDAR */}
+                {
+                    isErrorDelete && (
+                        <Alert title="¡Ups!" message={errorDelete?.message} variant="error" timer={2500} position="bottom-right" />
+                    )
+                }
+                {
+                    isSuccessDelete && (
+                        <Alert title="¡Listo!" message="Se ha eliminado correctamente" variant="success" timer={2500} position="bottom-right" />
+                    )
+                }
 
 
             </div>
