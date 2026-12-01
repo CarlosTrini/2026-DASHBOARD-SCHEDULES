@@ -62,12 +62,12 @@ const navigationSections: NavigationSection[] = [
         icon: <Calendar className="h-5 w-5" />,
         path: ROUTES_LINKS.schedules_route
       },
-      {
-        key: "opening-hours",
-        label: "Horarios de atención",
-        icon: <Clock className="h-5 w-5" />,
-        path: ROUTES_LINKS.opending_hours_route,
-      },
+      // {
+      //   key: "opening-hours",
+      //   label: "Horarios de atención",
+      //   icon: <Clock className="h-5 w-5" />,
+      //   path: ROUTES_LINKS.opending_hours_route,
+      // },
       {
         key: "headquarters",
         label: "Sedes",
@@ -85,12 +85,12 @@ const navigationSections: NavigationSection[] = [
         icon: <UserCircle2 className="h-5 w-5" />,
         path: ROUTES_LINKS.staff_route
       },
-      {
-        key: "permissions",
-        label: "Permisos del personal",
-        icon: <CircleOffIcon className="h-5 w-5" />,
-        path: ROUTES_LINKS.permissions_route
-      },
+      // {
+      //   key: "permissions",
+      //   label: "Permisos del personal",
+      //   icon: <CircleOffIcon className="h-5 w-5" />,
+      //   path: ROUTES_LINKS.permissions_route
+      // },
       {
         key: "services",
         label: "Servicios",

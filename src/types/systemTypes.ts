@@ -8,31 +8,8 @@ export type RoleSystem = (typeof ROLE_SYSTEM)[number];
 export type StatusStaff = (typeof STATUS_STAFF)[number];
 // Catálogo de permisos básicos del sistema (módulo:acción)
 export type SystemPermission = (typeof SYSTEM_PERMISSIONS)[number];
+// Tipo derivado de los permisos del sistema
 
-
-// Catálogo completo de permisos para admins/owners
-export const ALL_SYSTEM_PERMISSIONS: SystemPermission[] = [
-    'schedules:read',
-    'schedules:create',
-    'schedules:manage',
-    'clients:read',
-    'clients:manage',
-    'staff:read',
-    'staff:manage',
-    'services:read',
-    'services:manage',
-    'opening_hours:manage',
-    'headquarters:manage',
-    'analytics:read',
-];
-
-// Permisos básicos predeterminados para colaboradores operativos
-export const DEFAULT_STAFF_PERMISSIONS: SystemPermission[] = [
-    'schedules:read',
-    'schedules:create',
-    'clients:read',
-    'services:read',
-];
 
 // Bloque horario (tabla availability_slots)
 export interface TimeSlot {

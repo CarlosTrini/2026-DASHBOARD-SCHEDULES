@@ -1,5 +1,90 @@
+import type { RoleSystem, SystemPermission } from "@/types/systemTypes";
+
 export const PREFIX_PATH_ADMIN = "/admin";
 export const PREFIX_PATH_AUTH = "/auth";
+
+// ============================================== CONSTANTES QUE SIRVE PARA TYPES
+export const STATUS_STAFF = [
+    "active",
+    "inactive",
+    "vacation",
+    "sick",
+    "leave",
+    "dayOff"
+] as const;
+
+export const ROLE_SYSTEM = [
+    "administrator",
+    "employee",
+    "receptionist",
+    ''
+] as const;
+
+export const SYSTEM_PERMISSIONS = [
+    //DASBOARD
+    'dashboard:read',
+
+    // Clientes / Pacientes
+    'clients:read',
+    'clients:create',
+    'clients:update',
+    'clients:delete',
+
+    // Citas / Agenda
+    'schedules:read',
+    'schedules:create',
+    'schedules:update',
+    'schedules:delete',
+
+    // Personal / Staff
+    'staff:read',
+    'staff:create',
+    'staff:update',
+    'staff:delete',
+
+    // sedes
+    'headquarters:read',
+    'headquarters:create',
+    'headquarters:update',
+    'headquarters:delete',
+] as const;
+
+
+
+// ============================================== PERMISOS DEFAULT POR ROL CONSTANTES SIMPLES
+export const PERMISSIONS_ADMIN: SystemPermission[] = [...SYSTEM_PERMISSIONS];
+export const PERMISSIONS_EMPLOYEE: SystemPermission[] = [
+    // Clientes / Pacientes
+    'clients:read',
+    'clients:create',
+    'clients:update',
+    'clients:delete',
+
+    // Citas / Agenda
+    'schedules:read',
+    'schedules:create',
+    'schedules:update',
+    'schedules:delete',
+
+    // sedes
+    'headquarters:read',
+];
+export const PERMISSIONS_RECEPTIONIST: SystemPermission[] = [
+    // Clientes / Pacientes
+    'clients:read',
+    'clients:create',
+    'clients:update',
+    'clients:delete',
+
+    // Citas / Agenda
+    'schedules:read',
+    'schedules:create',
+    'schedules:update',
+    'schedules:delete',
+
+    // sedes
+    'headquarters:read',
+];
 
 export const ROUTES_LINKS = {
     // RUTA BASE
@@ -30,50 +115,9 @@ export const TRANSLATE_DAYS = {
     'sunday': 'Domingo'
 }
 
-export const ROLE_OPTIONS = [
+// ============================================== CATÁLOGOS PARA SELECTS
+export const ROLE_CATALOG = [
     { value: "administrator", label: "Administrador" },
     { value: "employee", label: "Empleado" },
     { value: "receptionist", label: "Recepcionista" },
 ];
-
-export const STATUS_STAFF = [
-    "active",
-    "inactive",
-    "vacation",
-    "sick",
-    "leave",
-    "dayOff"
-] as const;
-
-export const ROLE_SYSTEM = [
-    "administrator",
-    "employee",
-    "receptionist",
-    ''
-] as const;
-
-export const SYSTEM_PERMISSIONS = [
-    // Citas / Agenda
-    'schedules:read',
-    'schedules:create',
-    'schedules:manage',
-
-    // Clientes / Pacientes
-    'clients:read',
-    'clients:manage',
-
-    // Personal / Staff
-    'staff:read',
-    'staff:manage',
-
-    // Servicios
-    'services:read',
-    'services:manage',
-
-    // Horarios de atención y Sede
-    'opening_hours:manage',
-    'headquarters:manage',
-
-    // Analítica y Reportes
-    'analytics:read',
-] as const;

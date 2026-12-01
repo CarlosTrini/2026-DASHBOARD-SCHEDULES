@@ -1,37 +1,49 @@
 'use client';
 
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQueries } from "@tanstack/react-query";
 import { StaffActionService } from "./services";
 import Fallback from "@/components/fallbackQuery/Fallback";
 import EditStaffSkeleton from "./components/EditStaffSkeleton";
 import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
 import Select from "@/components/form/select/Select";
-import Checkbox from "@/components/form/input/Checkbox";
 import Button from "@/components/ui/button/Button";
 import Avatar from "@/components/ui/avatar/Avatar";
 import Badge from "@/components/ui/badge/Badge";
-import { ROLE_OPTIONS, ROUTES_LINKS } from "@/utils/constants";
+import { ROLE_CATALOG, ROUTES_LINKS } from "@/utils/constants";
+import { getPermissionsCatalog } from "@/utils/systemCatalogs";
 import Link from "next/link";
 import {
     User,
+    UserRound,
     Phone,
     MapPin,
     Building2,
+    Building,
+    Map,
+    Hash,
+    Globe,
     Save,
     ArrowLeft,
     Mail,
     Shield,
+    ShieldCheck,
     KeyRound,
     Briefcase,
     EyeIcon,
     EyeClosedIcon,
+    Loader2,
 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AddUpdateStaffData, AddUpdateStaffDefault, AddUpdateStaffSchema } from "./schemas/AddUpdateStaffSchema";
+import { AddUpdateStaffData, AddUpdateStaffSchema } from "./schemas/AddUpdateStaffSchema";
 import { useEffect, useState } from "react";
+import { useUserStore } from "@/store/useUserStore";
+import { HeadquartersActionService } from "../headquarters/services";
+import MultiSelect from "@/components/form/select/MultiSelect";
+import Radio from "@/components/form/input/Radio";
+import Alert from "@/components/ui/alert/Alert";
 
 interface Props {
     idStaff: string; // id del personal... se manda desde app/admin/staff/[id]/page.tsx
@@ -42,43 +54,120 @@ interface Props {
 
 const EditStaffView = ({ idStaff }: Props) => {
 
+
+    // STORES
+    const { userInfo } = useUserStore();
+
+    // QUERIES
+    const {
+        staffInfo,
+        hqList,
+        isLoading,
+        isError,
+        error,
+        refetch
+    } = useQueries({
+        queries: [
+            {
+                queryKey: ['staff-update-view', idStaff],
+                queryFn: () => StaffActionService.getStaffById(idStaff),
+                enabled: !!idStaff,
+            },
+            {
+                queryKey: ['staff-catalog-hq'],
+                queryFn: () => HeadquartersActionService.getAllHqByIdOrg(userInfo?.idOrganization || '')
+                    .then(res => {
+                        const result = res.map(hq => {
+                            return {
+                                value: hq.id,
+                                label: hq.name
+                            }
+                        })
+                        return result;
+                    }),
+                enabled: !!userInfo?.idOrganization,
+            }
+        ],
+        combine: (results) => {
+            return {
+                staffInfo: results[0].data,
+                hqList: results[1].data,
+                // true si cualquiera de las dos está cargando:
+                isLoading: results.some((r) => r.isLoading),
+                // true si alguna de las dos falló:
+                isError: results.some((r) => r.isError),
+                // toma el mensaje de error de la que haya fallado:
+                error: results[0].error || results[1].error,
+                // función para reintentar ambas si el usuario da click en reintentar:
+                refetch: () => {
+                    results[0].refetch();
+                    results[1].refetch();
+                }
+            };
+        }
+    });
+
+    const { mutate: handleUpdateStaff, isPending: isPendingUpdate, isSuccess: isSuccessUpdate, isError: isErrorUpdate, error: errorUpdate } = useMutation({
+        mutationKey: ['staff-update-view', idStaff],
+        mutationFn: (data: AddUpdateStaffData) => StaffActionService.updateStaff(data),
+        onSuccess: () => {
+            refetch();
+        },
+        onError: (error: any) => {
+            console.error('ERROR AL ACTUALIZAR EL PERFIL ==> ', error)
+        },
+    });
+
     //STATES
     const [showPassword, setShowPassword] = useState(false);
-
-
-    // TANSTACK QUERY
-    const { data: staffInfo, isLoading, isError, error, refetch } = useQuery({
-        queryKey: ['staff-edit-view', idStaff],
-        queryFn: () => StaffActionService.getStaffById(idStaff),
-        retry: 2,
-    });
+    const [permisionsCatalog, setPermisionsCatalog] = useState<
+        { value: string; label: string }[]
+    >([]);
+    const [permissionsRadio, setPermissionsRadio] = useState<'current' | 'custom' | 'default'>('current');
 
     // HOOK -FORM - ZOD
-    const { handleSubmit, register, formState: { errors }, reset, getValues } = useForm<AddUpdateStaffData>({
+    const { handleSubmit, register, formState: { errors }, reset, getValues, setValue, watch } = useForm<AddUpdateStaffData>({
         resolver: zodResolver(AddUpdateStaffSchema),
-        // defaultValues: AddUpdateStaffDefault,
-        defaultValues: staffInfo
+        values: staffInfo
     });
+
+    const selectedPermissions = watch('permissions') || [];
+
 
     // FUNCTIONS 
     const onSubmit = (data: AddUpdateStaffData) => {
-        console.log('ESTA ES LA DATA DEL FORMULARIO ==>', data);
+        handleUpdateStaff(data);
     };
 
+    const changeCatalogPermissions = (type: 'current' | 'custom' | 'default') => {
+        setPermissionsRadio(type);
 
+        if (type === 'current') {
+            const currentPerms = staffInfo?.permissions || [];
+            setPermisionsCatalog(getPermissionsCatalog('current', currentPerms));
+            setValue('permissions', currentPerms, { shouldValidate: true });
+            return;
+        }
 
-    // Opciones de permisos basadas en los permisos que tiene actualmente el colaborador
-    const permissionOptions =
-        staffInfo?.permissions?.map((permission) => ({
-            value: permission,
-            label: permission,
-        })) ?? [];
+        if (type === 'default') {
+            const catalog = getPermissionsCatalog(getValues('role') || '');
+            setPermisionsCatalog(catalog);
+            setValue('permissions', catalog.map((p) => p.value), { shouldValidate: true });
+            return;
+        }
 
+        // type === 'custom': muestra todo el catálogo conservando los permisos ya seleccionados
+        const customCatalog = getPermissionsCatalog('custom');
+        setPermisionsCatalog(customCatalog);
+    };
 
     // EFFECTS
+    // Inicializa el catálogo de permisos cuando llega la data de staffInfo
     useEffect(() => {
-        console.log('ERRORES ==>', errors)
-    }, [errors]);
+        if (staffInfo) {
+            setPermisionsCatalog(getPermissionsCatalog('current', staffInfo.permissions || []));
+        }
+    }, [staffInfo]);
 
 
     // RENDERS
@@ -177,9 +266,14 @@ const EditStaffView = ({ idStaff }: Props) => {
                                     </div>
                                 </div>
 
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div className="grid grid-cols-1 gap-4">
                                     <div>
-                                        <Label htmlFor="name">Nombre</Label>
+                                        <Label htmlFor="staff-name">
+                                            <span className="flex items-center gap-1.5">
+                                                <User className="size-3.5 text-gray" />
+                                                Nombre
+                                            </span>
+                                        </Label>
                                         <Input
                                             id="staff-name"
                                             placeholder="Ej. Juan Carlos"
@@ -190,7 +284,12 @@ const EditStaffView = ({ idStaff }: Props) => {
                                         {errors?.name && errors?.name?.message && <ErrorMsgInput message={errors.name.message} />}
                                     </div>
                                     <div>
-                                        <Label htmlFor="staff-lastname">Apellidos</Label>
+                                        <Label htmlFor="staff-lastname">
+                                            <span className="flex items-center gap-1.5">
+                                                <UserRound className="size-3.5 text-gray" />
+                                                Apellidos
+                                            </span>
+                                        </Label>
                                         <Input
                                             id="staff-lastname"
                                             placeholder="Ej. Pérez García"
@@ -203,9 +302,14 @@ const EditStaffView = ({ idStaff }: Props) => {
                                     </div>
                                 </div>
 
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div className="grid grid-cols-1 gap-4">
                                     <div>
-                                        <Label htmlFor="staff-job">Puesto de Trabajo</Label>
+                                        <Label htmlFor="staff-job">
+                                            <span className="flex items-center gap-1.5">
+                                                <Briefcase className="size-3.5 text-gray" />
+                                                Puesto de Trabajo
+                                            </span>
+                                        </Label>
                                         <Input
                                             id="staff-job"
                                             placeholder="Ej. Estilista Senior"
@@ -270,16 +374,21 @@ const EditStaffView = ({ idStaff }: Props) => {
 
                                 {/* Sede Asignada (Select vacío por ahora) */}
                                 <div>
-                                    <Label htmlFor="staff-headquarter">Asignar Sede</Label>
-                                    <Select
-                                        name="idHeadquarter"
-                                        options={[]}
-                                        placeholder="Sin sedes disponibles (seleccionar)"
-                                        disabled={false}
+                                    <Label htmlFor="staff-headquarters">
+                                        <span className="flex items-center gap-1.5">
+                                            <Building2 className="size-3.5 text-gray" />
+                                            Asignar o eliminar de sedes
+                                        </span>
+                                    </Label>
+                                    <MultiSelect
+                                        id="staff-headquarters"
+                                        options={hqList || []}
+                                        placeholder="Sedes disponibles"
+                                        {...register('idHeadquarter')}
+                                        defaultSelected={getValues('idHeadquarter') ? getValues('idHeadquarter') : []}
+                                        error={!!errors.idHeadquarter}
                                     />
-                                    <p className="mt-1 text-xs system-text-theme-light-gray">
-                                        Sede principal asignada para turnos y horarios.
-                                    </p>
+                                    {errors?.idHeadquarter && errors?.idHeadquarter?.message && <ErrorMsgInput message={errors.idHeadquarter.message} />}
                                 </div>
 
                                 {/* Rol en el sistema */}
@@ -291,29 +400,75 @@ const EditStaffView = ({ idStaff }: Props) => {
                                         </span>
                                     </Label>
                                     <Select
-                                        name="role"
-                                        options={ROLE_OPTIONS}
-                                        defaultValue={staffInfo?.role ?? "employee"}
+                                        options={ROLE_CATALOG}
+                                        {...register('role', {
+                                            onChange: () => changeCatalogPermissions('current'),
+                                        })}
+                                        defaultValue={getValues('role') ? getValues('role') : ''}
                                         placeholder="Seleccionar rol"
                                     />
+                                    {errors?.role && errors?.role?.message && <ErrorMsgInput message={errors.role.message} />}
                                 </div>
 
                                 {/* Permisos en el sistema */}
                                 <div>
-                                    <Label htmlFor="staff-permissions">Permisos Asignados</Label>
-                                    <Select
-                                        name="permissions"
-                                        options={permissionOptions}
-                                        defaultValue={staffInfo?.permissions?.[0] ?? ""}
-                                        placeholder={
-                                            permissionOptions.length > 0
-                                                ? "Permisos actuales del colaborador"
-                                                : "Sin permisos asignados"
-                                        }
-                                    />
-                                    <p className="mt-1 text-xs system-text-theme-light-gray">
-                                        Permisos de sistema asignados por el rol actual.
-                                    </p>
+                                    <Label htmlFor="staff-permissions">
+                                        <span className="flex items-center gap-1.5">
+                                            <ShieldCheck className="size-3.5 text-gray" />
+                                            Permisos
+                                        </span>
+                                    </Label>
+                                    <div className="sm:flex justify-between">
+
+                                        <Radio
+                                            label="Actuales"
+                                            name="check-permissions"
+                                            value="current"
+                                            checked={permissionsRadio === "current"}
+                                            onChange={() => changeCatalogPermissions('current')}
+                                        />
+                                        <Radio
+                                            label="Por defecto"
+                                            name="check-permissions"
+                                            checked={permissionsRadio === "default"}
+                                            onChange={() => changeCatalogPermissions("default")}
+                                        />
+                                        <Radio
+                                            label="Personalizados"
+                                            name="check-permissions"
+                                            checked={permissionsRadio === "custom"}
+                                            onChange={() => changeCatalogPermissions("custom")}
+
+                                        />
+
+                                    </div>
+                                    <div className="mt-1">
+                                        {/* <Label htmlFor="staff-permissions">Permisos Asignados</Label> */}
+                                        <MultiSelect
+                                            options={permisionsCatalog}
+                                            placeholder="Permisos del sistema"
+                                            {...register('permissions')}
+                                            value={selectedPermissions}
+                                            error={!!errors.permissions}
+                                        />
+                                        {errors?.permissions && errors?.permissions?.message && <ErrorMsgInput message={errors.permissions.message} />}
+                                        <div className="mt-1 flex items-center justify-between gap-2">
+                                            <p className="text-xs system-text-theme-light-gray">
+                                                Permisos de sistema asignados por el rol actual.
+                                            </p>
+                                            {permissionsRadio === 'custom' && selectedPermissions.length > 0 && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setValue('permissions', [], { shouldValidate: true })}
+                                                    className="text-xs font-medium text-error hover:underline shrink-0 cursor-pointer"
+                                                >
+                                                    Limpiar todos
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+
+
                                 </div>
                             </section>
 
@@ -334,22 +489,25 @@ const EditStaffView = ({ idStaff }: Props) => {
                                 </div>
 
                                 <div>
-                                    <Label htmlFor="staff-email">Correo Electrónico</Label>
+                                    <Label htmlFor="staff-email">
+                                        <span className="flex items-center gap-1.5">
+                                            <Mail className="size-3.5 text-gray" />
+                                            Correo Electrónico
+                                            <span className="italic text-xs ml-1">
+                                                {getValues('emailVerified') ? <span className="text-success">Verificado</span> : <span className="text-warning">Falta verificar</span>}
+                                            </span>
+                                        </span>
+                                    </Label>
                                     <Input
                                         id="staff-email"
-                                        name="email"
                                         type="email"
-                                        defaultValue={staffInfo?.email ?? ""}
                                         placeholder="correo@ejemplo.com"
+                                        {...register('email')}
+                                        error={!!errors.email}
+                                        defaultValue={getValues('email')}
                                     />
-                                    <div className="mt-2.5">
-                                        <Checkbox
-                                            id="staff-email-verified"
-                                            name="emailVerified"
-                                            label="Correo Electrónico Verificado"
-                                            defaultChecked={staffInfo?.emailVerified}
-                                        />
-                                    </div>
+                                    {errors?.email && errors?.email?.message && <ErrorMsgInput message={errors.email.message} />}
+
                                 </div>
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -362,19 +520,23 @@ const EditStaffView = ({ idStaff }: Props) => {
                                         </Label>
                                         <Input
                                             id="staff-phone"
-                                            name="phone"
                                             type="tel"
-                                            defaultValue={staffInfo?.phone ?? ""}
                                             placeholder="+52 55 1234 5678"
+                                            {...register('phone')}
+                                            defaultValue={getValues('phone') || ''}
                                         />
                                     </div>
                                     <div>
-                                        <Label htmlFor="staff-emergency">Contacto de Emergencia</Label>
+                                        <Label htmlFor="staff-emergency">
+                                            <span className="flex items-center gap-1.5">
+                                                <Phone className="size-3.5 text-error" />
+                                                Contacto de Emergencia
+                                            </span></Label>
                                         <Input
                                             id="staff-emergency"
-                                            name="emergencyContact"
-                                            defaultValue={staffInfo?.emergencyContact ?? ""}
                                             placeholder="Nombre y teléfono familiar"
+                                            {...register('emergencyContact')}
+                                            defaultValue={getValues('emergencyContact') || ''}
                                         />
                                     </div>
                                 </div>
@@ -397,31 +559,49 @@ const EditStaffView = ({ idStaff }: Props) => {
                                 </div>
 
                                 <div>
-                                    <Label htmlFor="staff-street">Calle y Número</Label>
+                                    <Label htmlFor="staff-street">
+                                        <span className="flex items-center gap-1.5">
+                                            <MapPin className="size-3.5 text-gray" />
+                                            Calle y Número
+                                        </span>
+                                    </Label>
                                     <Input
                                         id="staff-street"
-                                        name="street"
-                                        defaultValue={staffInfo?.street ?? ""}
                                         placeholder="Av. Principal #123, Col. Centro"
+                                        {...register('street')}
+                                        defaultValue={getValues('street') || ''}
+                                        error={!!errors.street}
                                     />
                                 </div>
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
-                                        <Label htmlFor="staff-city">Ciudad</Label>
+                                        <Label htmlFor="staff-city">
+                                            <span className="flex items-center gap-1.5">
+                                                <Building className="size-3.5 text-gray" />
+                                                Ciudad
+                                            </span>
+                                        </Label>
                                         <Input
                                             id="staff-city"
-                                            name="city"
-                                            defaultValue={staffInfo?.city ?? ""}
                                             placeholder="Ciudad de México"
+                                            {...register('city')}
+                                            defaultValue={getValues('city') || ''}
+                                            error={!!errors.city}
                                         />
                                     </div>
                                     <div>
-                                        <Label htmlFor="staff-state">Estado / Provincia</Label>
+                                        <Label htmlFor="staff-state">
+                                            <span className="flex items-center gap-1.5">
+                                                <Map className="size-3.5 text-gray" />
+                                                Estado / Provincia
+                                            </span>
+                                        </Label>
                                         <Input
                                             id="staff-state"
-                                            name="state"
-                                            defaultValue={staffInfo?.state ?? ""}
+                                            {...register('state')}
+                                            defaultValue={getValues('state') || ''}
+                                            error={!!errors.state}
                                             placeholder="CDMX"
                                         />
                                     </div>
@@ -429,20 +609,32 @@ const EditStaffView = ({ idStaff }: Props) => {
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
-                                        <Label htmlFor="staff-zip">Código Postal</Label>
+                                        <Label htmlFor="staff-zip">
+                                            <span className="flex items-center gap-1.5">
+                                                <Hash className="size-3.5 text-gray" />
+                                                Código Postal
+                                            </span>
+                                        </Label>
                                         <Input
                                             id="staff-zip"
-                                            name="zipCode"
-                                            defaultValue={staffInfo?.zipCode ?? ""}
+                                            {...register('zipCode')}
+                                            defaultValue={getValues('zipCode') || ''}
+                                            error={!!errors.zipCode}
                                             placeholder="06000"
                                         />
                                     </div>
                                     <div>
-                                        <Label htmlFor="staff-country">País</Label>
+                                        <Label htmlFor="staff-country">
+                                            <span className="flex items-center gap-1.5">
+                                                <Globe className="size-3.5 text-gray" />
+                                                País
+                                            </span>
+                                        </Label>
                                         <Input
                                             id="staff-country"
-                                            name="country"
-                                            defaultValue={staffInfo?.country ?? ""}
+                                            {...register('country')}
+                                            defaultValue={getValues('country') || ''}
+                                            error={!!errors.country}
                                             placeholder="México"
                                         />
                                     </div>
@@ -455,16 +647,25 @@ const EditStaffView = ({ idStaff }: Props) => {
                         {/* Footer con botones de acción */}
                         <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray/10 dark:border-gray/20">
                             <Link href={ROUTES_LINKS.staff_route}>
-                                <Button type="button" variant="outline" typeButton="secondary" size="md">
+                                <Button
+                                    disabled={isPendingUpdate}
+                                    type="button"
+                                    variant="outline"
+                                    typeButton="secondary"
+                                    size="md"
+                                >
                                     Cancelar
                                 </Button>
                             </Link>
                             <Button
+                                disabled={isPendingUpdate}
                                 type="submit"
                                 variant="solid"
                                 typeButton="primary"
                                 size="md"
-                                startIcon={<Save className="size-4" />}
+                                startIcon={
+                                    isPendingUpdate ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />
+                                }
                             >
                                 Guardar Cambios
                             </Button>
@@ -472,6 +673,18 @@ const EditStaffView = ({ idStaff }: Props) => {
                     </form>
                 </Fallback >
             </div >
+
+            {/* ALERTS DE ERROR O ÉXITO SI ALGO FALLA AL GUARDAR */}
+            {
+                isErrorUpdate && (
+                    <Alert title="¡Ups!" message={errorUpdate?.message} variant="error" timer={2500} position="bottom-right" />
+                )
+            }
+            {
+                isSuccessUpdate && (
+                    <Alert title="¡Listo!" message="Se ha actualizado correctamente" variant="success" timer={2500} position="bottom-right" />
+                )
+            }
         </div >
     );
 };

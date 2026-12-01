@@ -20,7 +20,7 @@ const Radio: React.FC<RadioProps> = ({
   return (
     <label
       htmlFor={id}
-      className={`relative flex cursor-pointer  select-none items-center gap-3 text-sm font-medium ${disabled
+      className={`relative flex cursor-pointer  select-none items-center gap-2 text-sm font-medium ${disabled
         ? "text-gray-light dark:text-gray-light cursor-not-allowed"
         : "text-gray-dark dark:text-gray-light"
         } ${className}`}

@@ -1,6 +1,5 @@
 import { z } from "zod";
-import { ROLE_SYSTEM, STATUS_STAFF, SYSTEM_PERMISSIONS } from "@/utils/constants";
-import { DEFAULT_STAFF_PERMISSIONS } from "@/types/systemTypes";
+import { ROLE_SYSTEM, STATUS_STAFF, SYSTEM_PERMISSIONS, PERMISSIONS_EMPLOYEE } from "@/utils/constants";
 
 //SUB SCHEMA PARA HORARIOS
 export const StaffDayScheduleSchema = z.object({
@@ -23,7 +22,7 @@ export const StaffDayScheduleSchema = z.object({
 export const AddUpdateStaffSchema = z.object({
     id: z.string().min(1, "El id del personal es requerido"),
     idOrganization: z.string().min(1, "El id de la organización es requerido"),
-    idHeadquarter: z.array(z.string()).min(1, "El id de la sede es requerido"),
+    idHeadquarter: z.array(z.string()).min(1, "Asignar mínimo una sede"),
     name: z.string().min(1, "El nombre es requerido"),
     lastName: z.string().min(1, "Apellidos requeridos"),
     email: z.email('Ingresa un correo válido'),
@@ -42,7 +41,7 @@ export const AddUpdateStaffSchema = z.object({
     createdAt: z.string().min(1, "La fecha de creación es requerida es requirido"),
     // ...
     status: z.enum(STATUS_STAFF),
-    role: z.enum(ROLE_SYSTEM),
+    role: z.enum(ROLE_SYSTEM, { message: "El rol es requerido" }),
     permissions: z.array(z.enum(SYSTEM_PERMISSIONS)),
     schedules: z.array(StaffDayScheduleSchema).optional() //horario de trabajo del personal
 });
@@ -71,7 +70,7 @@ export const AddUpdateStaffDefault: AddUpdateStaffData = {
     createdAt: '',
     status: 'inactive',
     role: 'employee',
-    permissions: DEFAULT_STAFF_PERMISSIONS,
+    permissions: PERMISSIONS_EMPLOYEE,
     schedules: [],
 
 }

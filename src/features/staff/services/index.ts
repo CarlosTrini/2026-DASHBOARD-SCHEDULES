@@ -75,6 +75,26 @@ export const StaffActionService = {
             throw error;
         }
 
+    },
+
+    updateStaff: async function (staffUpdated: Staff) {
+        try {
+
+            await mockDelay();
+            if (!staffUpdated) throw new Error('No se recibió data el personal');
+
+            const updateMockStaff = mockStaff.map(s => {
+                if (s.id == staffUpdated.id) {
+                    s = staffUpdated;
+                }
+                return s;
+            });
+
+            return updateMockStaff;
+        } catch (error) {
+            console.error('update staff ==>', error);
+            throw error;
+        }
     }
 }
 

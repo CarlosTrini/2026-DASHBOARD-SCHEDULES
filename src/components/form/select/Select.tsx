@@ -2,7 +2,7 @@ import Tooltip from "@/components/ui/tooltip/Tooltip";
 import { ChevronDown, X } from "lucide-react";
 import React, { useEffect, useState } from "react";
 
-interface Option {
+export interface Option {
   value: string;
   label: string;
 }
@@ -90,11 +90,10 @@ const Select: React.FC<SelectProps> = ({
     resetSelect();
   }, [reset]);
 
-  let selectClasses = `${SIZE[size]} w-full appearance-none rounded-lg border border-gray-light bg-transparent text-sm shadow-theme-xs placeholder:text-gray/40 focus:border-brand-light focus:ring-3 focus:ring-brand/10 focus:outline-hidden dark:border-gray/40 dark:bg-gray-dark dark:placeholder:text-light-accent/30 dark:focus:border-brand-dark ${
-    selectedValue
+  let selectClasses = `${SIZE[size]} w-full appearance-none rounded-lg border border-gray-light bg-transparent text-sm shadow-theme-xs placeholder:text-gray/40 focus:border-brand-light focus:ring-3 focus:ring-brand/10 focus:outline-hidden dark:border-gray/40 dark:bg-gray-dark dark:placeholder:text-light-accent/30 dark:focus:border-brand-dark ${selectedValue
       ? "text-gray-dark dark:text-light-accent/90"
       : "text-gray/40 dark:text-light-accent/30"
-  } ${className}`;
+    } ${className}`;
 
   if (disabled) {
     selectClasses += " bg-light opacity-50 cursor-not-allowed dark:bg-gray-dark/50";
