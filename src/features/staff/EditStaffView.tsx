@@ -39,13 +39,16 @@ import {
 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AddUpdateStaffData, AddUpdateStaffSchema } from "./schemas/AddUpdateStaffSchema";
+import { AddUpdateStaffData, AddUpdateStaffDefault, AddUpdateStaffSchema } from "./schemas/AddUpdateStaffSchema";
 import { useEffect, useState } from "react";
 import { useUserStore } from "@/store/useUserStore";
 import { HeadquartersActionService } from "../headquarters/services";
 import MultiSelect from "@/components/form/select/MultiSelect";
 import Radio from "@/components/form/input/Radio";
 import Alert from "@/components/ui/alert/Alert";
+import { useRouter } from "next/navigation";
+import { mockDelay } from "@/utils/fakeData";
+import { getDateInfo } from "@/utils/dates";
 
 interface Props {
     idStaff: string | undefined; // id del personal... se manda desde app/admin/staff/[id]/page.tsx
@@ -57,6 +60,8 @@ interface Props {
 
 const EditStaffView = ({ idStaff, isNewStaff = false }: Props) => {
 
+    // Hooks
+    const navigate = useRouter();
 
     // STORES
     const { userInfo } = useUserStore();
@@ -73,7 +78,7 @@ const EditStaffView = ({ idStaff, isNewStaff = false }: Props) => {
         queries: [
             {
                 queryKey: ['staff-update-view', idStaff],
-                queryFn: () => StaffActionService.getStaffById(idStaff),
+                queryFn: () => StaffActionService.getStaffById(idStaff || ''),
                 enabled: !!idStaff,
             },
             {
@@ -103,8 +108,12 @@ const EditStaffView = ({ idStaff, isNewStaff = false }: Props) => {
                 error: results[0].error || results[1].error,
                 // función para reintentar ambas si el usuario da click en reintentar:
                 refetch: () => {
-                    results[0].refetch();
-                    results[1].refetch();
+                    if (idStaff) {
+
+
+                        results[0].refetch();
+                        results[1].refetch();
+                    }
                 }
             };
         }
@@ -121,6 +130,18 @@ const EditStaffView = ({ idStaff, isNewStaff = false }: Props) => {
         },
     });
 
+    const { mutate: handleAddStaff, isPending: isPendingAdd, isSuccess: isSuccessAdd, isError: isErrorAdd, error: errorAdd } = useMutation({
+        mutationKey: ['staff-add-view'],
+        mutationFn: (data: AddUpdateStaffData) => StaffActionService.createStaff(data),
+        onSuccess: async () => {
+            await mockDelay(2000);
+            navigate.push(ROUTES_LINKS.staff_route);
+        },
+        onError: (error: any) => {
+            console.error('ERROR AL ACTUALIZAR EL PERFIL ==> ', error)
+        },
+    });
+
     //STATES
     const [showPassword, setShowPassword] = useState(false);
     const [permisionsCatalog, setPermisionsCatalog] = useState<
@@ -131,6 +152,10 @@ const EditStaffView = ({ idStaff, isNewStaff = false }: Props) => {
     // HOOK -FORM - ZOD
     const { handleSubmit, register, formState: { errors }, reset, getValues, setValue, watch } = useForm<AddUpdateStaffData>({
         resolver: zodResolver(AddUpdateStaffSchema),
+        defaultValues: {
+            ...AddUpdateStaffDefault,
+            idOrganization: userInfo?.idOrganization || '',
+        },
         values: staffInfo
     });
 
@@ -140,7 +165,7 @@ const EditStaffView = ({ idStaff, isNewStaff = false }: Props) => {
 
     // FUNCTIONS 
     const onSubmit = (data: AddUpdateStaffData) => {
-        handleUpdateStaff(data);
+        (idStaff && !isNewStaff) ? handleUpdateStaff(data) : handleAddStaff(data);
     };
 
     const changeCatalogPermissions = (type: 'current' | 'custom' | 'default') => {
@@ -173,6 +198,12 @@ const EditStaffView = ({ idStaff, isNewStaff = false }: Props) => {
         }
     }, [staffInfo]);
 
+    useEffect(() => {
+        if (errorAdd) {
+            console.log(errorAdd)
+        }
+    }, [errorAdd]);
+
 
     // RENDERS
     const ErrorMsgInput = ({ message = '' }: { message: string }) => (<p className="text-xs text-error dark:text-error mt-1">{message}</p>)
@@ -183,7 +214,7 @@ const EditStaffView = ({ idStaff, isNewStaff = false }: Props) => {
         <div className="max-h-[calc(100dvh-8rem)] flex flex-col min-h-0  overflow-hidden">
             {/* Breadcrumb */}
             <div className="shrink-0">
-                <PageBreadcrumb pageTitle={isNewStaff ? 'Creación de personal' : 'Edición de personal'} />
+                <PageBreadcrumb pageTitle={isNewStaff ? 'Creación de nuevo personal' : 'Edición de personal'} />
             </div>
 
             {/* Área con scroll */}
@@ -192,7 +223,8 @@ const EditStaffView = ({ idStaff, isNewStaff = false }: Props) => {
                     id="staff-edit-view"
                     isLoading={isLoading}
                     isError={isError}
-                    data={staffInfo}
+                    //data={staffInfo}
+                    data={isNewStaff ? hqList : staffInfo}
                     errorMsg={error?.message}
                     customLoader={<EditStaffSkeleton />}
                     onRetry={() => refetch()}
@@ -203,6 +235,7 @@ const EditStaffView = ({ idStaff, isNewStaff = false }: Props) => {
                     >
                         {/* Header Card / Info Panel con Status Check */}
                         <div className="p-5 sm:p-6 rounded-2xl system-generic-border system-bg-theme-light-dark shadow-theme-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+
                             <div className="flex items-center gap-4">
                                 {staffInfo?.image ? (
                                     <Avatar
@@ -212,7 +245,7 @@ const EditStaffView = ({ idStaff, isNewStaff = false }: Props) => {
                                     />
                                 ) : (
                                     <div className="size-14 rounded-full bg-brand/10 text-brand flex items-center justify-center font-bold text-lg uppercase">
-                                        {staffInfo?.name?.charAt(0) ?? "U"}
+                                        {staffInfo?.name?.charAt(0) ?? "NP"}
                                     </div>
                                 )}
                                 <div>
@@ -235,7 +268,6 @@ const EditStaffView = ({ idStaff, isNewStaff = false }: Props) => {
                                     </p>
                                 </div>
                             </div>
-
                             {/*  Volver */}
                             <div className="flex items-center gap-3 self-start md:self-center">
 
@@ -331,7 +363,7 @@ const EditStaffView = ({ idStaff, isNewStaff = false }: Props) => {
                                             </span>
                                         </Label>
                                         <Input
-                                            disabled={true}
+                                            disabled={!!idStaff}
                                             id="staff-password"
                                             type={showPassword ? "text" : "password"}
                                             placeholder="•••••••• (vacío sin cambios)"
@@ -425,7 +457,7 @@ const EditStaffView = ({ idStaff, isNewStaff = false }: Props) => {
                                         <Select
                                             options={ROLE_CATALOG}
                                             {...register('role', {
-                                                onChange: () => changeCatalogPermissions('current'),
+                                                onChange: () => changeCatalogPermissions(idStaff ? 'current' : 'default'),
                                             })}
                                             defaultValue={getValues('role') ? getValues('role') : ''}
                                             placeholder="Seleccionar rol"
@@ -443,15 +475,19 @@ const EditStaffView = ({ idStaff, isNewStaff = false }: Props) => {
                                             Permisos
                                         </span>
                                     </Label>
-                                    <div className="sm:flex justify-between">
+                                    <div className="sm:flex justify-evenly">
 
-                                        <Radio
-                                            label="Actuales"
-                                            name="check-permissions"
-                                            value="current"
-                                            checked={permissionsRadio === "current"}
-                                            onChange={() => changeCatalogPermissions('current')}
-                                        />
+                                        {
+                                            idStaff && (
+                                                <Radio
+                                                    label="Actuales"
+                                                    name="check-permissions"
+                                                    value="current"
+                                                    checked={permissionsRadio === "current"}
+                                                    onChange={() => changeCatalogPermissions('current')}
+                                                />
+                                            )
+                                        }
                                         <Radio
                                             label="Por defecto"
                                             name="check-permissions"
@@ -550,6 +586,7 @@ const EditStaffView = ({ idStaff, isNewStaff = false }: Props) => {
                                             placeholder="+52 55 1234 5678"
                                             {...register('phone')}
                                             defaultValue={getValues('phone') || ''}
+                                            error={!!errors.phone}
                                         />
                                     </div>
                                     <div>
@@ -647,6 +684,7 @@ const EditStaffView = ({ idStaff, isNewStaff = false }: Props) => {
                                             defaultValue={getValues('zipCode') || ''}
                                             error={!!errors.zipCode}
                                             placeholder="06000"
+
                                         />
                                     </div>
                                     <div>
@@ -686,23 +724,23 @@ const EditStaffView = ({ idStaff, isNewStaff = false }: Props) => {
                         <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray/10 dark:border-gray/20">
                             <Link href={ROUTES_LINKS.staff_route}>
                                 <Button
-                                    disabled={isPendingUpdate}
+                                    disabled={isPendingUpdate || isPendingAdd}
                                     type="button"
                                     variant="outline"
                                     typeButton="secondary"
-                                    size="md"
+                                    size="sm"
                                 >
                                     Cancelar
                                 </Button>
                             </Link>
                             <Button
-                                disabled={isPendingUpdate}
+                                disabled={isPendingUpdate || isPendingAdd}
                                 type="submit"
                                 variant="solid"
                                 typeButton="primary"
-                                size="md"
+                                size="sm"
                                 startIcon={
-                                    isPendingUpdate ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />
+                                    (isPendingUpdate || isPendingAdd) ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />
                                 }
                             >
                                 Guardar Cambios
@@ -714,13 +752,22 @@ const EditStaffView = ({ idStaff, isNewStaff = false }: Props) => {
 
             {/* ALERTS DE ERROR O ÉXITO SI ALGO FALLA AL GUARDAR */}
             {
-                isErrorUpdate && (
-                    <Alert title="¡Ups!" message={errorUpdate?.message} variant="error" timer={2500} position="bottom-right" />
+                (isErrorUpdate || isErrorAdd) && (
+                    <Alert title="¡Ups!"
+                        message={
+                            errorUpdate?.message
+                                ? errorUpdate.message
+                                : errorAdd?.message
+                                    ? errorAdd?.message
+                                    : 'Error en la acción el usuario'
+                        }
+                        variant="error" timer={2500} position="bottom-right"
+                    />
                 )
             }
             {
-                isSuccessUpdate && (
-                    <Alert title="¡Listo!" message="Se ha actualizado correctamente" variant="success" timer={2500} position="bottom-right" />
+                (isSuccessUpdate || isSuccessAdd) && (
+                    <Alert title="¡Listo!" message={`Se ha ${isSuccessUpdate ? 'actualizado' : 'creado'} correctamente`} variant="success" timer={2500} position="bottom-right" />
                 )
             }
         </div >

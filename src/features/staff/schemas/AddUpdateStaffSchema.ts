@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ROLE_SYSTEM, STATUS_STAFF, SYSTEM_PERMISSIONS, PERMISSIONS_EMPLOYEE } from "@/utils/constants";
+import { buildStaffSchedule } from "@/utils/schedulesBuilder";
 
 //SUB SCHEMA PARA HORARIOS
 export const StaffDayScheduleSchema = z.object({
@@ -20,7 +21,7 @@ export const StaffDayScheduleSchema = z.object({
 });
 
 export const AddUpdateStaffSchema = z.object({
-    id: z.string().min(1, "El id del personal es requerido"),
+    id: z.string().optional(),
     idOrganization: z.string().min(1, "El id de la organización es requerido"),
     idHeadquarter: z.array(z.string()).min(1, "Asignar mínimo una sede"),
     name: z.string().min(1, "El nombre es requerido"),
@@ -30,15 +31,15 @@ export const AddUpdateStaffSchema = z.object({
     password: z.string().min(8, 'La contraseña debe tener mínimo 8 carácteres'),
     jobPosition: z.string().min(1, 'El puesto de trabajo es requerido'),
     image: z.string().optional(),
-    phone: z.string().optional(),
+    phone: z.string().min(10, 'El télofono es obligatorio'),
     emergencyContact: z.string().optional(),
-    state: z.string().optional(),
-    zipCode: z.string().optional(),
-    country: z.string().optional(),
+    state: z.string().min(1, 'El estado es requirido'),
+    zipCode: z.string().min(1, 'El código postal es requirido'),
+    country: z.string().min(1, 'El país es requirido'),
     street: z.string().min(1, "La calle es requirida"),
     city: z.string().min(1, "La ciudad es requirida"),
-    updatedAt: z.string().min(1, "la fecha de actualización es requirido"),
-    createdAt: z.string().min(1, "La fecha de creación es requerida es requirido"),
+    updatedAt: z.string().optional(),
+    createdAt: z.string().optional(),
     // ...
     status: z.enum(STATUS_STAFF),
     role: z.enum(ROLE_SYSTEM, { message: "El rol es requerido" }),
@@ -71,6 +72,5 @@ export const AddUpdateStaffDefault: AddUpdateStaffData = {
     status: 'inactive',
     role: 'employee',
     permissions: PERMISSIONS_EMPLOYEE,
-    schedules: [],
-
+    schedules: buildStaffSchedule(["saturday", "sunday"], "09:00", "18:00", "14:00", "15:00"),
 }

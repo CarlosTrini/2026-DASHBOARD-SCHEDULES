@@ -87,13 +87,13 @@ export interface Staff {
     jobPosition: string;
     image?: string;
     status: StatusStaff;
-    phone?: string;
+    phone: string;
     emergencyContact?: string;
     street: string;
     city: string;
-    state?: string;
-    zipCode?: string;
-    country?: string;
+    state: string;
+    zipCode: string;
+    country: string;
     schedules: StaffDaySchedule[]; // Horarios de trabajo del colaborador por sede
     updatedAt: string;
     createdAt: string;

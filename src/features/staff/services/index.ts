@@ -1,10 +1,12 @@
 // import { apiClient } from "@/lib/axios";
 import { Staff } from "@/types/systemTypes";
 import type { StaffMetrics } from "../types/index";
+import type { AddUpdateStaffData } from "../schemas/AddUpdateStaffSchema";
 
 import { mockDelay, mockStaff } from "@/utils/fakeData";
 import { makePagination } from "@/lib/api/paginationApi";
 import { ResponseDataPaginated } from "@/types/apiTypes";
+import { getDateInfo } from "@/utils/dates";
 
 
 
@@ -77,19 +79,22 @@ export const StaffActionService = {
 
     },
 
-    updateStaff: async function (staffUpdated: Staff) {
+    updateStaff: async function (staffUpdated: AddUpdateStaffData) {
         try {
+
+            staffUpdated.updatedAt = getDateInfo().iso;
 
             await mockDelay();
             if (!staffUpdated) throw new Error('No se recibió data el personal');
 
             const updateMockStaff = mockStaff.map(s => {
                 if (s.id == staffUpdated.id) {
-                    s = staffUpdated;
+                    return { ...s, ...staffUpdated, id: s.id, createdAt: s.createdAt, updatedAt: staffUpdated.updatedAt ?? s.updatedAt };
                 }
                 return s;
             });
 
+            throw new Error('falló alv...')
             return updateMockStaff;
         } catch (error) {
             console.error('update staff ==>', error);
@@ -111,5 +116,24 @@ export const StaffActionService = {
             throw error;
         }
     },
+
+    createStaff: async function (staffData: AddUpdateStaffData) {
+
+        try {
+            staffData.createdAt = getDateInfo().iso;
+            staffData.updatedAt = getDateInfo().iso;
+
+            await mockDelay();
+            if (!staffData) throw new Error('No se recibió data el personal');
+
+            console.log(staffData)
+            // throw new Error('Falló alv... Fuga...');
+            return staffData;
+        } catch (error) {
+            console.error('create staff ==>', error);
+            throw error;
+        }
+    }
+
 }
 

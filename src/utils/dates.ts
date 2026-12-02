@@ -1,26 +1,29 @@
-// import { es, enGB } from 'date-fns/locale'
+// const days = [
+//     'domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'
+// ];
+const days = ['sunday', 'saturday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday'];
+const months = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+    'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
-const locales = {
-    'es': 'es-ES',
-    'en': 'en-EN',
-}
+export const getDateInfo = (value?: string) => {
+    // value es un tipo date 
+    // Si date no existe, regresa el current, caso contrario, se transforma la fecha que se le envia-
 
-export const simpleDate = (date: string) => {
+    const d = value ? new Date(value) : new Date();
 
-    const dateObj = new Date(date);
-    const options = {
-        year: 'numeric',
-        month: 'short',
-        day: '2-digit',
-        // hour: '2-digit',
-        // minute: '2-digit'
-    } as Intl.DateTimeFormatOptions;
+    const dateShort = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
 
-    return dateObj.toLocaleDateString(locales['es'], options);
-}
+    const dateLong = d.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' })
+        .replace(' de ', ' del ');
 
-
-export const getISODate = () => {
-    const dateObj = new Date();
-    return dateObj.toISOString();
+    return {
+        iso: d.toISOString(), //"2026-12-02T01:09:31.528Z"
+        day: d.getDate(), // 1
+        dayOfWeek: days[d.getDay()], // 'martes'
+        month: d.getMonth() + 1, // 12
+        monthText: months[d.getMonth()], // 'diciembre
+        year: d.getFullYear(), // 2026
+        dateShort, // '01/12/2026'
+        dateLong //"1 del diciembre de 2026"
+    };
 }

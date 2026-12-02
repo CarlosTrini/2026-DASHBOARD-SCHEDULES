@@ -4,7 +4,6 @@ import React, { useEffect, useMemo, useState } from "react";
 
 import {
     Calendar,
-    Mail,
     Pencil,
     Trash2,
     TableCellsMerge,
@@ -18,7 +17,7 @@ import {
 } from "lucide-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { StaffActionService } from "../services";
-import type { Staff } from "@/types/systemTypes";
+import type { Days, Staff, StaffDaySchedule } from "@/types/systemTypes";
 import Fallback from "@/components/fallbackQuery/Fallback";
 import Tooltip from "@/components/ui/tooltip/Tooltip";
 import Badge from "@/components/ui/badge/Badge";
@@ -37,19 +36,21 @@ import Pagination from "@/components/common/Pagination";
 import { useParamsUrl } from "@/hooks/useParamsUrl";
 import { useHeadquarterStore } from "@/store/useHeadquarterStore";
 import EmptyDataFilters from "@/components/shared/EmptyDataFilters";
-import Button from "@/components/ui/button/Button";
-import { ROUTES_LINKS } from "@/utils/constants";
+import { ROUTES_LINKS, TRANSLATE_DAYS } from "@/utils/constants";
 import Link from "next/link";
 import Alert from "@/components/ui/alert/Alert";
 import Skeleton from "@/components/skeleton/Skeleton";
+import { getDateInfo } from "@/utils/dates";
+import StaffScheduleCell from "./StaffScheduleCell";
+import ButtonsActions from "@/components/shared/ButtonsActions";
 
 // Configuración de columnas de la tabla
 const COLUMNS = [
     { key: "member", label: "Colaborador", align: "text-left" },
     { key: "contact", label: "Contacto", align: "text-left" },
-    { key: "role", label: "Rol", align: "text-center" },
     { key: "status", label: "Estado", align: "text-center" },
-    { key: "createdAt", label: "Fecha de Alta", align: "text-center" },
+    { key: "schedules", label: "Horarios", align: "text-center" },
+    { key: "createdAt", label: "Alta y Últ. Actualización", align: "text-center" },
     { key: "actions", label: "Acciones", align: "text-right" },
 ] as const;
 
@@ -167,19 +168,6 @@ const StaffTable: React.FC = () => {
         return filterData;
     }, [dataStaff, searchTerm]);
 
-    // Formato amigable de fecha
-    const formatDate = (dateStr?: string) => {
-        if (!dateStr) return "-";
-        const date = new Date(dateStr);
-        return isNaN(date.getTime())
-            ? dateStr
-            : date.toLocaleDateString("es-ES", {
-                day: "2-digit",
-                month: "short",
-                year: "numeric",
-            });
-    };
-
     // SKELETON LOADER
     const StaffSkeleton = () => (
         <>
@@ -219,6 +207,8 @@ const StaffTable: React.FC = () => {
 
 
     // RENDERS
+
+
 
     return (
         <>
@@ -393,6 +383,12 @@ const StaffTable: React.FC = () => {
                                                                     <span className="text-xs italic text-gray/60 dark:text-gray-light/50">
                                                                         ID: {staff.id.slice(0, 8)}
                                                                     </span>
+                                                                    <span>
+
+                                                                        <Badge color={role.color} variant="light" size="sm">
+                                                                            {role.label}
+                                                                        </Badge>
+                                                                    </span>
                                                                 </div>
                                                             </div>
                                                         </TableCell>
@@ -417,59 +413,50 @@ const StaffTable: React.FC = () => {
                                                             </div>
                                                         </TableCell>
 
-                                                        {/* 4. Rol */}
+                                                        {/* 4. estatus */}
                                                         <TableCell className="px-5 py-4 text-center whitespace-nowrap">
-                                                            <Badge color={role.color} variant="light" size="sm">
-                                                                {role.label}
-                                                            </Badge>
+                                                            <div className="flex flex-col gap-2">
+
+                                                                <Badge
+                                                                    color={status.color}
+                                                                    variant="light"
+                                                                    size="xs"
+                                                                    pulse={status.pulse}
+                                                                >
+                                                                    {status.label}
+                                                                </Badge>
+                                                            </div>
                                                         </TableCell>
 
-                                                        {/* 5. Estado */}
+                                                        {/* 5. horario */}
                                                         <TableCell className="px-5 py-4 text-center whitespace-nowrap">
-                                                            <Badge
-                                                                color={status.color}
-                                                                variant="light"
-                                                                size="sm"
-                                                                pulse={status.pulse}
-                                                            >
-                                                                {status.label}
-                                                            </Badge>
+                                                            <StaffScheduleCell schedules={staff.schedules} />
                                                         </TableCell>
 
                                                         {/* 6. Fecha de Alta */}
                                                         <TableCell className="px-5 py-4 text-center whitespace-nowrap">
-                                                            <div className="inline-flex items-center gap-1.5 text-xs text-gray dark:text-gray-light/80">
-                                                                <Calendar className="size-3.5 text-gray/50 shrink-0" />
-                                                                <span>{formatDate(staff.createdAt)}</span>
+
+                                                            <div className="flex flex-col items-center gap-1.5 text-xs text-gray dark:text-gray-light/80">
+                                                                <div className="flex gap-2">
+                                                                    <Calendar className="size-3.5 text-gray/50 shrink-0" />
+                                                                    <span>{getDateInfo(staff.createdAt).dateLong}</span>
+                                                                </div>
+                                                                <div className="flex gap-2">
+                                                                    <span className="italic"> <span className="text-xs text-brand/80">Últ. mod: </span> {getDateInfo(staff.updatedAt).dateShort} </span>
+
+                                                                </div>
                                                             </div>
+
                                                         </TableCell>
 
                                                         {/* 7. Acciones */}
                                                         <TableCell className="px-5 py-4 text-right whitespace-nowrap">
-                                                            <div className="inline-flex items-center justify-end gap-1.5">
-                                                                <Tooltip content="Editar personal">
-                                                                    <Link
-                                                                        href={ROUTES_LINKS.staff_edit_route(staff.id)}
-                                                                        className="p-1.5 rounded-lg text-brand hover:bg-brand/10 dark:text-brand-light dark:hover:bg-brand/20 transition cursor-pointer"
-                                                                        aria-label="Editar"
-                                                                    >
-                                                                        <Pencil className="size-4" />
-                                                                    </Link>
-                                                                </Tooltip>
-
-                                                                <Tooltip content="Eliminar">
-                                                                    <button
-                                                                        type="button"
-                                                                        className="p-1.5 rounded-lg text-error hover:bg-error/10 dark:hover:bg-error/20 transition cursor-pointer"
-                                                                        aria-label="Eliminar"
-                                                                        onClick={() => {
-                                                                            handleDeleteStaff(staff.id);
-                                                                        }}
-                                                                    >
-                                                                        <Trash2 className="size-4" />
-                                                                    </button>
-                                                                </Tooltip>
-                                                            </div>
+                                                            <ButtonsActions
+                                                                editHref={ROUTES_LINKS.staff_edit_route(staff.id)}
+                                                                deleteFunction={() => handleDeleteStaff(staff.id)}
+                                                                editTooltip="Editar personal"
+                                                                deleteTooltip="Eliminar personal"
+                                                            />
                                                         </TableCell>
                                                     </TableRow>
                                                 );
@@ -579,38 +566,33 @@ const StaffTable: React.FC = () => {
                                                         {staff?.emergencyContact || 'N/A'}
                                                     </span>
                                                 </div>
+                                                <div className="flex items-center justify-between pt-1">
+                                                    <span className="text-gray/60 dark:text-gray-light/60">
+                                                        Horario:
+                                                    </span>
+                                                    <StaffScheduleCell schedules={staff.schedules} />
+                                                </div>
                                             </div>
 
                                             {/* Footer de Tarjeta: Fecha de Alta + Botones de Acción */}
                                             <div className="flex items-center justify-between pt-3 border-t border-gray/10 dark:border-gray/20">
-                                                <span className="inline-flex items-center gap-1.5 text-xs text-gray/70 dark:text-gray-light/60">
-                                                    <Calendar className="size-3.5 text-brand" />
-                                                    {formatDate(staff.createdAt)}
-                                                </span>
+                                                <div className="flex flex-col gap-2">
+                                                    <span className="inline-flex items-center gap-1.5 text-xs text-gray/70 dark:text-gray-light/60">
+                                                        <Calendar className="size-3.5 text-brand" />
+                                                        {getDateInfo(staff.createdAt).dateLong}
+                                                    </span>
+                                                    <span className="inline-flex items-center gap-1.5 text-xs text-gray/70 dark:text-gray-light/60 italic">
+                                                        <span className="text-xs text-brand/80">Últ. mod: </span> {getDateInfo(staff.updatedAt).dateShort}
+                                                    </span>
+                                                </div>
 
                                                 <div className="flex items-center gap-1">
-                                                    <Tooltip content="Editar">
-                                                        <Link
-                                                            className="p-1.5 rounded-lg text-brand hover:bg-brand/10 transition cursor-pointer"
-                                                            aria-label="Editar"
-                                                            href={ROUTES_LINKS.staff_edit_route(staff.id)}
-                                                        >
-                                                            <Pencil className="size-4" />
-                                                        </Link>
-                                                    </Tooltip>
-
-                                                    <Tooltip content="Eliminar">
-                                                        <button
-                                                            type="button"
-                                                            className="p-1.5 rounded-lg text-error hover:bg-error/10 transition cursor-pointer"
-                                                            aria-label="Eliminar"
-                                                            onClick={() => {
-                                                                handleDeleteStaff(staff.id);
-                                                            }}
-                                                        >
-                                                            <Trash2 className="size-4" />
-                                                        </button>
-                                                    </Tooltip>
+                                                    <ButtonsActions
+                                                        editHref={ROUTES_LINKS.staff_edit_route(staff.id)}
+                                                        deleteFunction={() => handleDeleteStaff(staff.id)}
+                                                        editTooltip="Editar personal"
+                                                        deleteTooltip="Eliminar personal"
+                                                    />
                                                 </div>
                                             </div>
                                         </article>
