@@ -1,29 +1,52 @@
-// const days = [
-//     'domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'
-// ];
-const days = ['sunday', 'saturday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday'];
-const months = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
-    'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+import type { Days } from "@/types/systemTypes";
 
-export const getDateInfo = (value?: string) => {
-    // value es un tipo date 
-    // Si date no existe, regresa el current, caso contrario, se transforma la fecha que se le envia-
+const months = [
+    'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+    'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
+];
 
-    const d = value ? new Date(value) : new Date();
+export const getDateInfo = (
+    value?: string,
+    timeZone: string = 'America/Mexico_City'
+) => {
+    // Si llega solo fecha "YYYY-MM-DD" sin hora, evitamos que UTC 00:00 la recorra al día anterior
+    const normalizedValue = value && /^\d{4}-\d{2}-\d{2}$/.test(value)
+        ? `${value}T12:00:00`
+        : value;
 
-    const dateShort = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+    const d = normalizedValue ? new Date(normalizedValue) : new Date();
 
-    const dateLong = d.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' })
-        .replace(' de ', ' del ');
+    const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        weekday: 'long',
+    }).formatToParts(d);
+
+    const getPart = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+
+    const day = Number(getPart('day'));
+    const month = Number(getPart('month'));
+    const year = Number(getPart('year'));
+    const dayOfWeek = getPart('weekday').toLowerCase() as Days;
+
+    const dateShort = `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}`;
+    const dateLong = d.toLocaleDateString('es-MX', {
+        timeZone,
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+    });
 
     return {
-        iso: d.toISOString(), //"2026-12-02T01:09:31.528Z"
-        day: d.getDate(), // 1
-        dayOfWeek: days[d.getDay()], // 'martes'
-        month: d.getMonth() + 1, // 12
-        monthText: months[d.getMonth()], // 'diciembre
-        year: d.getFullYear(), // 2026
-        dateShort, // '01/12/2026'
-        dateLong //"1 del diciembre de 2026"
+        iso: d.toISOString(),
+        day,
+        dayOfWeek,
+        month,
+        monthText: months[month - 1],
+        year,
+        dateShort,
+        dateLong,
     };
-}
+};

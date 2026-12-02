@@ -165,6 +165,7 @@ const StaffTable: React.FC = () => {
                 statusLabel.includes(term)
             );
         });
+        console.log(filterData)
         return filterData;
     }, [dataStaff, searchTerm]);
 
@@ -233,7 +234,7 @@ const StaffTable: React.FC = () => {
                             }
                             }
                             placeholder="Buscar por nombre, puesto, correo, rol o estado..."
-                            className=" w-full pl-10 py-2 text-sm rounded-xl system-generic-border-shadow bg-light dark:bg-black-light text-gray-dark dark:text-light-accent placeholder:text-gray/50 placeholder:text-xs focus:outline-none focus:ring-2 focus:ring-brand/30 transition"
+                            className=" w-full pl-10 py-2 text-sm rounded-xl system-generic-border-shadow bg-light dark:bg-black-light text-gray-dark dark:text-light-accent placeholder:text-gray/50 placeholder:text-xs focus:outline-none  transition"
                         />
 
                     </div>

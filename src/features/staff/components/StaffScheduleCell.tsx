@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 const SHORT_DAYS: Record<Days, string> = {
     monday: "L",
     tuesday: "M",
-    wednesday: "X",
+    wednesday: "M",
     thursday: "J",
     friday: "V",
     saturday: "S",

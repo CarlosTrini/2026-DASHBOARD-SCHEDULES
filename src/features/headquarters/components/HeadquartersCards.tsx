@@ -15,6 +15,10 @@ import {
     Clock,
     Dot,
     ChevronDown,
+    Star,
+    MessageCircle,
+    UserPlusIcon,
+    Building,
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import Fallback from "@/components/fallbackQuery/Fallback";
@@ -29,7 +33,9 @@ import type { Headquarters } from "@/types/headquarters";
 import type { Days } from "@/types/systemTypes";
 import { HeadquartersActionService } from "../services";
 import { useUserStore } from "@/store/useUserStore";
-import { TRANSLATE_DAYS } from "@/utils/constants";
+import { ROUTES_LINKS, TRANSLATE_DAYS } from "@/utils/constants";
+import Link from "next/link";
+import ButtonsActions from "@/components/shared/ButtonsActions";
 
 
 const DAYS_BY_INDEX: Days[] = [
@@ -151,16 +157,13 @@ const HeadquartersCards: React.FC = () => {
 
                 {/* Botón Nueva Sede */}
                 <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
-                    <Button
-                        variant="solid"
-                        typeButton="primary"
-                        size="xs"
-                        className="h-9 px-3.5 rounded-xl cursor-pointer"
-                        onClick={() => { }}
-                        startIcon={<Plus className="size-4" />}
+                    <Link
+                        href={ROUTES_LINKS.headquarter_new_route}
+                        className="flex items-center gap-1.5 py-1.5 px-2 rounded-lg text-xs bg-brand dark:bg-brand-dark text-gray-light hover:bg-brand-dark dark:hover:bg-brand/30 transition cursor-pointer"
+                        aria-label="Agregar nueva sede"
                     >
-                        Añadir Sede
-                    </Button>
+                        <Building className="size-3" />Añadir sede
+                    </Link>
                 </div>
 
             </div>
@@ -227,16 +230,29 @@ const HeadquartersCards: React.FC = () => {
                                     {/* 2. CONTENIDO PRINCIPAL DE LA SEDE */}
                                     <div className="p-5 flex-1 flex flex-col justify-between">
                                         {/* Badges superiores sobre el titulo */}
-                                        <div className="mb-2 flex items-center justify-between gap-2 pointer-events-none">
-                                            <Badge
-                                                color={isActive ? "success" : "error"}
-                                                size="md"
-                                                variant="solid"
-                                                dot={true}
-                                                pulse={isActive}
-                                            >
-                                                {isActive ? "Activa" : "Inactiva"}
-                                            </Badge>
+                                        <div className="mb-2 flex items-center justify-between gap-2 flex-wrap pointer-events-none">
+                                            <div className="flex items-center gap-1.5 flex-wrap">
+                                                <Badge
+                                                    color={isActive ? "success" : "error"}
+                                                    size="md"
+                                                    variant="solid"
+                                                    dot={true}
+                                                    pulse={isActive}
+                                                >
+                                                    {isActive ? "Activa" : "Inactiva"}
+                                                </Badge>
+                                                {hq.isMain && (
+                                                    <Badge
+                                                        color="warning"
+                                                        size="md"
+                                                        variant="light"
+                                                        dot={false}
+                                                        startIcon={<Star className="size-3 fill-current" />}
+                                                    >
+                                                        Principal
+                                                    </Badge>
+                                                )}
+                                            </div>
                                             {isCurrent ? (
                                                 <Badge color="info" size="md" variant="solid" className="animate-pulse">
                                                     Sede actual
@@ -257,11 +273,11 @@ const HeadquartersCards: React.FC = () => {
                                                     {hq.street || "Sin calle"} {hq.number ? `No. ${hq.number}` : ""}
                                                     {hq.city ? `, ${hq.city}` : ""}
                                                     {hq.state ? `, ${hq.state}` : ""}
-                                                    {hq.cp ? ` (C.P. ${hq.cp})` : ""}
+                                                    {hq.zipCode ? ` (C.P. ${hq.zipCode})` : ""}
                                                 </span>
                                             </div>
 
-                                            {/* Teléfono & Correo */}
+                                            {/* Teléfono, WhatsApp & Correo */}
                                             <div className="mt-2.5 space-y-1.5 text-xs text-gray dark:text-gray-light">
                                                 {hq.phone && (
                                                     <div className="flex items-center gap-2">
@@ -271,6 +287,18 @@ const HeadquartersCards: React.FC = () => {
                                                             className="hover:text-brand dark:hover:text-brand-light transition-colors"
                                                         >
                                                             {hq.phone}
+                                                        </a>
+                                                    </div>
+                                                )}
+                                                {hq.whatsapp && (
+                                                    <div className="flex items-center gap-2">
+                                                        <MessageCircle className="size-3.5 text-success shrink-0" />
+                                                        <a
+                                                            href="#whatsapp"
+                                                            onClick={(e) => e.preventDefault()}
+                                                            className="hover:text-success transition-colors cursor-default"
+                                                        >
+                                                            {hq.whatsapp}
                                                         </a>
                                                     </div>
                                                 )}
@@ -363,7 +391,7 @@ const HeadquartersCards: React.FC = () => {
                                                 <span>Alta: {formatDate(hq.createdAt)}</span>
                                             </div>
 
-                                            <div className="flex items-center gap-1">
+                                            {/* <div className="flex items-center gap-1">
                                                 <Tooltip content="Editar sede">
                                                     <button
                                                         type="button"
@@ -385,7 +413,13 @@ const HeadquartersCards: React.FC = () => {
                                                         <Trash2 className="size-4" />
                                                     </button>
                                                 </Tooltip>
-                                            </div>
+                                            </div> */}
+                                            <ButtonsActions
+                                                editHref={`${ROUTES_LINKS.headquarter_edit_route(hq.id)}`}
+                                                deleteFunction={() => { }}
+                                                editTooltip="Editar sede"
+                                                deleteTooltip="Eliminar sede"
+                                            />
                                         </div>
                                     </div>
                                 </article>

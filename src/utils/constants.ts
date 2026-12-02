@@ -18,6 +18,12 @@ export const STATUS_STAFF = [
     "terminated",  // Baja definitiva
 ] as const;
 
+export const STATUS_HEADQUARTER = [
+    "active",      // Operando normalmente
+    "inactive",    // Cerrada / Inactiva
+    "maintenance", // En mantenimiento / Remodelación
+] as const;
+
 export const ROLE_SYSTEM = [
     "administrator",
     "employee",
@@ -101,6 +107,8 @@ export const ROUTES_LINKS = {
     overlay_route: `${PREFIX_PATH_ADMIN}/overlay`,
     admin_route: `${PREFIX_PATH_ADMIN}`,
     headquarters_route: `${PREFIX_PATH_ADMIN}/headquarters`,
+    headquarter_edit_route: (id: string | number) => `${PREFIX_PATH_ADMIN}/headquarters/${id}`,
+    headquarter_new_route: `${PREFIX_PATH_ADMIN}/headquarters/new`,
     clients_route: `${PREFIX_PATH_ADMIN}/clients`,
     schedules_route: `${PREFIX_PATH_ADMIN}/schedules`,
     opending_hours_route: `${PREFIX_PATH_ADMIN}/opening_hours`,  // PENDIENTE DE DEFINIR PERMANENCIA
@@ -139,3 +147,9 @@ export const ROLE_CATALOG: Option[] = [
 ];
 
 export const STATUS_CATALOG: Option[] = [...STATUS_STAFF].map(s => ({ value: s, label: s }));
+
+export const STATUS_HEADQUARTER_CATALOG: Option[] = [
+    { value: "active", label: "Activa" },
+    { value: "inactive", label: "Inactiva" },
+    { value: "maintenance", label: "En mantenimiento" },
+];

@@ -88,7 +88,7 @@ const StaffScheduleEditor: React.FC<Props> = ({ schedules = [], onChange, error 
                     </div>
                 </div>
 
-                <div className="flex items-center gap-2 self-start sm:self-center">
+                <div className="flex sm:flex-col md:flex-row items-center gap-2 self-start sm:self-center">
                     <Badge size="sm" color="primary" dot={false}>
                         {activeDaysCount} laborales
                     </Badge>
