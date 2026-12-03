@@ -7,13 +7,11 @@ import {
     type Schedule,
     type Service,
     type Staff,
-    type StaffDaySchedule,
     type UserSystem,
 } from "@/types/systemTypes";
 import { PERMISSIONS_ADMIN, PERMISSIONS_EMPLOYEE, PERMISSIONS_RECEPTIONIST } from '@/utils/constants';
 import type {
     Headquarters,
-    HeadquarterDaySchedule,
 } from "@/types/headquarters"
 import { buildStaffSchedule } from "./schedulesBuilder";
 
@@ -31,6 +29,7 @@ export const mockHeadquarters: Headquarters[] = [
     {
         id: "11111111-1111-4111-8111-111111111101",
         idOrganization: MOCK_ORGANIZATION_ID,
+        organization: "Dental Sonrisas",
         name: "Dental Sonrisas - Sede Centro",
         slug: "dental-sonrisas-centro",
         isMain: true,
@@ -61,6 +60,7 @@ export const mockHeadquarters: Headquarters[] = [
     {
         id: "11111111-1111-4111-8111-111111111102",
         idOrganization: MOCK_ORGANIZATION_ID,
+        organization: "Dental Sonrisas",
         name: "Dental Sonrisas - Sede Del Valle",
         slug: "dental-sonrisas-del-valle",
         isMain: false,
@@ -91,6 +91,7 @@ export const mockHeadquarters: Headquarters[] = [
     {
         id: "11111111-1111-4111-8111-111111111103",
         idOrganization: MOCK_ORGANIZATION_ID,
+        organization: "Dental Sonrisas",
         name: "Dental Sonrisas - Sede Polanco",
         slug: "dental-sonrisas-polanco",
         isMain: false,
@@ -121,6 +122,7 @@ export const mockHeadquarters: Headquarters[] = [
     {
         id: "11111111-1111-4111-8111-111111111104",
         idOrganization: MOCK_ORGANIZATION_ID,
+        organization: "Dental Sonrisas",
         name: "Dental Sonrisas - Sede Santa Fe",
         slug: "dental-sonrisas-santa-fe",
         isMain: false,
@@ -151,6 +153,7 @@ export const mockHeadquarters: Headquarters[] = [
     {
         id: "11111111-1111-4111-8111-111111133304",
         idOrganization: MOCK_ORGANIZATION_ID_2,
+        organization: "Dental Chimuelos",
         name: "Dental Chimuelos - Sede Iztapalapa",
         slug: "dental-chimuelos-iztapalapa",
         isMain: true,

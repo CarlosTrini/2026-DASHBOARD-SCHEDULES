@@ -120,14 +120,20 @@ export const StaffActionService = {
     createStaff: async function (staffData: AddUpdateStaffData) {
 
         try {
-            staffData.createdAt = getDateInfo().iso;
-            staffData.updatedAt = getDateInfo().iso;
+
 
             await mockDelay();
             if (!staffData) throw new Error('No se recibió data el personal');
 
-            console.log(staffData)
-            // throw new Error('Falló alv... Fuga...');
+            const newStaff: AddUpdateStaffData = {
+                ...staffData,
+                id: crypto.randomUUID(),
+                createdAt: getDateInfo().iso,
+                updatedAt: getDateInfo().iso,
+            };
+
+            console.log(newStaff)
+
             return staffData;
         } catch (error) {
             console.error('create staff ==>', error);

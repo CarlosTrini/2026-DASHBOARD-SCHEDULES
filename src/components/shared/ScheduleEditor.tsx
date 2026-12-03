@@ -1,8 +1,8 @@
 'use client';
 
 import React from "react";
-import { Clock, Coffee, Copy, Plus, ReplaceIcon, X } from "lucide-react";
-import type { StaffDaySchedule } from "@/types/systemTypes";
+import { Clock, Coffee, Plus, ReplaceIcon, X } from "lucide-react";
+import type { DaySchedule } from "@/types/systemTypes";
 import { TRANSLATE_DAYS } from "@/utils/constants";
 import Switch from "@/components/form/switch/Switch";
 import Input from "@/components/form/input/InputField";
@@ -10,16 +10,16 @@ import Tooltip from "@/components/ui/tooltip/Tooltip";
 import Badge from "@/components/ui/badge/Badge";
 
 interface Props {
-    schedules: StaffDaySchedule[];
-    onChange: (updatedSchedules: StaffDaySchedule[]) => void;
+    schedules: DaySchedule[];
+    onChange: (updatedSchedules: DaySchedule[]) => void;
     error?: string;
 }
 
-const StaffScheduleEditor: React.FC<Props> = ({ schedules = [], onChange, error }) => {
+const ScheduleEditor: React.FC<Props> = ({ schedules = [], onChange, error }) => {
     const activeDaysCount = schedules.filter((s) => s.isActive).length;
     const offDaysCount = schedules.length - activeDaysCount;
 
-    const updateDay = (index: number, patch: Partial<StaffDaySchedule>) => {
+    const updateDay = (index: number, patch: Partial<DaySchedule>) => {
         const next = schedules.map((item, i) =>
             i === index ? { ...item, ...patch } : item
         );
@@ -54,7 +54,7 @@ const StaffScheduleEditor: React.FC<Props> = ({ schedules = [], onChange, error 
 
         const next = schedules.map((item, i) => {
             if (i === sourceIndex || !item.isActive) return item;
-            const updated: StaffDaySchedule = {
+            const updated: DaySchedule = {
                 dayOfWeek: item.dayOfWeek,
                 isActive: item.isActive,
                 startTime: source.startTime,
@@ -239,4 +239,4 @@ const StaffScheduleEditor: React.FC<Props> = ({ schedules = [], onChange, error 
     );
 };
 
-export default StaffScheduleEditor;
+export default ScheduleEditor;

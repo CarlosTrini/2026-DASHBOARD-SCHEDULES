@@ -13,7 +13,6 @@ import Avatar from "@/components/ui/avatar/Avatar";
 import Badge from "@/components/ui/badge/Badge";
 import { ROLE_CATALOG, ROUTES_LINKS, STATUS_CATALOG } from "@/utils/constants";
 import { getPermissionsCatalog } from "@/utils/systemCatalogs";
-import StaffScheduleEditor from "../components/StaffScheduleEditor";
 import Link from "next/link";
 import {
     User,
@@ -47,6 +46,9 @@ import Radio from "@/components/form/input/Radio";
 import Alert from "@/components/ui/alert/Alert";
 import { useRouter } from "next/navigation";
 import { mockDelay } from "@/utils/fakeData";
+import ScheduleEditor from "@/components/shared/ScheduleEditor";
+import Image from "next/image";
+import ErrorMsgInput from "@/components/form/ErrorMsgInput";
 
 interface Props {
     idStaff: string | undefined; // id del personal... se manda desde app/admin/staff/[id]/page.tsx
@@ -57,6 +59,7 @@ interface Props {
 // COMPONENTE.................
 
 const AddOrEditStaff = ({ idStaff, isNewStaff = false }: Props) => {
+    const isCreationMode = !idStaff && isNewStaff;
 
     // Hooks
     const navigate = useRouter();
@@ -75,7 +78,7 @@ const AddOrEditStaff = ({ idStaff, isNewStaff = false }: Props) => {
     } = useQueries({
         queries: [
             {
-                queryKey: ['staff-update-view', idStaff],
+                queryKey: ['staff-update-view-data', idStaff],
                 queryFn: () => StaffActionService.getStaffById(idStaff || ''),
                 enabled: !!idStaff,
             },
@@ -106,7 +109,7 @@ const AddOrEditStaff = ({ idStaff, isNewStaff = false }: Props) => {
                 error: results[0].error || results[1].error,
                 // función para reintentar ambas si el usuario da click en reintentar:
                 refetch: () => {
-                    if (idStaff) {
+                    if (!isCreationMode) {
 
 
                         results[0].refetch();
@@ -163,7 +166,7 @@ const AddOrEditStaff = ({ idStaff, isNewStaff = false }: Props) => {
 
     // FUNCTIONS 
     const onSubmit = (data: AddUpdateStaffData) => {
-        (idStaff && !isNewStaff) ? handleUpdateStaff(data) : handleAddStaff(data);
+        !isCreationMode ? handleUpdateStaff(data) : handleAddStaff(data);
     };
 
     const changeCatalogPermissions = (type: 'current' | 'custom' | 'default') => {
@@ -204,7 +207,7 @@ const AddOrEditStaff = ({ idStaff, isNewStaff = false }: Props) => {
 
 
     // RENDERS
-    const ErrorMsgInput = ({ message = '' }: { message: string }) => (<p className="text-xs text-error dark:text-error mt-1">{message}</p>)
+
 
 
     // RENDER PRINCIPAL
@@ -214,11 +217,11 @@ const AddOrEditStaff = ({ idStaff, isNewStaff = false }: Props) => {
             {/* Área con scroll */}
 
             <Fallback
-                id="staff-edit-view"
+                id="staff-edit-view-fallback"
                 isLoading={isLoading}
                 isError={isError}
                 //data={staffInfo}
-                data={isNewStaff ? hqList : staffInfo}
+                data={isCreationMode ? hqList : staffInfo}
                 errorMsg={error?.message}
                 customLoader={<EditStaffSkeleton />}
                 onRetry={() => refetch()}
@@ -228,53 +231,67 @@ const AddOrEditStaff = ({ idStaff, isNewStaff = false }: Props) => {
                     className="space-y-6 pb-12"
                 >
                     {/* Header Card / Info Panel con Status Check */}
-                    <div className="p-5 sm:p-6 rounded-2xl system-generic-border system-bg-theme-light-dark shadow-theme-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div className="relative p-5 sm:p-6 rounded-2xl overflow-hidden system-generic-border system-bg-theme-light-dark shadow-theme-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
 
-                        <div className="flex items-center gap-4">
-                            {staffInfo?.image ? (
-                                <Avatar
-                                    src={staffInfo.image}
-                                    alt={`${staffInfo.name} ${staffInfo.lastName}`}
-                                    size="xlarge"
-                                />
-                            ) : (
-                                <div className="size-14 rounded-full bg-brand/10 text-brand flex items-center justify-center font-bold text-lg uppercase">
-                                    {staffInfo?.name?.charAt(0) ?? "NP"}
+                        <Image
+                            src={"/images/default-staff.webp"}
+                            alt={"Imagen banner default"}
+                            fill
+                            priority
+                            sizes="(max-width: 768px) 100vw, 1200px"
+                            className="object-cover z-0"
+                        />
+                        {/* Gradiente oscuro para legibilidad en ambos temas */}
+                        <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/45 to-black/20" />
+
+                        <div className="z-10 w-full flex justify-between">
+                            <div className="flex items-center gap-4">
+                                {staffInfo?.image ? (
+                                    <Avatar
+                                        src={staffInfo.image}
+                                        alt={`${staffInfo.name} ${staffInfo.lastName}`}
+                                        size="xlarge"
+                                    />
+                                ) : (
+                                    <div className="size-14 rounded-full bg-blue-light text-light flex items-center justify-center font-bold text-lg uppercase">
+                                        {staffInfo?.name?.charAt(0) ?? "NP"}
+                                    </div>
+                                )}
+                                <div>
+                                    <div className="flex items-center gap-2 flex-wrap">
+                                        <h2 className="text-lg sm:text-xl font-bold system-text-theme-light">
+                                            {staffInfo ? `${staffInfo.name} ${staffInfo.lastName}` : "Personal"}
+                                        </h2>
+                                        <Badge
+                                            size="sm"
+                                            color={staffInfo?.status === "active" ? "success" : "warning"}
+                                        >
+                                            {staffInfo?.status === "active" ? "Activo" : staffInfo?.status ?? "Inactivo"}
+                                        </Badge>
+                                    </div>
+                                    <p className="flex gap-1 items-center text-xs sm:text-sm text-brand-light dark:text-brand-light my-0.5">
+                                        <Briefcase className="size-3" /> {staffInfo?.jobPosition ?? "Sin cargo asignado"}
+                                    </p>
+                                    <p className="text-[12px] text-warning mt-0.5 italic">
+                                        ID: {staffInfo?.id || '---'}
+                                    </p>
                                 </div>
-                            )}
-                            <div>
-                                <div className="flex items-center gap-2 flex-wrap">
-                                    <h2 className="text-lg sm:text-xl font-bold text-gray-dark dark:text-light-accent">
-                                        {staffInfo ? `${staffInfo.name} ${staffInfo.lastName}` : "Personal"}
-                                    </h2>
-                                    <Badge
-                                        size="sm"
-                                        color={staffInfo?.status === "active" ? "success" : "warning"}
-                                    >
-                                        {staffInfo?.status === "active" ? "Activo" : staffInfo?.status ?? "Inactivo"}
-                                    </Badge>
-                                </div>
-                                <p className="flex gap-1 items-center text-xs sm:text-sm text-brand dark:text-brand-light my-0.5">
-                                    <Briefcase className="size-3" /> {staffInfo?.jobPosition ?? "Sin cargo asignado"}
-                                </p>
-                                <p className="text-[10px] system-text-theme-light-gray mt-0.5 italic">
-                                    ID: {staffInfo?.id}
-                                </p>
                             </div>
-                        </div>
-                        {/*  Volver */}
-                        <div className="flex items-center gap-3 self-start md:self-center">
+                            {/*  Volver */}
+                            <div className="flex items-center gap-3 self-start md:self-center">
 
-                            <Link href={ROUTES_LINKS.staff_route}>
-                                <Button
-                                    variant="outline"
-                                    typeButton="primary"
-                                    size="sm"
-                                    startIcon={<ArrowLeft className="size-4" />}
-                                >
-                                    Regresar
-                                </Button>
-                            </Link>
+                                <Link href={ROUTES_LINKS.staff_route}>
+                                    <Button
+                                        variant="outline"
+                                        typeButton="light"
+                                        size="sm"
+                                        startIcon={<ArrowLeft className="size-4" />}
+                                    >
+                                        Regresar
+                                    </Button>
+                                </Link>
+                            </div>
+
                         </div>
                     </div>
 
@@ -451,7 +468,7 @@ const AddOrEditStaff = ({ idStaff, isNewStaff = false }: Props) => {
                                     <Select
                                         options={ROLE_CATALOG}
                                         {...register('role', {
-                                            onChange: () => changeCatalogPermissions(idStaff ? 'current' : 'default'),
+                                            onChange: () => changeCatalogPermissions(!isCreationMode ? 'current' : 'default'),
                                         })}
                                         defaultValue={getValues('role') ? getValues('role') : ''}
                                         placeholder="Seleccionar rol"
@@ -472,7 +489,7 @@ const AddOrEditStaff = ({ idStaff, isNewStaff = false }: Props) => {
                                 <div className="sm:flex justify-evenly">
 
                                     {
-                                        idStaff && (
+                                        !isCreationMode && (
                                             <Radio
                                                 label="Actuales"
                                                 name="check-permissions"
@@ -700,7 +717,7 @@ const AddOrEditStaff = ({ idStaff, isNewStaff = false }: Props) => {
                         </section>
 
                         {/* 5. HORARIO LABORAL SEMANAL */}
-                        <StaffScheduleEditor
+                        <ScheduleEditor
                             schedules={selectedSchedules}
                             onChange={(updatedSchedules) => {
                                 setValue('schedules', updatedSchedules, {
@@ -712,10 +729,11 @@ const AddOrEditStaff = ({ idStaff, isNewStaff = false }: Props) => {
                             error={errors.schedules?.message}
                         />
 
+
                     </div>
 
                     {/* Footer con botones de acción */}
-                    <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray/10 dark:border-gray/20">
+                    <div className=" flex items-center justify-end gap-3 pt-4 border-t border-gray/10 dark:border-gray/20">
                         <Link href={ROUTES_LINKS.staff_route}>
                             <Button
                                 disabled={isPendingUpdate || isPendingAdd}
@@ -737,7 +755,7 @@ const AddOrEditStaff = ({ idStaff, isNewStaff = false }: Props) => {
                                 (isPendingUpdate || isPendingAdd) ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />
                             }
                         >
-                            Guardar Cambios
+                            {isCreationMode ? "Registrar Personal" : "Guardar Cambios"}
                         </Button>
                     </div>
                 </form>

@@ -63,6 +63,7 @@ export const SYSTEM_PERMISSIONS = [
 
 
 // ============================================== PERMISOS DEFAULT POR ROL  y CONSTANTES SIMPLES
+export const DEFAULT_HERO_IMAGE = "/images/default-headquarter.webp";
 export const PERMISSIONS_ADMIN: SystemPermission[] = [...SYSTEM_PERMISSIONS];
 export const PERMISSIONS_EMPLOYEE: SystemPermission[] = [
     // Clientes / Pacientes

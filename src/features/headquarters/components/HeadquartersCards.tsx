@@ -20,7 +20,7 @@ import {
     UserPlusIcon,
     Building,
 } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import Fallback from "@/components/fallbackQuery/Fallback";
 import { useParamsUrl } from "@/hooks/useParamsUrl";
 import { useHeadquarterStore } from "@/store/useHeadquarterStore";
@@ -33,9 +33,11 @@ import type { Headquarters } from "@/types/headquarters";
 import type { Days } from "@/types/systemTypes";
 import { HeadquartersActionService } from "../services";
 import { useUserStore } from "@/store/useUserStore";
-import { ROUTES_LINKS, TRANSLATE_DAYS } from "@/utils/constants";
+import { DEFAULT_HERO_IMAGE, ROUTES_LINKS, TRANSLATE_DAYS } from "@/utils/constants";
 import Link from "next/link";
 import ButtonsActions from "@/components/shared/ButtonsActions";
+import { getDateInfo } from "@/utils/dates";
+import Alert from "@/components/ui/alert/Alert";
 
 
 const DAYS_BY_INDEX: Days[] = [
@@ -67,6 +69,19 @@ const HeadquartersCards: React.FC = () => {
         placeholderData: (previousData) => previousData,
     });
 
+    const { mutate: handleDeleteHq, isPending: isPendingDelete, isSuccess: isSuccessDelete, isError: isErrorDelete, error: errorDelete } = useMutation({
+        mutationKey: ['delete-headquarter'],
+        mutationFn: async (headquarterId: string) => {
+            await HeadquartersActionService.deleteHeadquarter(headquarterId);
+        },
+        onSuccess: async () => {
+            refetch();
+        },
+        onError: (err: unknown) => {
+            console.error('update staff ==>', err);
+        }
+    });
+
     // FILTRADO EN MEMORIA
     const filteredHq = useMemo(() => {
         if (!dataHq) return [];
@@ -90,18 +105,7 @@ const HeadquartersCards: React.FC = () => {
         });
     }, [dataHq, searchTerm]);
 
-    // Formato amigable de fecha
-    const formatDate = (dateStr?: string) => {
-        if (!dateStr) return "-";
-        const date = new Date(dateStr);
-        return isNaN(date.getTime())
-            ? dateStr
-            : date.toLocaleDateString("es-ES", {
-                day: "2-digit",
-                month: "short",
-                year: "numeric",
-            });
-    };
+
 
     // SKELETON LOADER PARA LA CUADRÍCULA DE SEDES
     const HeadquarterSkeleton = () => (
@@ -180,7 +184,7 @@ const HeadquartersCards: React.FC = () => {
             <Fallback
                 id="headquarters-cards-fallback"
                 data={filteredHq}
-                isLoading={isLoading}
+                isLoading={isLoading || isPendingDelete}
                 isError={isError}
                 errorMsg={error?.message}
                 customLoader={<HeadquarterSkeleton />}
@@ -215,7 +219,7 @@ const HeadquartersCards: React.FC = () => {
                                     {/* 1. IMAGEN DE CABECERA */}
                                     <div className="relative h-50 w-full rounded-t-xl overflow-hidden bg-gray/10 shrink-0">
                                         <Image
-                                            src={hq.image || ''}
+                                            src={hq.image || DEFAULT_HERO_IMAGE}
                                             alt={hq.name}
                                             fill
                                             className="object-cover group-hover:scale-105 transition-transform duration-300"
@@ -386,37 +390,19 @@ const HeadquartersCards: React.FC = () => {
 
                                         {/* 3. FOOTER DE ACCIONES */}
                                         <div className="border-t border-gray/10 dark:border-gray/20 pt-3.5 mt-4 flex items-center justify-between">
-                                            <div className="inline-flex items-center gap-1.5 text-[11px] text-gray/70 dark:text-gray-light/60">
-                                                <Calendar className="size-3 text-gray/50 shrink-0" />
-                                                <span>Alta: {formatDate(hq.createdAt)}</span>
+                                            <div className="flex flex-col items-center gap-1.5 text-xs text-gray dark:text-gray-light/80">
+                                                <div className="flex gap-1">
+                                                    <Calendar className="size-3 text-gray/50 shrink-0" />
+                                                    <span>{getDateInfo(hq.createdAt).dateLong}</span>
+                                                </div>
+                                                <div className="flex gap-2">
+                                                    <span className="italic"> <span className="text-xs text-brand/80">Últ. mod: </span> {getDateInfo(hq.updatedAt).dateShort} </span>
+                                                </div>
                                             </div>
 
-                                            {/* <div className="flex items-center gap-1">
-                                                <Tooltip content="Editar sede">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => { }}
-                                                        className="p-1.5 rounded-lg text-brand hover:bg-brand/10 dark:text-brand-light dark:hover:bg-brand/20 transition cursor-pointer"
-                                                        aria-label="Editar sede"
-                                                    >
-                                                        <Pencil className="size-4" />
-                                                    </button>
-                                                </Tooltip>
-
-                                                <Tooltip content="Eliminar sede">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => { }}
-                                                        className="p-1.5 rounded-lg text-error hover:bg-error/10 dark:hover:bg-error/20 transition cursor-pointer"
-                                                        aria-label="Eliminar sede"
-                                                    >
-                                                        <Trash2 className="size-4" />
-                                                    </button>
-                                                </Tooltip>
-                                            </div> */}
                                             <ButtonsActions
                                                 editHref={`${ROUTES_LINKS.headquarter_edit_route(hq.id)}`}
-                                                deleteFunction={() => { }}
+                                                deleteFunction={() => handleDeleteHq(hq.id)}
                                                 editTooltip="Editar sede"
                                                 deleteTooltip="Eliminar sede"
                                             />
@@ -428,6 +414,30 @@ const HeadquartersCards: React.FC = () => {
                     </div>
                 </div>
             </Fallback>
+
+            {
+                isSuccessDelete && (
+                    <Alert
+                        title="Sede eliminada"
+                        message="La sede ha sido eliminada correctamente."
+                        variant="success"
+                        position="bottom-right"
+                        timer={3000}
+                    />
+                )
+            }
+
+            {
+                isErrorDelete && (
+                    <Alert
+                        title="Error al eliminar sede"
+                        message={"Error al eliminar sede"}
+                        variant="error"
+                        position="bottom-right"
+                        timer={3000}
+                    />
+                )
+            }
         </div>
     );
 };

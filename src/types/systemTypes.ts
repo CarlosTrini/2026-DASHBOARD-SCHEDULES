@@ -40,6 +40,16 @@ export interface AvailabilitySchedule {
     sunday: AvailabilityTime;
 }
 
+// horarios interface compatible con horarios de personal y sedes
+export interface DaySchedule {
+    dayOfWeek: Days;          // 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday'
+    isActive: boolean;        // true = abierta, false = cerrada
+    startTime: string;        // formato HH:mm (ej. "09:00")
+    endTime: string;          // formato HH:mm (ej. "18:00")
+    breakStartTime?: string;  // formato HH:mm (opcional si cierra a mediodía)
+    breakEndTime?: string;    // formato HH:mm (opcional si cierra a mediodía)
+}
+
 // Usuario del sistema. No tiene tabla en la base de datos (ver pendientes de la documentación) se genera de data del staff...
 export interface UserSystem {
     id: string;
@@ -54,16 +64,6 @@ export interface UserSystem {
     image?: string;
     status: StatusStaff;
     token: string;
-}
-
-// Horario de un día para el colaborador
-export interface StaffDaySchedule {
-    dayOfWeek: Days;          // 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday'
-    isActive: boolean;        // true = labora, false = día de descanso
-    startTime: string;        // formato HH:mm (ej. "09:00")
-    endTime: string;          // formato HH:mm (ej. "18:00")
-    breakStartTime?: string;  // formato HH:mm (ej. "14:00")
-    breakEndTime?: string;    // formato HH:mm (ej. "15:00")
 }
 
 // Configuración semanal de horarios del colaborador vinculada por sede
@@ -94,7 +94,7 @@ export interface Staff {
     state: string;
     zipCode: string;
     country: string;
-    schedules: StaffDaySchedule[]; // Horarios de trabajo del colaborador por sede
+    schedules: DaySchedule[]; // Horarios de trabajo del colaborador por sede
     updatedAt: string;
     createdAt: string;
 }

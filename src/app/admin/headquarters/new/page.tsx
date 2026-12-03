@@ -2,8 +2,8 @@
 import { EditHeadquartersView } from "@/features/headquarters";
 
 export const metadata = {
-    title: "Personal - Panel de edición del personal",
-    description: "Página para agregar un nueva sede "
+    title: "Sedes - Nueva sede",
+    description: "Página para agregar una nueva sede"
 };
 
 export default async function NewHeadquartersPage() {

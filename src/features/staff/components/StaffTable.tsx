@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { StaffActionService } from "../services";
-import type { Days, Staff, StaffDaySchedule } from "@/types/systemTypes";
+import type { Staff } from "@/types/systemTypes";
 import Fallback from "@/components/fallbackQuery/Fallback";
 import Tooltip from "@/components/ui/tooltip/Tooltip";
 import Badge from "@/components/ui/badge/Badge";

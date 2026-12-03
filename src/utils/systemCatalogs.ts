@@ -1,5 +1,6 @@
 import type { Days, RoleSystem, SystemPermission } from "@/types/systemTypes";
-import { ALL_WEEK_DAYS, PERMISSIONS_ADMIN, PERMISSIONS_EMPLOYEE, PERMISSIONS_RECEPTIONIST, TRANSLATE_DAYS } from "./constants";
+import { ALL_WEEK_DAYS, PERMISSIONS_ADMIN, PERMISSIONS_EMPLOYEE, PERMISSIONS_RECEPTIONIST, STATUS_HEADQUARTER, TRANSLATE_DAYS } from "./constants";
+import { Option } from "@/components/form/select/Select";
 
 // PERMISOS
 export const translatePermissionsCatalog = (permission: SystemPermission): string => {
@@ -48,7 +49,7 @@ export const getPermissionsCatalog = (
 
 // DIAS DE HORARIOS
 
-export const getScheduleDaysCatalog = () => {
+export const getScheduleDaysCatalog = (): Option[] => {
     const catalog = ALL_WEEK_DAYS.map(d => ({
         label: TRANSLATE_DAYS[d],
         value: d
@@ -56,3 +57,43 @@ export const getScheduleDaysCatalog = () => {
 
     return catalog;
 }
+
+// ESTATUS HEADQUARTERS
+export const translageStatusHeadquarters = {
+    "active": 'Activo',      // Operando normalmente
+    "inactive": 'Inactivo',    // Cerrada / Inactiva
+    "maintenance": 'Matenimiento',
+}
+export const getStatusHeadquarters = (): Option[] => STATUS_HEADQUARTER.map(s => ({ value: s, label: translageStatusHeadquarters[s] }))
+
+// ZONAS HORARIAS (IANA)
+export const getTimezonesCatalog = (): Option[] => {
+    return [
+        // México
+        { value: "America/Mexico_City", label: "(UTC-06:00) Ciudad de México / Centro" },
+        { value: "America/Monterrey", label: "(UTC-06:00) Monterrey" },
+        { value: "America/Cancun", label: "(UTC-05:00) Cancún / Quintana Roo" },
+        { value: "America/Mazatlan", label: "(UTC-07:00) Mazatlán / Pacífico" },
+        { value: "America/Chihuahua", label: "(UTC-06:00) Chihuahua" },
+        { value: "America/Hermosillo", label: "(UTC-07:00) Hermosillo / Sonora" },
+        { value: "America/Tijuana", label: "(UTC-08:00) Tijuana / Baja California" },
+
+        // Latinoamérica
+        { value: "America/Guatemala", label: "(UTC-06:00) Guatemala / Centroamérica" },
+        { value: "America/Costa_Rica", label: "(UTC-06:00) Costa Rica" },
+        { value: "America/Bogota", label: "(UTC-05:00) Bogotá / Colombia" },
+        { value: "America/Lima", label: "(UTC-05:00) Lima / Perú" },
+        { value: "America/Panama", label: "(UTC-05:00) Panamá" },
+        { value: "America/Caracas", label: "(UTC-04:00) Caracas / Venezuela" },
+        { value: "America/Santiago", label: "(UTC-04:00) Santiago / Chile" },
+        { value: "America/Argentina/Buenos_Aires", label: "(UTC-03:00) Buenos Aires / Argentina" },
+        { value: "America/Sao_Paulo", label: "(UTC-03:00) São Paulo / Brasil" },
+
+        // Estados Unidos y España
+        { value: "America/New_York", label: "(UTC-05:00) Nueva York (EST)" },
+        { value: "America/Chicago", label: "(UTC-06:00) Chicago (CST)" },
+        { value: "America/Denver", label: "(UTC-07:00) Denver (MST)" },
+        { value: "America/Los_Angeles", label: "(UTC-08:00) Los Ángeles (PST)" },
+        { value: "Europe/Madrid", label: "(UTC+01:00) Madrid / España" },
+    ];
+};

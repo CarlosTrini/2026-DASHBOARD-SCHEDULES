@@ -8,11 +8,15 @@ import { Modal } from "@/components/ui/modal";
 import { useModal } from "@/hooks/useModal";
 import { Upload, Trash2, Eye } from "lucide-react";
 
-interface FileWithPreview extends File {
+export interface FileWithPreview extends File {
   preview?: string;
 }
+interface Props {
+  onChange?: (files: File[]) => void;
+  maxFiles?: number;
+}
 
-export default function DropzoneComponent() {
+export default function DropzoneComponent({ onChange, maxFiles = 1 }: Props) {
   const [files, setFiles] = useState<FileWithPreview[]>([]);
   const [previewImage, setPreviewImage] = useState<FileWithPreview | null>(null);
   const { isOpen, openModal, closeModal } = useModal();
@@ -23,26 +27,28 @@ export default function DropzoneComponent() {
   }, [files]);
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
-    setFiles((prevFiles) => [
-      ...prevFiles,
-      ...acceptedFiles.map((file) =>
-        Object.assign(file, {
-          preview: file.type.startsWith("image/")
-            ? URL.createObjectURL(file)
-            : undefined,
-        })
-      ),
-    ]);
-  }, []);
+    const remaining = Math.max(0, maxFiles - filesRef.current.length);
+    const nextAdded = acceptedFiles.slice(0, remaining).map((file) =>
+      Object.assign(file, {
+        preview: file.type.startsWith("image/")
+          ? URL.createObjectURL(file)
+          : undefined,
+      })
+    );
+
+    const updatedFiles = [...filesRef.current, ...nextAdded];
+    setFiles(updatedFiles);
+    onChange?.(updatedFiles);
+  }, [maxFiles, onChange]);
 
   const removeFile = (fileName: string) => {
-    setFiles((prevFiles) => {
-      const target = prevFiles.find((f) => f.name === fileName);
-      if (target?.preview) {
-        URL.revokeObjectURL(target.preview);
-      }
-      return prevFiles.filter((f) => f.name !== fileName);
-    });
+    const target = filesRef.current.find((f) => f.name === fileName);
+    if (target?.preview) {
+      URL.revokeObjectURL(target.preview);
+    }
+    const updatedFiles = filesRef.current.filter((f) => f.name !== fileName);
+    setFiles(updatedFiles);
+    onChange?.(updatedFiles);
   };
 
   const handleOpenPreview = (file: FileWithPreview) => {
@@ -94,42 +100,48 @@ export default function DropzoneComponent() {
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   };
 
-  return (
-    <ComponentCard title="Dropzone">
-      <div>
-        <div
-          {...getRootProps()}
-          className={`relative flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed p-7 text-center transition-all duration-200 outline-hidden lg:p-10 ${getBorderColor()}`}
-        >
-          <input {...getInputProps()} />
 
-          <div className="flex flex-col items-center">
-            {/* Icon Container */}
-            <div className="mb-4 flex size-15 items-center justify-center rounded-full bg-gray-light text-gray-dark dark:bg-gray-dark dark:text-gray-light">
-              <Upload className="size-6 text-current" />
+  return (
+    <ComponentCard title="">
+      <div>
+        {
+          files.length < maxFiles && (
+            <div
+              {...getRootProps()}
+              className={`relative flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed p-7 text-center transition-all duration-200 outline-hidden lg:p-10 ${getBorderColor()}`}
+            >
+              <input {...getInputProps()} />
+
+              <div className="flex flex-col items-center">
+                {/* Icon Container */}
+                <div className="mb-4 flex size-15 items-center justify-center rounded-full bg-gray-light text-gray-dark dark:bg-gray-dark dark:text-gray-light">
+                  <Upload className="size-6 text-current" />
+                </div>
+
+                <h4 className="mb-2 text-theme-xl font-semibold text-gray-dark dark:text-light-accent/90">
+                  {isDragReject
+                    ? "Formato de archivo no soportado"
+                    : isDragAccept
+                      ? "Suelta las imágenes aquí"
+                      : isDragActive
+                        ? "Suelta los archivos aquí"
+                        : "Arrastra y suelta archivos aquí"}
+                </h4>
+
+                <p className="mb-4 max-w-72.5 text-sm text-gray dark:text-gray-light">
+                  {isDragReject
+                    ? "Solo se permiten PNG, JPG, WebP y SVG de hasta 5MB"
+                    : "Arrastra tus imágenes PNG, JPG, WebP, SVG aquí o búscalos"}
+                </p>
+
+                <span className="text-theme-sm font-medium text-brand underline hover:text-brand-dark">
+                  Explorar archivos
+                </span>
+              </div>
             </div>
 
-            <h4 className="mb-2 text-theme-xl font-semibold text-gray-dark dark:text-light-accent/90">
-              {isDragReject
-                ? "Formato de archivo no soportado"
-                : isDragAccept
-                  ? "Suelta las imágenes aquí"
-                  : isDragActive
-                    ? "Suelta los archivos aquí"
-                    : "Arrastra y suelta archivos aquí"}
-            </h4>
-
-            <p className="mb-4 max-w-72.5 text-sm text-gray dark:text-gray-light">
-              {isDragReject
-                ? "Solo se permiten PNG, JPG, WebP y SVG de hasta 5MB"
-                : "Arrastra tus imágenes PNG, JPG, WebP, SVG aquí o búscalos"}
-            </p>
-
-            <span className="text-theme-sm font-medium text-brand underline hover:text-brand-dark">
-              Explorar archivos
-            </span>
-          </div>
-        </div>
+          )
+        }
 
         {/* Uploaded Images Preview Gallery */}
         {files.length > 0 && (
@@ -145,10 +157,11 @@ export default function DropzoneComponent() {
                     if (f.preview) URL.revokeObjectURL(f.preview);
                   });
                   setFiles([]);
+                  onChange?.([]);
                 }}
-                className="text-theme-xs font-medium text-error hover:text-error-dark dark:text-error-light cursor-pointer"
+                className="text-theme-xs font-medium bg-error dark:bg-error-dark hover:bg-error/90 px-2 py-1.5 rounded-lg text-light  cursor-pointer"
               >
-                Limpiar todo
+                Quitar imágenes
               </button>
             </div>
 
