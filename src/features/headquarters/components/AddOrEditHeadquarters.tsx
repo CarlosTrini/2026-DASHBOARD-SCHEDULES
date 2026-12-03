@@ -12,7 +12,7 @@ import ScheduleEditor from "@/components/shared/ScheduleEditor";
 import Button from "@/components/ui/button/Button";
 import Badge from "@/components/ui/badge/Badge";
 import { DEFAULT_HERO_IMAGE, ROUTES_LINKS } from "@/utils/constants";
-import { getStatusHeadquarters, getTimezonesCatalog } from "@/utils/systemCatalogs";
+import { getStatusHeadquartersCatalog, getTimezonesCatalog } from "@/utils/systemCatalogs";
 import {
     ArrowLeft,
     Building,
@@ -113,6 +113,12 @@ const AddOrEditHeadquarters: React.FC<Props> = ({
     // HOOK-FORM -WATCHS
     const selectedSchedules = watch('schedules') || [];
     const isMain = watch('isMain');
+    const watchedName = watch('name');
+    const watchedStatus = watch('status');
+    const watchedCity = watch('city');
+    const watchedState = watch('state');
+
+    const watchedLocation = [watchedCity, watchedState].filter(Boolean).join(", ");
 
     useEffect(() => {
         if (isCreationMode && userInfo?.idOrganization) {
@@ -174,8 +180,25 @@ const AddOrEditHeadquarters: React.FC<Props> = ({
                             {/* Fila superior: badges + botón regresar */}
                             <div className="flex items-start justify-between gap-2">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                    <Badge color="success" size="sm" variant="solid" dot={true}>
-                                        {isCreationMode ? "Nueva sucursal" : "Activa"}
+                                    <Badge
+                                        color={
+                                            watchedStatus === "active"
+                                                ? "success"
+                                                : watchedStatus === "maintenance"
+                                                    ? "warning"
+                                                    : "error"
+                                        }
+                                        size="sm"
+                                        variant="solid"
+                                        dot={true}
+                                    >
+                                        {watchedStatus === "active"
+                                            ? isCreationMode
+                                                ? "Nueva sucursal"
+                                                : "Activa"
+                                            : watchedStatus === "maintenance"
+                                                ? "En mantenimiento"
+                                                : "Inactiva"}
                                     </Badge>
                                     {isMain && (
                                         <Badge
@@ -206,14 +229,16 @@ const AddOrEditHeadquarters: React.FC<Props> = ({
                             {/* Fila inferior: título y organización */}
                             <div>
                                 <h2 className="text-lg sm:text-2xl font-bold text-white tracking-tight line-clamp-1">
-                                    {isCreationMode ? "Registrar nueva sede" : hqInfo?.name}
+                                    {watchedName || (isCreationMode ? "Registrar nueva sede" : hqInfo?.name || "Sede")}
                                 </h2>
                                 <p className="mt-0.5 flex items-center gap-1.5 text-xs sm:text-sm text-white/80">
                                     <Building2 className="size-3.5 text-brand-light shrink-0" />
                                     <span>
-                                        {isCreationMode
-                                            ? "Configura los datos generales, ubicación, contacto y horarios"
-                                            : `Organización • ID: ${idHeadquarter}`}
+                                        {watchedLocation
+                                            ? `${watchedLocation}${!isCreationMode ? ` • ID: ${idHeadquarter}` : ""}`
+                                            : isCreationMode
+                                                ? "Configura los datos generales, ubicación, contacto y horarios"
+                                                : `Organización • ID: ${idHeadquarter}`}
                                     </span>
                                 </p>
                             </div>
@@ -283,7 +308,7 @@ const AddOrEditHeadquarters: React.FC<Props> = ({
                                     </Label>
                                     <Select
                                         id="hq-status"
-                                        options={getStatusHeadquarters()}
+                                        options={getStatusHeadquartersCatalog()}
                                         placeholder="Seleccionar estatus"
                                         {...register("status")}
                                         defaultValue={getValues("status") || ""}

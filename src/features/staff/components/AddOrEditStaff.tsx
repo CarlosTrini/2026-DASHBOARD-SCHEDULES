@@ -12,7 +12,7 @@ import Button from "@/components/ui/button/Button";
 import Avatar from "@/components/ui/avatar/Avatar";
 import Badge from "@/components/ui/badge/Badge";
 import { ROLE_CATALOG, ROUTES_LINKS, STATUS_CATALOG } from "@/utils/constants";
-import { getPermissionsCatalog } from "@/utils/systemCatalogs";
+import { getPermissionsCatalog, getStatusStaffCatalog, translateStatusStaff } from "@/utils/systemCatalogs";
 import Link from "next/link";
 import {
     User,
@@ -162,6 +162,12 @@ const AddOrEditStaff = ({ idStaff, isNewStaff = false }: Props) => {
 
     const selectedPermissions = watch('permissions') || [];
     const selectedSchedules = watch('schedules') || [];
+    const watchedName = watch('name');
+    const watchedLastName = watch('lastName');
+    const watchedJobPosition = watch('jobPosition');
+    const watchedStatus = watch('status');
+
+    const displayFullName = `${watchedName || ""} ${watchedLastName || ""}`.trim();
 
 
     // FUNCTIONS 
@@ -254,23 +260,23 @@ const AddOrEditStaff = ({ idStaff, isNewStaff = false }: Props) => {
                                     />
                                 ) : (
                                     <div className="size-14 rounded-full bg-blue-light text-light flex items-center justify-center font-bold text-lg uppercase">
-                                        {staffInfo?.name?.charAt(0) ?? "NP"}
+                                        {watchedName?.trim()?.charAt(0) || staffInfo?.name?.charAt(0) || "NP"}
                                     </div>
                                 )}
                                 <div>
                                     <div className="flex items-center gap-2 flex-wrap">
                                         <h2 className="text-lg sm:text-xl font-bold system-text-theme-light">
-                                            {staffInfo ? `${staffInfo.name} ${staffInfo.lastName}` : "Personal"}
+                                            {displayFullName || (isCreationMode ? "Nuevo Personal" : "Personal")}
                                         </h2>
                                         <Badge
                                             size="sm"
-                                            color={staffInfo?.status === "active" ? "success" : "warning"}
+                                            color={watchedStatus === "active" ? "success" : "warning"}
                                         >
-                                            {staffInfo?.status === "active" ? "Activo" : staffInfo?.status ?? "Inactivo"}
+                                            {watchedStatus ? translateStatusStaff[watchedStatus] : "Inactivo"}
                                         </Badge>
                                     </div>
                                     <p className="flex gap-1 items-center text-xs sm:text-sm text-brand-light dark:text-brand-light my-0.5">
-                                        <Briefcase className="size-3" /> {staffInfo?.jobPosition ?? "Sin cargo asignado"}
+                                        <Briefcase className="size-3" /> {watchedJobPosition || "Sin cargo asignado"}
                                     </p>
                                     <p className="text-[12px] text-warning mt-0.5 italic">
                                         ID: {staffInfo?.id || '---'}
@@ -451,8 +457,8 @@ const AddOrEditStaff = ({ idStaff, isNewStaff = false }: Props) => {
                                     </Label>
                                     <Select
                                         id="staff-status"
-                                        {...register}
-                                        options={STATUS_CATALOG}
+                                        {...register('status')}
+                                        options={getStatusStaffCatalog()}
                                         defaultValue={getValues('status')}
                                     />
                                 </div>

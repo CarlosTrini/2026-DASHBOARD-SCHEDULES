@@ -1,5 +1,5 @@
 import type { Days, RoleSystem, SystemPermission } from "@/types/systemTypes";
-import { ALL_WEEK_DAYS, PERMISSIONS_ADMIN, PERMISSIONS_EMPLOYEE, PERMISSIONS_RECEPTIONIST, STATUS_HEADQUARTER, TRANSLATE_DAYS } from "./constants";
+import { ALL_WEEK_DAYS, PERMISSIONS_ADMIN, PERMISSIONS_EMPLOYEE, PERMISSIONS_RECEPTIONIST, STATUS_HEADQUARTER, STATUS_STAFF, TRANSLATE_DAYS } from "./constants";
 import { Option } from "@/components/form/select/Select";
 
 // PERMISOS
@@ -64,7 +64,23 @@ export const translageStatusHeadquarters = {
     "inactive": 'Inactivo',    // Cerrada / Inactiva
     "maintenance": 'Matenimiento',
 }
-export const getStatusHeadquarters = (): Option[] => STATUS_HEADQUARTER.map(s => ({ value: s, label: translageStatusHeadquarters[s] }))
+export const getStatusHeadquartersCatalog = (): Option[] => STATUS_HEADQUARTER.map(s => ({ value: s, label: translageStatusHeadquarters[s] }))
+
+// ESTATUS STAFF
+export const translateStatusStaff = {
+    "active": 'Activo',
+    "inactive": 'Inactivo temporalmente',
+    "vacation": 'Vacaciones',
+    "sick": 'Incapacidad médica',
+    "leave": 'Permiso / Licencia',
+    "dayOff": 'Día libre / Descanso',
+    "training": 'En capacitación',
+    "pending": 'Pendiente de alta / Onboarding',
+    "suspended": 'Suspendido',
+    "terminated": 'Baja definitiva',
+};
+export const getStatusStaffCatalog = (): Option[] => STATUS_STAFF.map(s => ({ value: s, label: translateStatusStaff[s] }))
+
 
 // ZONAS HORARIAS (IANA)
 export const getTimezonesCatalog = (): Option[] => {

@@ -12,15 +12,15 @@ export interface Headquarters {
     slug?: string;          // identificador amigable para URLs públicas de reserva
     isMain?: boolean;       // indica si es la sede matriz / principal
     timezone: string;       // zona horaria IANA (ej. "America/Mexico_City")
-    street?: string;
-    number?: string;
-    city?: string;
-    state?: string;
-    zipCode?: string;
-    country?: string;
-    email?: string;
-    phone?: string;
-    whatsapp?: string;
+    street: string;
+    number: string;
+    city: string;
+    state: string;
+    zipCode: string;
+    country: string;
+    email: string;
+    phone: string;
+    whatsapp: string;
     image?: string;
     status: StatusHeadquarter;
     schedules: DaySchedule[]; // Horarios de operación de la sede

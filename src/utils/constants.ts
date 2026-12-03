@@ -117,7 +117,9 @@ export const ROUTES_LINKS = {
     staff_edit_route: (id: string | number) => `${PREFIX_PATH_ADMIN}/staff/${id}`,
     staff_new_route: `${PREFIX_PATH_ADMIN}/staff/new`,
     permissions_route: `${PREFIX_PATH_ADMIN}/permissions`,
-    services_route: `${PREFIX_PATH_ADMIN}/services` // PENDIENTE DE DEFINIR PERMANENCIA
+    services_route: `${PREFIX_PATH_ADMIN}/services`,
+    service_edit_route: (id: string | number) => `${PREFIX_PATH_ADMIN}/services/${id}`,
+    service_new_route: `${PREFIX_PATH_ADMIN}/services/new`,
 };
 
 export const TRANSLATE_DAYS = {

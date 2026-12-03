@@ -103,56 +103,66 @@ export interface Staff {
 export type { Headquarters } from "./headquarters";
 
 
-// Relación personal-sede (tabla staff_headquarters)
-// export interface StaffHeadquarters {
-//     idStaff: string;
-//     idHeadquarter: string;
-// }
+// Relación personal-sede (migrada directamente a Staff.idHeadquarter[])
+export type StatusClient = "active" | "inactive" | "blocked";
+export type PaymentStatusSchedule = "pending" | "paid" | "partial" | "refunded";
 
 // Servicios (tabla services)
 export interface Service {
     id: string;
-    idOrganization: string; // Tenant al que pertenece el servicio
+    idOrganization: string;      // Tenant al que pertenece el servicio
+    idHeadquarters: string[];    // Sedes donde se ofrece este servicio (sin tabla pivote)
+    idStaff?: string[];          // Colaboradores habilitados para dar este servicio (opcional)
     name: string;
     description?: string;
+    category?: string;           // Categoría para agrupar/filtrar (ej. "Ortodoncia", "Limpieza")
     price: number;
-    discount: number | null; // 0 a 100, en porcentaje. null = sin descuento
+    discount: number | null;     // 0 a 100 en porcentaje. null = sin descuento
+    currency?: string;           // Moneda ISO (ej. "MXN", "USD")
     durationMinutes: number;
     image?: string;
     available: boolean;
+    createdAt: string;
+    updatedAt: string;
 }
 
-// Relación servicio-sede (tabla headquarters_services)
-export interface HeadquartersService {
-    idHeadquarter: string;
-    idService: string;
-}
-
-// Clientes (tabla clients)
+// Clientes / Pacientes (tabla clients)
 export interface Client {
     id: string;
-    idOrganization: string; // Tenant al que pertenece el cliente
-    idHeadquarter: string;
+    idOrganization: string;      // Tenant al que pertenece el cliente (compartido entre sedes de la org)
+    idHeadquarter?: string;      // Sede de registro o sede preferida del cliente
     name: string;
     lastName: string;
-    userName: string;
+    userName?: string;           // Opcional (si el cliente tiene cuenta/portal)
     email: string;
+    phone: string;               // Clave para confirmaciones y recordatorios
+    whatsapp?: string;
+    birthDate?: string;          // YYYY-MM-DD (opcional)
+    notes?: string;              // Alergias, preferencias, observaciones
     image?: string;
+    status: StatusClient;
     createdAt: string;
+    updatedAt: string;
 }
 
 // Citas (tabla schedules)
 export interface Schedule {
     id: string;
-    idOrganization: string; // Tenant al que pertenece la cita
-    idHeadquarter: string;
-    idClient: string;
-    idService: string;
+    idOrganization: string;      // Tenant al que pertenece la cita
+    idHeadquarter: string;       // Sede donde se realiza la cita
+    idClient: string;            // Cliente que agenda
+    idStaff: string;             // Colaborador que atiende la cita
+    idService: string;           // Servicio agendado
     status: StatusSchedule;
-    startAt: string; // ISO 8601
-    endAt: string;   // ISO 8601
+    startAt: string;             // ISO 8601 con timezone
+    endAt: string;               // ISO 8601 con timezone
+    price: number;               // Snapshot del precio al momento de agendar
+    discount?: number | null;    // Snapshot del descuento aplicado (0 a 100)
+    paymentStatus?: PaymentStatusSchedule;
     notes?: string;
+    cancellationReason?: string; // Motivo si status === "cancelled"
     createdAt: string;
+    updatedAt: string;
 }
 
 

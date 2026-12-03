@@ -93,8 +93,6 @@ export const StaffActionService = {
                 }
                 return s;
             });
-
-            throw new Error('falló alv...')
             return updateMockStaff;
         } catch (error) {
             console.error('update staff ==>', error);
