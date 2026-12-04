@@ -33,7 +33,7 @@ const SelectHeadquarters = () => {
     // Fallback de IDs si recargan la página directamente
     let hqIds = (allHeadquarters && allHeadquarters.length > 0)
         ? allHeadquarters
-        : (userInfo?.idHeadquarter || []);
+        : (userInfo?.idHeadquarters || []);
 
     const queryClient = useQueryClient();
 

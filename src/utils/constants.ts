@@ -58,6 +58,12 @@ export const SYSTEM_PERMISSIONS = [
     'headquarters:create',
     'headquarters:update',
     'headquarters:delete',
+
+    // srevicios
+    'services:read',
+    'services:create',
+    'services:update',
+    'services:delete',
 ] as const;
 
 

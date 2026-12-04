@@ -5,8 +5,8 @@ import { persist } from 'zustand/middleware';
 interface HeadquarterStore {
     currentHeadquarter: Headquarters | null; // almacena la información completa de la sede seleccionada por el usuario
     setCurrentHeadquarter: (headquarters: Headquarters) => void;
-    allHeadquarters: UserSystem['idHeadquarter'] | []; // guarda los ids de las sedes a las que pertenece el usuario
-    setAllHeadquarters: (headquarters: UserSystem['idHeadquarter'] | []) => void;
+    allHeadquarters: UserSystem['idHeadquarters'] | []; // guarda los ids de las sedes a las que pertenece el usuario
+    setAllHeadquarters: (headquarters: UserSystem['idHeadquarters'] | []) => void;
     clearHeadquarter: () => void;
 }
 

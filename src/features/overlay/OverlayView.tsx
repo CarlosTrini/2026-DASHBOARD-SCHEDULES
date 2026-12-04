@@ -52,7 +52,7 @@ export default function OverlayView() {
     // Fallback de IDs si recargan la página directamente
     const hqIds = (allHeadquarters && allHeadquarters.length > 0)
         ? allHeadquarters
-        : (userInfo?.idHeadquarter || []);
+        : (userInfo?.idHeadquarters || []);
 
     // FETCH SEDES
     const {

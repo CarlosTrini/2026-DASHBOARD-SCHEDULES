@@ -2,7 +2,8 @@ import { ROLE_SYSTEM, STATUS_STAFF, SYSTEM_PERMISSIONS } from "@/utils/constants
 
 // systemTypes.ts
 export type Days = "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday";
-export type StatusSchedule = 'pending' | 'confirmed' | 'cancelled' | 'completed' | 'rescheduled';
+export type StatusSchedule = 'pending' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled' | 'no_show' | 'rescheduled';
+export type ScheduleSource = 'admin' | 'web' | 'whatsapp' | 'phone' | 'walk_in';
 export type StatusDay = 'open' | 'closed' | 'half-day';
 export type RoleSystem = (typeof ROLE_SYSTEM)[number];
 export type StatusStaff = (typeof STATUS_STAFF)[number];
@@ -54,7 +55,7 @@ export interface DaySchedule {
 export interface UserSystem {
     id: string;
     idOrganization: string; // Tenant al que pertenece el usuario
-    idHeadquarter: string[];
+    idHeadquarters: string[];
     name: string;
     lastName?: string;
     email: string;
@@ -76,7 +77,7 @@ export interface UserSystem {
 export interface Staff {
     id: string;
     idOrganization: string; // Tenant al que pertenece el personal
-    idHeadquarter: string[];
+    idHeadquarters: string[];
     name: string;
     lastName: string;
     email: string;
@@ -138,6 +139,8 @@ export interface Client {
     phone: string;               // Clave para confirmaciones y recordatorios
     whatsapp?: string;
     birthDate?: string;          // YYYY-MM-DD (opcional)
+    tags?: string[];             // Etiquetas rápidas (ej. "VIP", "Primera vez", "Alérgico")
+    noShowCount?: number;        // Contador de inasistencias acumuladas
     notes?: string;              // Alergias, preferencias, observaciones
     image?: string;
     status: StatusClient;
@@ -154,11 +157,16 @@ export interface Schedule {
     idStaff: string;             // Colaborador que atiende la cita
     idService: string;           // Servicio agendado
     status: StatusSchedule;
+    source?: ScheduleSource;     // Canal por el que se agendó la cita
     startAt: string;             // ISO 8601 con timezone
     endAt: string;               // ISO 8601 con timezone
-    price: number;               // Snapshot del precio al momento de agendar
+    durationMinutes: number;     // Snapshot de duración al momento de agendar
+    price: number;               // Snapshot del precio base al momento de agendar
     discount?: number | null;    // Snapshot del descuento aplicado (0 a 100)
+    finalPrice: number;          // Precio final ya con descuento aplicado
+    currency?: string;           // Moneda ISO (ej. "MXN")
     paymentStatus?: PaymentStatusSchedule;
+    reminderSent?: boolean;      // Indica si ya se envió recordatorio al cliente
     notes?: string;
     cancellationReason?: string; // Motivo si status === "cancelled"
     createdAt: string;

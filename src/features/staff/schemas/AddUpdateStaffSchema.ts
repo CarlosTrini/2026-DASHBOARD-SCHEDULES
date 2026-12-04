@@ -23,7 +23,7 @@ export const StaffDayScheduleSchema = z.object({
 export const AddUpdateStaffSchema = z.object({
     id: z.string().optional(),
     idOrganization: z.string().min(1, "El id de la organización es requerido"),
-    idHeadquarter: z.array(z.string()).min(1, "Asignar mínimo una sede"),
+    idHeadquarters: z.array(z.string()).min(1, "Asignar mínimo una sede"),
     name: z.string().min(1, "El nombre es requerido"),
     lastName: z.string().min(1, "Apellidos requeridos"),
     email: z.email('Ingresa un correo válido'),
@@ -52,7 +52,7 @@ export type AddUpdateStaffData = z.infer<typeof AddUpdateStaffSchema>;
 export const AddUpdateStaffDefault: AddUpdateStaffData = {
     id: '',
     idOrganization: '',
-    idHeadquarter: [],
+    idHeadquarters: [],
     name: '',
     lastName: '',
     email: '',

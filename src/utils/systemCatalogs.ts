@@ -10,6 +10,7 @@ export const translatePermissionsCatalog = (permission: SystemPermission): strin
         schedules: 'Citas',
         staff: 'Personal',
         headquarters: 'Sedes',
+        services: 'Servicios',
     };
 
     const translateAction = {

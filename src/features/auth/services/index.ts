@@ -21,7 +21,7 @@ export const AuthActionService = {
                 id: user?.id,
                 idOrganization: user?.idOrganization,
                 token: 'soy-un-token-fake',
-                idHeadquarter: user?.idHeadquarter,
+                idHeadquarters: user?.idHeadquarters,
                 name: user?.name,
                 lastName: user?.lastName,
                 email: user?.email,

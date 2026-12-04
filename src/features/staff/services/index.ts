@@ -16,7 +16,7 @@ export const StaffActionService = {
         await mockDelay();
         try {
             // 1 - FILTRAR POR LOS QUE PERTENECEN A LA SEDE
-            const staffFiltered = mockStaff.filter(staff => staff.idHeadquarter.includes(idHq));
+            const staffFiltered = mockStaff.filter(staff => staff.idHeadquarters.includes(idHq));
 
             // 2- PAGINAR
             const data = makePagination<Staff>({
@@ -56,7 +56,7 @@ export const StaffActionService = {
 
             // const data: unknown = await res.json();    // unknown: no confiamos todavía
             // return z.array(StaffSchema).parse(data);   // valida y devuelve tipado
-            const staffFiltered = mockStaff.filter(staff => staff.idHeadquarter.includes(idHq));
+            const staffFiltered = mockStaff.filter(staff => staff.idHeadquarters.includes(idHq));
 
             const totalStaff = staffFiltered.length;
             const activeStaff = staffFiltered.filter((p) => p.status === "active").length

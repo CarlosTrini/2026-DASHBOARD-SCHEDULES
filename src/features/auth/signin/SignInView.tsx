@@ -82,11 +82,11 @@ export default function SignInView() {
                 reset();
 
                 // Revisar a cuántas sedes pertenece este usuario
-                if (dataUser.idHeadquarter.length >= 2) {
-                    setAllHeadquarters(dataUser.idHeadquarter);
+                if (dataUser.idHeadquarters.length >= 2) {
+                    setAllHeadquarters(dataUser.idHeadquarters);
                     Navigate.push(ROUTES_LINKS.overlay_route);
-                } else if (dataUser.idHeadquarter.length === 1) {
-                    handleQuarters(dataUser.idHeadquarter[0]);
+                } else if (dataUser.idHeadquarters.length === 1) {
+                    handleQuarters(dataUser.idHeadquarters[0]);
                 } else {
                     Navigate.push(ROUTES_LINKS.admin_route);
                 }

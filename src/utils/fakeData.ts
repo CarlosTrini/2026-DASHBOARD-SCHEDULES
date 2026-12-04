@@ -190,7 +190,7 @@ export const mockStaff: Staff[] = [
     {
         id: "22222222-2222-4222-8222-22222222342201",
         idOrganization: MOCK_ORGANIZATION_ID,
-        idHeadquarter: [],
+        idHeadquarters: [],
         name: "Empty",
         lastName: "Empty",
         email: "empty@example.com",
@@ -214,7 +214,7 @@ export const mockStaff: Staff[] = [
     {
         id: "22222222-2222-4222-8222-222222222201",
         idOrganization: MOCK_ORGANIZATION_ID,
-        idHeadquarter: [
+        idHeadquarters: [
             "11111111-1111-4111-8111-111111111101",
             "11111111-1111-4111-8111-111111111103",
         ],
@@ -241,7 +241,7 @@ export const mockStaff: Staff[] = [
     {
         id: "22222222-2222-4222-8222-222222222202",
         idOrganization: MOCK_ORGANIZATION_ID,
-        idHeadquarter: [
+        idHeadquarters: [
             "11111111-1111-4111-8111-111111111101",
         ],
         name: "Carlos",
@@ -267,7 +267,7 @@ export const mockStaff: Staff[] = [
     {
         id: "22222222-2222-4222-8222-222222222203",
         idOrganization: MOCK_ORGANIZATION_ID,
-        idHeadquarter: [
+        idHeadquarters: [
             "11111111-1111-4111-8111-111111111101",
             "11111111-1111-4111-8111-111111111102",
         ],
@@ -294,7 +294,7 @@ export const mockStaff: Staff[] = [
     {
         id: "22222222-2222-4222-8222-222222222204",
         idOrganization: MOCK_ORGANIZATION_ID,
-        idHeadquarter: [
+        idHeadquarters: [
             "11111111-1111-4111-8111-111111111101",
             "11111111-1111-4111-8111-111111111102",
             "11111111-1111-4111-8111-111111111103",
@@ -324,7 +324,7 @@ export const mockStaff: Staff[] = [
     {
         id: "22222222-2222-4222-8222-222222222205",
         idOrganization: MOCK_ORGANIZATION_ID,
-        idHeadquarter: [
+        idHeadquarters: [
             "11111111-1111-4111-8111-111111111101",
         ],
         name: "Mariana",
@@ -351,7 +351,7 @@ export const mockStaff: Staff[] = [
     {
         id: "22222222-2222-4222-8222-222222222206",
         idOrganization: MOCK_ORGANIZATION_ID,
-        idHeadquarter: [
+        idHeadquarters: [
             "11111111-1111-4111-8111-111111111102",
         ],
         name: "Diego",
@@ -377,7 +377,7 @@ export const mockStaff: Staff[] = [
     {
         id: "22222222-2222-4222-8222-222222222207",
         idOrganization: MOCK_ORGANIZATION_ID,
-        idHeadquarter: [
+        idHeadquarters: [
             "11111111-1111-4111-8111-111111111102",
             "11111111-1111-4111-8111-111111111104",
         ],
@@ -405,7 +405,7 @@ export const mockStaff: Staff[] = [
     {
         id: "22222222-2222-4222-8222-222222222208",
         idOrganization: MOCK_ORGANIZATION_ID,
-        idHeadquarter: [
+        idHeadquarters: [
             "11111111-1111-4111-8111-111111111101",
             "11111111-1111-4111-8111-111111111102",
         ],
@@ -432,7 +432,7 @@ export const mockStaff: Staff[] = [
     {
         id: "22222222-2222-4222-8222-222222222209",
         idOrganization: MOCK_ORGANIZATION_ID,
-        idHeadquarter: [
+        idHeadquarters: [
             "11111111-1111-4111-8111-111111111102",
         ],
         name: "Camila",
@@ -459,7 +459,7 @@ export const mockStaff: Staff[] = [
     {
         id: "22222222-2222-4222-8222-222222222210",
         idOrganization: MOCK_ORGANIZATION_ID,
-        idHeadquarter: [
+        idHeadquarters: [
             "11111111-1111-4111-8111-111111111103",
             "11111111-1111-4111-8111-111111111104",
         ],
@@ -486,7 +486,7 @@ export const mockStaff: Staff[] = [
     {
         id: "22222222-2222-4222-8222-222222222211",
         idOrganization: MOCK_ORGANIZATION_ID,
-        idHeadquarter: [
+        idHeadquarters: [
             "11111111-1111-4111-8111-111111111101",
         ],
         name: "Daniela",
@@ -512,7 +512,7 @@ export const mockStaff: Staff[] = [
     {
         id: "22222222-2222-4222-8222-222222222212",
         idOrganization: MOCK_ORGANIZATION_ID,
-        idHeadquarter: [
+        idHeadquarters: [
             "11111111-1111-4111-8111-111111111102",
         ],
         name: "Mateo",
@@ -539,7 +539,7 @@ export const mockStaff: Staff[] = [
     {
         id: "22222222-2222-4222-8222-222222222213",
         idOrganization: MOCK_ORGANIZATION_ID,
-        idHeadquarter: [
+        idHeadquarters: [
             "11111111-1111-4111-8111-111111111101",
             "11111111-1111-4111-8111-111111111103",
         ],
@@ -566,7 +566,7 @@ export const mockStaff: Staff[] = [
     {
         id: "22222222-2222-4222-8222-222222222214",
         idOrganization: MOCK_ORGANIZATION_ID,
-        idHeadquarter: [
+        idHeadquarters: [
             "11111111-1111-4111-8111-111111111103",
             "11111111-1111-4111-8111-111111111104",
         ],
@@ -593,7 +593,7 @@ export const mockStaff: Staff[] = [
     {
         id: "22222222-2222-4222-8222-222222222215",
         idOrganization: MOCK_ORGANIZATION_ID,
-        idHeadquarter: [
+        idHeadquarters: [
             "11111111-1111-4111-8111-111111111103",
         ],
         name: "Andrea",
@@ -620,7 +620,7 @@ export const mockStaff: Staff[] = [
     {
         id: "22222222-2222-4222-8222-222222222216",
         idOrganization: MOCK_ORGANIZATION_ID,
-        idHeadquarter: [
+        idHeadquarters: [
             "11111111-1111-4111-8111-111111111104",
         ],
         name: "Gabriel",
@@ -646,7 +646,7 @@ export const mockStaff: Staff[] = [
     {
         id: "22222222-2222-4222-8222-222222222217",
         idOrganization: MOCK_ORGANIZATION_ID,
-        idHeadquarter: [
+        idHeadquarters: [
             "11111111-1111-4111-8111-111111111101",
             "11111111-1111-4111-8111-111111111102",
             "11111111-1111-4111-8111-111111111103",
@@ -675,7 +675,7 @@ export const mockStaff: Staff[] = [
     {
         id: "22222222-2222-4222-8222-222222222218",
         idOrganization: MOCK_ORGANIZATION_ID,
-        idHeadquarter: [
+        idHeadquarters: [
             "11111111-1111-4111-8111-111111111104",
         ],
         name: "Emilio",
@@ -1011,6 +1011,10 @@ export const mockClients: Client[] = [
         email: "ana.gomez@correo.com",
         phone: "+52 55 1234 5678",
         whatsapp: "5215512345678",
+        birthDate: "1994-05-18",
+        tags: ["VIP", "Frecuente"],
+        noShowCount: 0,
+        notes: "Prefiere citas por la mañana.",
         status: "active",
         createdAt: "2026-10-10T14:20:00.000Z",
         updatedAt: "2026-10-10T14:20:00.000Z",
@@ -1025,6 +1029,10 @@ export const mockClients: Client[] = [
         email: "diego.paredes@correo.com",
         phone: "+52 55 2345 6789",
         whatsapp: "5215523456789",
+        birthDate: "1989-11-03",
+        tags: ["Primera vez"],
+        noShowCount: 1,
+        notes: "Sensibilidad dental leve.",
         status: "active",
         createdAt: "2026-10-12T16:45:00.000Z",
         updatedAt: "2026-10-12T16:45:00.000Z",
@@ -1038,6 +1046,9 @@ export const mockClients: Client[] = [
         userName: "valsoto",
         email: "valeria.soto@correo.com",
         phone: "+52 55 3456 7890",
+        birthDate: "1998-02-22",
+        tags: ["Ortodoncia"],
+        noShowCount: 0,
         status: "active",
         createdAt: "2026-10-15T10:10:00.000Z",
         updatedAt: "2026-10-15T10:10:00.000Z",
@@ -1150,11 +1161,16 @@ export const mockSchedules: Schedule[] = [
         idStaff: "22222222-2222-4222-8222-222222222205",
         idService: "33333333-3333-4333-8333-333333333301",
         status: "confirmed",
+        source: "whatsapp",
         startAt: "2026-11-25T10:00:00.000-06:00",
         endAt: "2026-11-25T10:30:00.000-06:00",
+        durationMinutes: 30,
         price: 500,
         discount: null,
+        finalPrice: 500,
+        currency: "MXN",
         paymentStatus: "pending",
+        reminderSent: true,
         notes: "Primera visita, confirmó por WhatsApp",
         createdAt: "2026-11-20T15:00:00.000Z",
         updatedAt: "2026-11-20T15:00:00.000Z",
@@ -1167,11 +1183,16 @@ export const mockSchedules: Schedule[] = [
         idStaff: "22222222-2222-4222-8222-222222222203",
         idService: "33333333-3333-4333-8333-333333333302",
         status: "pending",
+        source: "admin",
         startAt: "2026-11-26T16:00:00.000-06:00",
         endAt: "2026-11-26T17:00:00.000-06:00",
+        durationMinutes: 60,
         price: 950,
         discount: 10,
+        finalPrice: 855,
+        currency: "MXN",
         paymentStatus: "pending",
+        reminderSent: false,
         notes: "Pendiente de confirmar anticipo",
         createdAt: "2026-11-22T18:30:00.000Z",
         updatedAt: "2026-11-22T18:30:00.000Z",
@@ -1184,11 +1205,16 @@ export const mockSchedules: Schedule[] = [
         idStaff: "22222222-2222-4222-8222-222222222206",
         idService: "33333333-3333-4333-8333-333333333303",
         status: "completed",
+        source: "phone",
         startAt: "2026-11-23T11:00:00.000-06:00",
         endAt: "2026-11-23T11:20:00.000-06:00",
+        durationMinutes: 20,
         price: 300,
         discount: 15,
+        finalPrice: 255,
+        currency: "MXN",
         paymentStatus: "paid",
+        reminderSent: true,
         notes: "Atendida sin contratiempos",
         createdAt: "2026-11-21T09:10:00.000Z",
         updatedAt: "2026-11-23T11:25:00.000Z",

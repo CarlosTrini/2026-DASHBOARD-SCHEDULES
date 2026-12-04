@@ -438,11 +438,11 @@ const AddOrEditStaff = ({ idStaff, isNewStaff = false }: Props) => {
                                     id="staff-headquarters"
                                     options={hqList || []}
                                     placeholder="Sedes disponibles"
-                                    {...register('idHeadquarter')}
-                                    defaultSelected={getValues('idHeadquarter') ? getValues('idHeadquarter') : []}
-                                    error={!!errors.idHeadquarter}
+                                    {...register('idHeadquarters')}
+                                    defaultSelected={getValues('idHeadquarters') ? getValues('idHeadquarters') : []}
+                                    error={!!errors.idHeadquarters}
                                 />
-                                {errors?.idHeadquarter && errors?.idHeadquarter?.message && <ErrorMsgInput message={errors.idHeadquarter.message} />}
+                                {errors?.idHeadquarters && errors?.idHeadquarters?.message && <ErrorMsgInput message={errors.idHeadquarters.message} />}
                             </div>
 
                             {/* estatus y rol del sistema */}
