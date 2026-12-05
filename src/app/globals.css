@@ -284,3 +284,89 @@
 input[type="time"]::-webkit-calendar-picker-indicator {
   filter: invert(1);
 }
+
+/* ================================== FULLCALENDAR v7 (MONARCH THEME) ================================== */
+.schedules-calendar-wrapper {
+  /* Primary (Brand) */
+  --fc-monarch-primary: var(--color-brand);
+  --fc-monarch-primary-foreground: #ffffff;
+  --fc-monarch-primary-over: var(--color-brand-dark);
+  --fc-monarch-primary-down: var(--color-brand-dark);
+
+  /* Secondary */
+  --fc-monarch-secondary: rgba(99, 102, 241, 0.12);
+  --fc-monarch-secondary-foreground: var(--color-brand-dark);
+  --fc-monarch-secondary-over: rgba(99, 102, 241, 0.2);
+  --fc-monarch-secondary-down: rgba(99, 102, 241, 0.28);
+
+  /* Controls */
+  --fc-monarch-selected: var(--color-brand);
+  --fc-monarch-selected-foreground: #ffffff;
+  --fc-monarch-selected-over: var(--color-brand-dark);
+  --fc-monarch-selected-down: var(--color-brand-dark);
+  --fc-monarch-outline: var(--color-brand-light);
+
+  /* Calendar content */
+  --fc-monarch-event: var(--color-brand);
+  --fc-monarch-event-contrast: #ffffff;
+  --fc-monarch-highlight: rgba(99, 102, 241, 0.1);
+  --fc-monarch-now: var(--color-error);
+
+  /* Neutral backgrounds & foregrounds (Light) */
+  --fc-monarch-background: var(--color-light-accent);
+  --fc-monarch-popover: var(--color-light-accent);
+  --fc-monarch-faint: rgba(100, 116, 139, 0.06);
+  --fc-monarch-muted: rgba(100, 116, 139, 0.12);
+  --fc-monarch-strong: rgba(100, 116, 139, 0.22);
+  --fc-monarch-stronger: rgba(100, 116, 139, 0.3);
+  --fc-monarch-strongest: rgba(100, 116, 139, 0.38);
+
+  --fc-monarch-foreground: var(--color-gray-dark);
+  --fc-monarch-faint-foreground: rgba(100, 116, 139, 0.55);
+  --fc-monarch-muted-foreground: var(--color-gray);
+
+  --fc-monarch-border: rgba(100, 116, 139, 0.18);
+  --fc-monarch-strong-border: rgba(100, 116, 139, 0.32);
+}
+
+.dark .schedules-calendar-wrapper {
+  /* Primary (Brand Dark) */
+  --fc-monarch-primary: var(--color-brand);
+  --fc-monarch-primary-foreground: #ffffff;
+  --fc-monarch-primary-over: var(--color-brand-dark);
+  --fc-monarch-primary-down: var(--color-brand-dark);
+
+  /* Secondary */
+  --fc-monarch-secondary: rgba(99, 102, 241, 0.22);
+  --fc-monarch-secondary-foreground: var(--color-brand-light);
+  --fc-monarch-secondary-over: rgba(99, 102, 241, 0.32);
+  --fc-monarch-secondary-down: rgba(99, 102, 241, 0.4);
+
+  /* Controls */
+  --fc-monarch-selected: var(--color-brand);
+  --fc-monarch-selected-foreground: #ffffff;
+  --fc-monarch-selected-over: var(--color-brand-dark);
+  --fc-monarch-selected-down: var(--color-brand-dark);
+  --fc-monarch-outline: var(--color-brand-light);
+
+  /* Calendar content */
+  --fc-monarch-highlight: rgba(99, 102, 241, 0.16);
+  --fc-monarch-now: var(--color-error);
+
+  /* Neutral backgrounds & foregrounds (Dark) */
+  --fc-monarch-background: #0f172a;
+  --fc-monarch-popover: #0b0f19;
+  --fc-monarch-popover-foreground: var(--color-gray-light);
+  --fc-monarch-faint: rgba(255, 255, 255, 0.04);
+  --fc-monarch-muted: rgba(255, 255, 255, 0.08);
+  --fc-monarch-strong: rgba(255, 255, 255, 0.14);
+  --fc-monarch-stronger: rgba(255, 255, 255, 0.2);
+  --fc-monarch-strongest: rgba(255, 255, 255, 0.26);
+
+  --fc-monarch-foreground: var(--color-gray-light);
+  --fc-monarch-faint-foreground: rgba(226, 232, 240, 0.45);
+  --fc-monarch-muted-foreground: rgba(226, 232, 240, 0.68);
+
+  --fc-monarch-border: rgba(255, 255, 255, 0.1);
+  --fc-monarch-strong-border: rgba(255, 255, 255, 0.18);
+}

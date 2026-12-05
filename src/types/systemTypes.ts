@@ -141,9 +141,29 @@ export interface Client {
     birthDate?: string;          // YYYY-MM-DD (opcional)
     tags?: string[];             // Etiquetas rápidas (ej. "VIP", "Primera vez", "Alérgico")
     noShowCount?: number;        // Contador de inasistencias acumuladas
+    lastVisitAt?: string;        // Fecha de última visita completada (ISO 8601, útil para el listado)
     notes?: string;              // Alergias, preferencias, observaciones
     image?: string;
     status: StatusClient;
+    createdAt: string;
+    updatedAt: string;
+}
+
+// Historial / Expediente de atención del cliente (tabla client_history — relación 1:N por idClient)
+export interface ClientHistory {
+    id: string;
+    idOrganization: string;           // Tenant propietario
+    idHeadquarter: string;            // FK -> Headquarters.id (sede donde ocurrió la atención)
+    idClient: string;                 // FK -> Client.id (cliente al que pertenece el registro)
+    idSchedule?: string;              // FK -> Schedule.id (opcional: si proviene de una cita agendada)
+    idStaff: string;                  // FK -> Staff.id (colaborador que atendió / registró)
+    idService?: string;               // FK -> Service.id (servicio realizado; opcional si es nota libre)
+    title: string;                    // Resumen corto (ej. "Limpieza Dental Ultrasónica", "Seguimiento")
+    description: string;              // Qué se hizo en la sesión / observaciones principales
+    notes?: string;                   // Notas internas adicionales
+    images?: string[];                // URLs de fotos de evidencia (antes/después, radiografías, resultados)
+    nextVisitRecommendation?: string; // Recomendación para siguiente visita (ej. "Control en 6 meses")
+    performedAt: string;              // Fecha/hora real de la atención (ISO 8601)
     createdAt: string;
     updatedAt: string;
 }

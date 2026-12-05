@@ -1,5 +1,5 @@
 import type { Days, RoleSystem, SystemPermission } from "@/types/systemTypes";
-import { ALL_WEEK_DAYS, PERMISSIONS_ADMIN, PERMISSIONS_EMPLOYEE, PERMISSIONS_RECEPTIONIST, STATUS_HEADQUARTER, STATUS_STAFF, TRANSLATE_DAYS } from "./constants";
+import { ALL_WEEK_DAYS, PERMISSIONS_ADMIN, PERMISSIONS_EMPLOYEE, PERMISSIONS_RECEPTIONIST, STATUS_CLIENT, STATUS_HEADQUARTER, STATUS_STAFF, TRANSLATE_DAYS } from "./constants";
 import { Option } from "@/components/form/select/Select";
 
 // PERMISOS
@@ -81,6 +81,40 @@ export const translateStatusStaff = {
     "terminated": 'Baja definitiva',
 };
 export const getStatusStaffCatalog = (): Option[] => STATUS_STAFF.map(s => ({ value: s, label: translateStatusStaff[s] }))
+
+// ESTATUS CLIENTES
+export const translateStatusClient = {
+    "active": 'Activo',
+    "inactive": 'Inactivo',
+    "blocked": 'Bloqueado',
+};
+export const getStatusClientCatalog = (): Option[] => STATUS_CLIENT.map(s => ({ value: s, label: translateStatusClient[s] }));
+
+// ESTATUS Y CATÁLOGOS DE CITAS (SCHEDULES)
+export const translateStatusSchedule = {
+    pending: "Pendiente",
+    confirmed: "Confirmada",
+    in_progress: "En curso",
+    completed: "Completada",
+    cancelled: "Cancelada",
+    no_show: "No asistió",
+    rescheduled: "Reagendada",
+} as const;
+
+export const translateScheduleSource = {
+    admin: "Panel admin",
+    web: "Web",
+    whatsapp: "WhatsApp",
+    phone: "Teléfono",
+    walk_in: "Presencial",
+} as const;
+
+export const translatePaymentStatus = {
+    pending: "Pendiente",
+    paid: "Pagado",
+    partial: "Parcial",
+    refunded: "Reembolsado",
+} as const;
 
 
 // ZONAS HORARIAS (IANA)
