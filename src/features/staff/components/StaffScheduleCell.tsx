@@ -1,5 +1,5 @@
 import Tooltip from "@/components/ui/tooltip/Tooltip";
-import { Days, StaffDaySchedule } from "@/types/systemTypes";
+import { Days, DaySchedule } from "@/types/systemTypes";
 import { TRANSLATE_DAYS } from "@/utils/constants";
 import { getDateInfo } from "@/utils/dates";
 import { Clock, House } from "lucide-react";
@@ -16,7 +16,7 @@ const SHORT_DAYS: Record<Days, string> = {
 };
 
 // Resumen compacto de horario semanal + tooltip con el detalle completo
-const StaffScheduleCell = ({ schedules = [] }: { schedules?: StaffDaySchedule[] }) => {
+const StaffScheduleCell = ({ schedules = [] }: { schedules?: DaySchedule[] }) => {
     const [resumeToday, setResumeToday] = useState({
         isDayOff: false,
         time: ""

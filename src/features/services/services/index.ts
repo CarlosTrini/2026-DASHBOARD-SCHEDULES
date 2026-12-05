@@ -116,7 +116,6 @@ export const ServicesActionService = {
             };
 
             console.log("createService =>", newService);
-            return
             return newService;
         } catch (error) {
             console.error("createService =>", error);

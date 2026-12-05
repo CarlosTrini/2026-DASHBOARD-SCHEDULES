@@ -1,4 +1,4 @@
-import type { Days, StaffDaySchedule } from "@/types/systemTypes";
+import type { Days, DaySchedule } from "@/types/systemTypes";
 import { ALL_WEEK_DAYS } from "./constants";
 
 // Helper para construir horarios semanales del personal (alternando descansos o turnos de 4h tipo becario)
@@ -8,7 +8,7 @@ export const buildStaffSchedule = (
     endTime: string = "18:00",
     breakStartTime?: string,
     breakEndTime?: string
-): StaffDaySchedule[] =>
+): DaySchedule[] =>
     ALL_WEEK_DAYS.map((dayOfWeek) => {
         const isActive = !daysOff.includes(dayOfWeek);
         return {
