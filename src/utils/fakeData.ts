@@ -224,7 +224,7 @@ export const mockStaff: Staff[] = [
         lastName: "Trinidad Velarde",
         email: "trinidad@example.com",
         emailVerified: true,
-        password: "Femalesystem22#",
+        password: "Password123!",
         role: "administrator",
         permissions: PERMISSIONS_ADMIN,
         jobPosition: "Desarrollador del sistema",
