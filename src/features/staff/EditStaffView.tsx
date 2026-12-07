@@ -1,7 +1,7 @@
 'use client';
 
 import AddOrEditStaff from "./components/AddOrEditStaff";
-import LayoutMainDashboard from "@/components/shared/layout/LayoutMainDashboard";
+import LayoutMainDashboard from "@/layout/LayoutMainDashboard";
 
 interface Props {
     idStaff: string | undefined; // id del personal... se manda desde app/admin/staff/[id]/page.tsx

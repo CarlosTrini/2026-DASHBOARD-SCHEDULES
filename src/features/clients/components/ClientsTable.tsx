@@ -36,11 +36,11 @@ import {
     TableRow,
     TableCell,
 } from "@/components/ui/table";
-import Pagination from "@/components/common/Pagination";
-import EmptyDataFilters from "@/components/shared/EmptyDataFilters";
+import Pagination from "@/components/ui/table/Pagination";
+import EmptyDataFilters from "@/components/common/EmptyDataFilters";
 import Alert from "@/components/ui/alert/Alert";
 import Skeleton from "@/components/skeleton/Skeleton";
-import ButtonsActions from "@/components/shared/ButtonsActions";
+import ButtonsActions from "@/components/ui/button/ButtonsActions";
 import AddOrEditClientModal from "./AddOrEditClientModal";
 
 const COLUMNS = [

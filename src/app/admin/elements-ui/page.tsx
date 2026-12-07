@@ -22,7 +22,7 @@ import Switch from "@/components/form/switch/Switch";
 import DropzoneComponent from "@/components/form/drops/DropZone";
 
 // --- TABS (src/components/tabsPanel/*) ---
-import TabsPanel from "@/components/tabsPanel/TabsPanel";
+import TabsPanel from "@/components/ui/tabsPanel/TabsPanel";
 
 // --- UI (src/components/ui/*) ---
 import Alert, { AlertProps } from "@/components/ui/alert/Alert";
@@ -986,8 +986,8 @@ export default function ElementsUiPage() {
                     type="button"
                     onClick={() => setFallbackState("success")}
                     className={`px-2.5 py-1 text-xs rounded-lg font-medium transition cursor-pointer ${fallbackState === "success"
-                        ? "bg-success text-white shadow-xs"
-                        : "border border-gray-light bg-light text-gray-dark dark:border-gray/30 dark:bg-black/30 dark:text-light"
+                      ? "bg-success text-white shadow-xs"
+                      : "border border-gray-light bg-light text-gray-dark dark:border-gray/30 dark:bg-black/30 dark:text-light"
                       }`}
                   >
                     1. Éxito (Con Datos)
@@ -996,8 +996,8 @@ export default function ElementsUiPage() {
                     type="button"
                     onClick={() => setFallbackState("loading-default")}
                     className={`px-2.5 py-1 text-xs rounded-lg font-medium transition cursor-pointer ${fallbackState === "loading-default"
-                        ? "bg-brand text-white shadow-xs"
-                        : "border border-gray-light bg-light text-gray-dark dark:border-gray/30 dark:bg-black/30 dark:text-light"
+                      ? "bg-brand text-white shadow-xs"
+                      : "border border-gray-light bg-light text-gray-dark dark:border-gray/30 dark:bg-black/30 dark:text-light"
                       }`}
                   >
                     2. Carga (Spinner)
@@ -1006,8 +1006,8 @@ export default function ElementsUiPage() {
                     type="button"
                     onClick={() => setFallbackState("loading-skeleton")}
                     className={`px-2.5 py-1 text-xs rounded-lg font-medium transition cursor-pointer ${fallbackState === "loading-skeleton"
-                        ? "bg-brand text-white shadow-xs"
-                        : "border border-gray-light bg-light text-gray-dark dark:border-gray/30 dark:bg-black/30 dark:text-light"
+                      ? "bg-brand text-white shadow-xs"
+                      : "border border-gray-light bg-light text-gray-dark dark:border-gray/30 dark:bg-black/30 dark:text-light"
                       }`}
                   >
                     3. Carga (Custom Skeleton)
@@ -1016,8 +1016,8 @@ export default function ElementsUiPage() {
                     type="button"
                     onClick={() => setFallbackState("empty")}
                     className={`px-2.5 py-1 text-xs rounded-lg font-medium transition cursor-pointer ${fallbackState === "empty"
-                        ? "bg-warning text-white shadow-xs"
-                        : "border border-gray-light bg-light text-gray-dark dark:border-gray/30 dark:bg-black/30 dark:text-light"
+                      ? "bg-warning text-white shadow-xs"
+                      : "border border-gray-light bg-light text-gray-dark dark:border-gray/30 dark:bg-black/30 dark:text-light"
                       }`}
                   >
                     4. Sin Datos (Placeholder)
@@ -1026,8 +1026,8 @@ export default function ElementsUiPage() {
                     type="button"
                     onClick={() => setFallbackState("error")}
                     className={`px-2.5 py-1 text-xs rounded-lg font-medium transition cursor-pointer ${fallbackState === "error"
-                        ? "bg-error text-white shadow-xs"
-                        : "border border-gray-light bg-light text-gray-dark dark:border-gray/30 dark:bg-black/30 dark:text-light"
+                      ? "bg-error text-white shadow-xs"
+                      : "border border-gray-light bg-light text-gray-dark dark:border-gray/30 dark:bg-black/30 dark:text-light"
                       }`}
                   >
                     5. Error (con onRetry)

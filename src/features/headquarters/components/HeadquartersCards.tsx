@@ -19,7 +19,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import Fallback from "@/components/fallbackQuery/Fallback";
 import { useParamsUrl } from "@/hooks/useParamsUrl";
 import { useHeadquarterStore } from "@/store/useHeadquarterStore";
-import EmptyDataFilters from "@/components/shared/EmptyDataFilters";
+import EmptyDataFilters from "@/components/common/EmptyDataFilters";
 import Badge from "@/components/ui/badge/Badge";
 import { Dropdown } from "@/components/ui/dropdown/Dropdown";
 import type { Headquarters } from "@/types/headquarters";
@@ -28,7 +28,7 @@ import { HeadquartersActionService } from "../services";
 import { useUserStore } from "@/store/useUserStore";
 import { DEFAULT_HERO_IMAGE, ROUTES_LINKS, TRANSLATE_DAYS } from "@/utils/constants";
 import Link from "next/link";
-import ButtonsActions from "@/components/shared/ButtonsActions";
+import ButtonsActions from "@/components/ui/button/ButtonsActions";
 import { getDateInfo } from "@/utils/dates";
 import Alert from "@/components/ui/alert/Alert";
 

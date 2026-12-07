@@ -1,6 +1,6 @@
 'use client';
 
-import LayoutMainDashboard from "@/components/shared/layout/LayoutMainDashboard";
+import LayoutMainDashboard from "@/layout/LayoutMainDashboard";
 import ClientProfile from "./components/ClientProfile";
 
 interface Props {

@@ -1,7 +1,7 @@
 'use client';
 import Metrics from "./components/Metrics";
 import StaffTable from "./components/StaffTable";
-import LayoutMainDashboard from "@/components/shared/layout/LayoutMainDashboard";
+import LayoutMainDashboard from "@/layout/LayoutMainDashboard";
 
 const StaffView = () => {
     return (

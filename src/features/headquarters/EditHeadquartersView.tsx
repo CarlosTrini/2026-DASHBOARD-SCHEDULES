@@ -1,7 +1,7 @@
 'use client'
 
 import AddOrEditHeadquarters from "./components/AddOrEditHeadquarters";
-import LayoutMainDashboard from "@/components/shared/layout/LayoutMainDashboard";
+import LayoutMainDashboard from "@/layout/LayoutMainDashboard";
 
 interface Props {
     idHeadquarter: string | undefined; //  id de la sede... se manda desde app/admin/headquarters/[id]/page.tsx

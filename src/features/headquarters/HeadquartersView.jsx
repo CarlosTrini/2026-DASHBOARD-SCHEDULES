@@ -1,5 +1,5 @@
 import HeadquartersCards from "./components/HeadquartersCards";
-import LayoutMainDashboard from "../../components/shared/layout/LayoutMainDashboard";
+import LayoutMainDashboard from "../../layout/LayoutMainDashboard";
 
 const HeadquartersView = () => {
     return (

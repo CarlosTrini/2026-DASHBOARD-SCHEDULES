@@ -46,7 +46,7 @@ import Radio from "@/components/form/input/Radio";
 import Alert from "@/components/ui/alert/Alert";
 import { useRouter } from "next/navigation";
 import { mockDelay } from "@/utils/fakeData";
-import ScheduleEditor from "@/components/shared/ScheduleEditor";
+import ScheduleEditor from "@/components/common/ScheduleEditor";
 import Image from "next/image";
 import ErrorMsgInput from "@/components/form/ErrorMsgInput";
 

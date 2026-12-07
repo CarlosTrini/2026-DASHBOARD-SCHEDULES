@@ -30,17 +30,17 @@ import {
 } from "@/components/ui/table";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { usePagination } from "@/hooks/usePagination";
-import Pagination from "@/components/common/Pagination";
+import Pagination from "@/components/ui/table/Pagination";
 import { useParamsUrl } from "@/hooks/useParamsUrl";
 import { useHeadquarterStore } from "@/store/useHeadquarterStore";
-import EmptyDataFilters from "@/components/shared/EmptyDataFilters";
+import EmptyDataFilters from "@/components/common/EmptyDataFilters";
 import { ROUTES_LINKS } from "@/utils/constants";
 import Link from "next/link";
 import Alert from "@/components/ui/alert/Alert";
 import Skeleton from "@/components/skeleton/Skeleton";
 import { getDateInfo } from "@/utils/dates";
 import StaffScheduleCell from "./StaffScheduleCell";
-import ButtonsActions from "@/components/shared/ButtonsActions";
+import ButtonsActions from "@/components/ui/button/ButtonsActions";
 
 // Configuración de columnas de la tabla
 const COLUMNS = [

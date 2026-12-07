@@ -48,11 +48,11 @@ import {
     TableRow,
     TableCell,
 } from "@/components/ui/table";
-import Pagination from "@/components/common/Pagination";
-import EmptyDataFilters from "@/components/shared/EmptyDataFilters";
+import Pagination from "@/components/ui/table/Pagination";
+import EmptyDataFilters from "@/components/common/EmptyDataFilters";
 import Alert from "@/components/ui/alert/Alert";
 import Skeleton from "@/components/skeleton/Skeleton";
-import ButtonsActions from "@/components/shared/ButtonsActions";
+import ButtonsActions from "@/components/ui/button/ButtonsActions";
 import AddOrEditScheduleModal from "./AddOrEditScheduleModal";
 import ScheduleDetailModal from "./ScheduleDetailModal";
 
@@ -405,11 +405,10 @@ const SchedulesBoard: React.FC = () => {
                                 <button
                                     type="button"
                                     onClick={() => setViewMode("calendar")}
-                                    className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                                        viewMode === "calendar"
-                                            ? "bg-brand text-light-accent shadow-xs"
-                                            : "text-gray hover:text-gray-dark dark:text-gray-light/70 dark:hover:text-light-accent"
-                                    }`}
+                                    className={`p-1.5 rounded-lg transition-colors cursor-pointer ${viewMode === "calendar"
+                                        ? "bg-brand text-light-accent shadow-xs"
+                                        : "text-gray hover:text-gray-dark dark:text-gray-light/70 dark:hover:text-light-accent"
+                                        }`}
                                     aria-label="Vista Calendario"
                                 >
                                     <Calendar className="size-4" />
@@ -420,11 +419,10 @@ const SchedulesBoard: React.FC = () => {
                                 <button
                                     type="button"
                                     onClick={() => setViewMode("table")}
-                                    className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                                        viewMode === "table"
-                                            ? "bg-brand text-light-accent shadow-xs"
-                                            : "text-gray hover:text-gray-dark dark:text-gray-light/70 dark:hover:text-light-accent"
-                                    }`}
+                                    className={`p-1.5 rounded-lg transition-colors cursor-pointer ${viewMode === "table"
+                                        ? "bg-brand text-light-accent shadow-xs"
+                                        : "text-gray hover:text-gray-dark dark:text-gray-light/70 dark:hover:text-light-accent"
+                                        }`}
                                     aria-label="Vista Tabla"
                                 >
                                     <TableCellsMerge className="size-4" />
@@ -507,11 +505,11 @@ const SchedulesBoard: React.FC = () => {
                                 onReset={
                                     searchTerm || staffFilter || statusFilter
                                         ? () => {
-                                              setSearchTerm("");
-                                              setStaffFilter("");
-                                              setStatusFilter("");
-                                              deleteParam("search");
-                                          }
+                                            setSearchTerm("");
+                                            setStaffFilter("");
+                                            setStatusFilter("");
+                                            deleteParam("search");
+                                        }
                                         : undefined
                                 }
                             />

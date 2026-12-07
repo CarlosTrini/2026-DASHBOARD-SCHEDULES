@@ -1,4 +1,4 @@
-import LayoutDashboard from "@/components/shared/layout/LayoutMainDashboard";
+import LayoutDashboard from "@/layout/LayoutMainDashboard";
 import Metrics from "./components/Metrics";
 import ServicesTable from "./components/ServicesTable";
 

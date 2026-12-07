@@ -8,7 +8,7 @@ import Label from "@/components/form/Label";
 import Select from "@/components/form/select/Select";
 import Switch from "@/components/form/switch/Switch";
 import DropzoneComponent from "@/components/form/drops/DropZone";
-import ScheduleEditor from "@/components/shared/ScheduleEditor";
+import ScheduleEditor from "@/components/common/ScheduleEditor";
 import Button from "@/components/ui/button/Button";
 import Badge from "@/components/ui/badge/Badge";
 import { DEFAULT_HERO_IMAGE, ROUTES_LINKS } from "@/utils/constants";

@@ -1,7 +1,7 @@
 'use client';
 
 import AddOrEditServices from "./components/AddOrEditServices";
-import LayoutMainDashboard from "@/components/shared/layout/LayoutMainDashboard";
+import LayoutMainDashboard from "@/layout/LayoutMainDashboard";
 
 interface Props {
     idServices: string | undefined; // id del personal... se manda desde app/admin/Services/[id]/page.tsx

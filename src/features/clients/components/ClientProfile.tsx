@@ -51,7 +51,7 @@ import Skeleton from "@/components/skeleton/Skeleton";
 import Badge from "@/components/ui/badge/Badge";
 import Button from "@/components/ui/button/Button";
 import { Modal } from "@/components/ui/modal";
-import Pagination from "@/components/common/Pagination";
+import Pagination from "@/components/ui/table/Pagination";
 import Alert from "@/components/ui/alert/Alert";
 import Input from "@/components/form/input/InputField";
 import TextArea from "@/components/form/input/TextArea";
@@ -330,11 +330,10 @@ const ClientProfile: React.FC<Props> = ({ idClient }) => {
                                         </span>
                                         <p className="mt-1 text-sm font-semibold text-gray-dark dark:text-light-accent flex items-center gap-1.5">
                                             <AlertTriangle
-                                                className={`size-4 shrink-0 ${
-                                                    (client.noShowCount || 0) > 0
+                                                className={`size-4 shrink-0 ${(client.noShowCount || 0) > 0
                                                         ? "text-warning"
                                                         : "text-success"
-                                                }`}
+                                                    }`}
                                             />
                                             {client.noShowCount || 0} registradas
                                         </p>
