@@ -51,11 +51,6 @@ export const StaffActionService = {
     getStaffMetrics: async function (idHq: string): Promise<StaffMetrics> {
         // todo el personal de la sede
         try {
-            // const res = await fetch('/api/staff');
-            // if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-            // const data: unknown = await res.json();    // unknown: no confiamos todavía
-            // return z.array(StaffSchema).parse(data);   // valida y devuelve tipado
             const staffFiltered = mockStaff.filter(staff => staff.idHeadquarters.includes(idHq));
 
             const totalStaff = staffFiltered.length;
@@ -130,9 +125,7 @@ export const StaffActionService = {
                 updatedAt: getDateInfo().iso,
             };
 
-            console.log(newStaff)
-
-            return staffData;
+            return newStaff;
         } catch (error) {
             console.error('create staff ==>', error);
             throw error;

@@ -1,4 +1,4 @@
-import type { Days, RoleSystem, SystemPermission } from "@/types/systemTypes";
+import type { RoleSystem, SystemPermission } from "@/types/systemTypes";
 import { ALL_WEEK_DAYS, PERMISSIONS_ADMIN, PERMISSIONS_EMPLOYEE, PERMISSIONS_RECEPTIONIST, STATUS_CLIENT, STATUS_HEADQUARTER, STATUS_STAFF, TRANSLATE_DAYS } from "./constants";
 import { Option } from "@/components/form/select/Select";
 

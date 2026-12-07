@@ -5,19 +5,14 @@ import Image from "next/image";
 import {
     Calendar,
     Mail,
-    Pencil,
-    Trash2,
     Search,
     Phone,
-    Building2,
     MapPin,
-    Plus,
     Clock,
     Dot,
     ChevronDown,
     Star,
     MessageCircle,
-    UserPlusIcon,
     Building,
 } from "lucide-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -25,9 +20,7 @@ import Fallback from "@/components/fallbackQuery/Fallback";
 import { useParamsUrl } from "@/hooks/useParamsUrl";
 import { useHeadquarterStore } from "@/store/useHeadquarterStore";
 import EmptyDataFilters from "@/components/shared/EmptyDataFilters";
-import Button from "@/components/ui/button/Button";
 import Badge from "@/components/ui/badge/Badge";
-import Tooltip from "@/components/ui/tooltip/Tooltip";
 import { Dropdown } from "@/components/ui/dropdown/Dropdown";
 import type { Headquarters } from "@/types/headquarters";
 import type { Days } from "@/types/systemTypes";
@@ -69,7 +62,7 @@ const HeadquartersCards: React.FC = () => {
         placeholderData: (previousData) => previousData,
     });
 
-    const { mutate: handleDeleteHq, isPending: isPendingDelete, isSuccess: isSuccessDelete, isError: isErrorDelete, error: errorDelete } = useMutation({
+    const { mutate: handleDeleteHq, isPending: isPendingDelete, isSuccess: isSuccessDelete, isError: isErrorDelete } = useMutation({
         mutationKey: ['delete-headquarter'],
         mutationFn: async (headquarterId: string) => {
             await HeadquartersActionService.deleteHeadquarter(headquarterId);

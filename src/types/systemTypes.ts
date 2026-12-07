@@ -67,12 +67,6 @@ export interface UserSystem {
     token: string;
 }
 
-// Configuración semanal de horarios del colaborador vinculada por sede
-// export interface StaffScheduleConfig {
-//     idHeadquarter: string;          // Sede a la que aplica este horario
-//     schedule: StaffDaySchedule[];   // Configuración para los días de la semana
-// }
-
 // Personal (tabla staff). Un solo rol y un solo estatus a la vez
 export interface Staff {
     id: string;

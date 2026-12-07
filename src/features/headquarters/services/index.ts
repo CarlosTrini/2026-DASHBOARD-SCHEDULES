@@ -87,8 +87,6 @@ export const HeadquartersActionService = {
                 updatedAt: getDateInfo().iso,
             };
 
-            console.log('en servicio', newHeadquarter);
-
             return newHeadquarter;
 
         } catch (error) {

@@ -13,7 +13,6 @@ import { HeadquartersActionService } from "@/features/headquarters/services";
 import Select from "../form/select/Select";
 import { Headquarters } from "@/types/headquarters";
 import { useUserStore } from "@/store/useUserStore";
-import { useEffect, useState } from 'react';
 import Badge from '../ui/badge/Badge';
 import { Repeat2 } from 'lucide-react';
 import Loading from '@/app/loading';
@@ -24,7 +23,7 @@ import Alert from '../ui/alert/Alert';
 const SelectHeadquarters = () => {
 
     // ZUSTAND STORES
-    const { allHeadquarters, setCurrentHeadquarter, currentHeadquarter, clearHeadquarter } = useHeadquarterStore();
+    const { allHeadquarters, setCurrentHeadquarter, currentHeadquarter } = useHeadquarterStore();
     const { userInfo } = useUserStore();
 
 

@@ -11,7 +11,7 @@ import Select from "@/components/form/select/Select";
 import Button from "@/components/ui/button/Button";
 import Avatar from "@/components/ui/avatar/Avatar";
 import Badge from "@/components/ui/badge/Badge";
-import { ROLE_CATALOG, ROUTES_LINKS, STATUS_CATALOG } from "@/utils/constants";
+import { ROLE_CATALOG, ROUTES_LINKS } from "@/utils/constants";
 import { getPermissionsCatalog, getStatusStaffCatalog, translateStatusStaff } from "@/utils/systemCatalogs";
 import Link from "next/link";
 import {
@@ -151,7 +151,7 @@ const AddOrEditStaff = ({ idStaff, isNewStaff = false }: Props) => {
     const [permissionsRadio, setPermissionsRadio] = useState<'current' | 'custom' | 'default'>(idStaff ? 'current' : 'default');
 
     // HOOK -FORM - ZOD
-    const { handleSubmit, register, formState: { errors }, reset, getValues, setValue, watch } = useForm<AddUpdateStaffData>({
+    const { handleSubmit, register, formState: { errors }, getValues, setValue, watch } = useForm<AddUpdateStaffData>({
         resolver: zodResolver(AddUpdateStaffSchema),
         defaultValues: {
             ...AddUpdateStaffDefault,
@@ -204,12 +204,6 @@ const AddOrEditStaff = ({ idStaff, isNewStaff = false }: Props) => {
             setPermisionsCatalog(getPermissionsCatalog('current', staffInfo.permissions || []));
         }
     }, [staffInfo]);
-
-    useEffect(() => {
-        if (errorAdd) {
-            console.log(errorAdd)
-        }
-    }, [errorAdd]);
 
 
     // RENDERS

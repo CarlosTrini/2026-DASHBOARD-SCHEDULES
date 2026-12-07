@@ -28,7 +28,6 @@ import {
     Phone,
     Mail,
     ArrowRight,
-    CheckCircle2,
     LogOut,
     Sparkles,
     Loader2,

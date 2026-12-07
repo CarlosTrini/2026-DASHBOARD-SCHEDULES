@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import Image from "next/image";
-import { Sparkles, ShieldCheck, Building2, CalendarCheck2, Calendar } from "lucide-react";
+import { Sparkles, ShieldCheck, Building2, CalendarCheck2 } from "lucide-react";
 
 interface Props {
     children: React.ReactNode;

@@ -115,7 +115,6 @@ export const ServicesActionService = {
                 updatedAt: now,
             };
 
-            console.log("createService =>", newService);
             return newService;
         } catch (error) {
             console.error("createService =>", error);

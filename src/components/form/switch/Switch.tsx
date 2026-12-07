@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, InputHTMLAttributes, useEffect, useState, ChangeEvent } from "react";
+import { InputHTMLAttributes, useEffect, useState } from "react";
 
 
 interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {

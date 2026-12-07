@@ -4,8 +4,6 @@ import React, { useEffect, useMemo, useState } from "react";
 
 import {
     Calendar,
-    Pencil,
-    Trash2,
     TableCellsMerge,
     WalletCardsIcon,
     Search,
@@ -36,7 +34,7 @@ import Pagination from "@/components/common/Pagination";
 import { useParamsUrl } from "@/hooks/useParamsUrl";
 import { useHeadquarterStore } from "@/store/useHeadquarterStore";
 import EmptyDataFilters from "@/components/shared/EmptyDataFilters";
-import { ROUTES_LINKS, TRANSLATE_DAYS } from "@/utils/constants";
+import { ROUTES_LINKS } from "@/utils/constants";
 import Link from "next/link";
 import Alert from "@/components/ui/alert/Alert";
 import Skeleton from "@/components/skeleton/Skeleton";
@@ -165,7 +163,6 @@ const StaffTable: React.FC = () => {
                 statusLabel.includes(term)
             );
         });
-        console.log(filterData)
         return filterData;
     }, [dataStaff, searchTerm]);
 

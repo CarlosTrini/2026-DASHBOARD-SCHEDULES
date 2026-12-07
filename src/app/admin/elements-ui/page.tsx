@@ -52,16 +52,10 @@ import {
   Layers,
   Sparkles,
   ChevronDown,
-  Info,
   CheckCircle2,
-  AlertTriangle,
-  Send,
   Plus,
-  Trash2,
-  ExternalLink,
   Activity,
   Inbox,
-  RotateCcw,
 } from "lucide-react";
 
 export default function ElementsUiPage() {

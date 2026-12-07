@@ -1,7 +1,5 @@
 'use client'
-import React from "react";
 import { ROUTES_LINKS } from "@/utils/constants";
-import { ChevronLeftIcon } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { ThemeToggleButton } from "@/components/common/ThemeToggleButton";

@@ -4,11 +4,9 @@ import {
     type AvailabilityTime,
     type Client,
     type ClientHistory,
-    type Days,
     type Schedule,
     type Service,
     type Staff,
-    type UserSystem,
 } from "@/types/systemTypes";
 import { PERMISSIONS_ADMIN, PERMISSIONS_EMPLOYEE, PERMISSIONS_RECEPTIONIST } from '@/utils/constants';
 import type {
@@ -701,10 +699,6 @@ export const mockStaff: Staff[] = [
         createdAt: "2026-11-12T16:00:00.000Z",
     },
 ];
-
-// export const mockStaffHeadquarters: StaffHeadquarters[] = [
-//     ... (migrado directamente a mockStaff con la propiedad idHeadquarter)
-// ];
 
 // ==========================================
 // 3. SERVICIOS (services)

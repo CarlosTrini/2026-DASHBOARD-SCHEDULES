@@ -7,7 +7,7 @@ import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
 import Select from "@/components/form/select/Select";
 import Switch from "@/components/form/switch/Switch";
-import DropzoneComponent, { FileWithPreview } from "@/components/form/drops/DropZone";
+import DropzoneComponent from "@/components/form/drops/DropZone";
 import ScheduleEditor from "@/components/shared/ScheduleEditor";
 import Button from "@/components/ui/button/Button";
 import Badge from "@/components/ui/badge/Badge";
@@ -102,7 +102,7 @@ const AddOrEditHeadquarters: React.FC<Props> = ({
     });
 
     // HOOK -FORM - ZOD
-    const { handleSubmit, register, formState: { errors }, reset, getValues, setValue, watch } = useForm<AddUpdateHeadquartersData>({
+    const { handleSubmit, register, formState: { errors }, getValues, setValue, watch } = useForm<AddUpdateHeadquartersData>({
         resolver: zodResolver(AddUpdateHeadquartersSchema),
         defaultValues: { // default para la creación
             ...AddUpdateHeadquartersDefault,
@@ -567,12 +567,6 @@ const AddOrEditHeadquarters: React.FC<Props> = ({
                             <DropzoneComponent
                                 maxFiles={1}
                                 onChange={(files) => {
-                                    // setValue('image', files[0], {
-                                    //     shouldValidate: true,
-                                    //     shouldDirty: true,
-                                    // });
-
-                                    console.log('files', files)
                                     setFiles(files as File[]);
                                 }}
                             />

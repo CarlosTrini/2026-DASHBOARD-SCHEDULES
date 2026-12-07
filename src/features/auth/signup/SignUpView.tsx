@@ -28,7 +28,7 @@ export default function SignupView() {
     // STATES
     const [showPassword, setShowPassword] = useState(false);
     const [errorMsg, setErrorMsg] = useState('');
-    const [showAlertSuccess, setShowAlertSuccess] = useState(false);
+    const [showAlertSuccess] = useState(false);
     const isPending = false;
 
     // HOOK-FORM

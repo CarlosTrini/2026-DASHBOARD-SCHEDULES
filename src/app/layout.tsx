@@ -1,7 +1,5 @@
-import { SidebarProvider } from "@/context/SidebarContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 import TankStackProvider from "@/context/tankStackContext";
-import DashboardLayout from "@/layout/DashboardLayout";
 import type { Metadata } from "next";
 import "./globals.css";
 import { Suspense } from "react";

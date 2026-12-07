@@ -14,13 +14,10 @@ import {
   LogOut,
   ChevronDown,
   X,
-  BarChart3,
   Users,
   Calendar,
   UserCircle2,
   FileCheck,
-  Clock,
-  CircleOffIcon,
   Building2,
 } from "lucide-react";
 import type { SidebarNavItem } from "@/types/navTypes";
@@ -126,8 +123,8 @@ const AppSidebar: React.FC = () => {
 
   // ZUSTAN - STORE
   const { isExpanded, isMobileOpen, isHovered, setIsHovered, toggleMobileSidebar } = useSidebar();
-  const { clearAllSession, userInfo } = useUserStore();
-  const { clearHeadquarter, allHeadquarters, currentHeadquarter } = useHeadquarterStore();
+  const { clearAllSession } = useUserStore();
+  const { clearHeadquarter } = useHeadquarterStore();
 
 
 
