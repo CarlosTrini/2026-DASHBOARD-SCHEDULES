@@ -38,8 +38,8 @@ import {
     AddClientHistoryDefault,
     AddClientHistorySchema,
 } from "../schemas/AddUpdateClientSchema";
-import type { Client, StatusClient } from "@/types/systemTypes";
-import { ROUTES_LINKS } from "@/utils/constants";
+import type { Client } from "@/types/systemTypes";
+import { ROUTES_LINKS, STATUS_BADGE_COLOR } from "@/utils/constants";
 import { translateStatusClient } from "@/utils/systemCatalogs";
 import { getDateInfo } from "@/utils/dates";
 import { useUserStore } from "@/store/useUserStore";
@@ -65,15 +65,6 @@ import { formatCurrency } from "@/utils/utils";
 interface Props {
     idClient: string;
 }
-
-const STATUS_BADGE_COLOR: Record<StatusClient, "success" | "warning" | "error"> = {
-    active: "success",
-    inactive: "warning",
-    blocked: "error",
-};
-
-
-
 
 const fileToDataUrl = (file: File): Promise<string> =>
     new Promise((resolve, reject) => {
@@ -289,7 +280,7 @@ const ClientProfile: React.FC<Props> = ({ idClient }) => {
                                         <Button
                                             type="button"
                                             variant="outline"
-                                            size="sm"
+                                            size="xs"
                                             onClick={() => setIsEditModalOpen(true)}
                                         >
                                             <Pencil className="size-3.5" />
@@ -300,6 +291,7 @@ const ClientProfile: React.FC<Props> = ({ idClient }) => {
 
                                 {/* Resumen rápido: Última visita, Inasistencias, Etiquetas y Notas */}
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-gray/15 dark:border-white/10">
+                                    {/* card última visita */}
                                     <div className="p-3 rounded-xl bg-gray/5 dark:bg-white/3 border border-gray/10 dark:border-white/10">
                                         <span className="text-[11px] uppercase tracking-wider font-semibold text-gray/70 dark:text-gray-light/60">
                                             Última visita
@@ -311,7 +303,7 @@ const ClientProfile: React.FC<Props> = ({ idClient }) => {
                                                 : "Sin visitas aún"}
                                         </p>
                                     </div>
-
+                                    {/* card inasistencias */}
                                     <div className="p-3 rounded-xl bg-gray/5 dark:bg-white/3 border border-gray/10 dark:border-white/10">
                                         <span className="text-[11px] uppercase tracking-wider font-semibold text-gray/70 dark:text-gray-light/60">
                                             Inasistencias (No-shows)
@@ -326,7 +318,7 @@ const ClientProfile: React.FC<Props> = ({ idClient }) => {
                                             {client.noShowCount || 0} registradas
                                         </p>
                                     </div>
-
+                                    {/* card etiquetas */}
                                     <div className="p-3 rounded-xl bg-gray/5 dark:bg-white/3 border border-gray/10 dark:border-white/10">
                                         <span className="text-[11px] uppercase tracking-wider font-semibold text-gray/70 dark:text-gray-light/60">
                                             Etiquetas
@@ -354,6 +346,7 @@ const ClientProfile: React.FC<Props> = ({ idClient }) => {
                                     </div>
                                 </div>
 
+                                {/* notas para la persona */}
                                 {client.notes && (
                                     <div className="p-3.5 rounded-xl bg-warning/8 dark:bg-warning/10 border border-warning/20 text-xs text-gray-dark dark:text-light-accent flex items-start gap-2.5">
                                         <FileText className="size-4 text-warning shrink-0 mt-0.5" />
@@ -373,7 +366,7 @@ const ClientProfile: React.FC<Props> = ({ idClient }) => {
                                     <div>
                                         <h3 className="text-base font-bold text-gray-dark dark:text-light-accent flex items-center gap-2">
                                             <Clock className="size-4 text-brand" />
-                                            Línea de tiempo y expediente
+                                            Línea de tiempo y expediente/s
                                         </h3>
                                         <p className="text-xs system-text-theme-light-gray mt-0.5">
                                             Haz clic en cualquier registro para ver el detalle completo, fotos y cita vinculada.
@@ -382,7 +375,7 @@ const ClientProfile: React.FC<Props> = ({ idClient }) => {
 
                                     <Button
                                         type="button"
-                                        size="sm"
+                                        size="xs"
                                         onClick={() => setIsAddHistoryOpen(true)}
                                     >
                                         <Plus className="size-4" />

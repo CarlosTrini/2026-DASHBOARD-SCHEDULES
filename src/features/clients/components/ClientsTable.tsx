@@ -24,7 +24,7 @@ import { useUserStore } from "@/store/useUserStore";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { usePagination } from "@/hooks/usePagination";
 import { useParamsUrl } from "@/hooks/useParamsUrl";
-import { ROUTES_LINKS } from "@/utils/constants";
+import { ROUTES_LINKS, STATUS_BADGE_COLOR } from "@/utils/constants";
 import { translateStatusClient } from "@/utils/systemCatalogs";
 import { getDateInfo } from "@/utils/dates";
 
@@ -41,7 +41,6 @@ import {
 import Pagination from "@/components/ui/table/Pagination";
 import EmptyDataFilters from "@/components/common/EmptyDataFilters";
 import Alert from "@/components/ui/alert/Alert";
-import Skeleton from "@/components/skeleton/Skeleton";
 import ButtonsActions from "@/components/ui/button/ButtonsActions";
 import AddOrEditClientModal from "./AddOrEditClientModal";
 import AvatarText from "@/components/ui/avatar/AvatarText";
@@ -56,11 +55,6 @@ const COLUMNS = [
     { key: "actions", label: "Acciones", align: "text-right" },
 ] as const;
 
-const STATUS_BADGE_COLOR: Record<StatusClient, "success" | "warning" | "error"> = {
-    active: "success",
-    inactive: "warning",
-    blocked: "error",
-};
 
 const getInitials = (name: string, lastName: string) =>
     `${name?.charAt(0) || ""}${lastName?.charAt(0) || ""}`.toUpperCase();
@@ -69,7 +63,7 @@ const ClientsTable: React.FC = () => {
     // HOOKS
     const { isMobile } = useIsMobile(900);
     const { page, limit, paginationInfo, setPage, setPaginationInfo } = usePagination({
-        initLimit: 10,
+        initLimit: 5,
         initPage: 1,
     });
     const { updateAddParam, deleteParam, getParam } = useParamsUrl();
@@ -133,7 +127,7 @@ const ClientsTable: React.FC = () => {
         const term = searchTerm.toLowerCase().trim();
         return dataClients.filter((c) => {
             const fullName = `${c.name} ${c.lastName}`.toLowerCase();
-            const email = c.email.toLowerCase();
+            const email = c?.email?.toLowerCase() || '';
             const phone = c.phone.toLowerCase();
             const tags = (c.tags || []).join(" ").toLowerCase();
             const status = translateStatusClient[c.status].toLowerCase();

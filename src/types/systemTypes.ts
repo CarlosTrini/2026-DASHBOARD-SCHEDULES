@@ -129,7 +129,7 @@ export interface Client {
     name: string;
     lastName: string;
     userName?: string;           // Opcional (si el cliente tiene cuenta/portal)
-    email: string;
+    email?: string;
     phone: string;               // Clave para confirmaciones y recordatorios
     whatsapp?: string;
     birthDate?: string;          // YYYY-MM-DD (opcional)

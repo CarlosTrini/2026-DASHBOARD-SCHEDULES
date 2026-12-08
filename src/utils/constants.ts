@@ -1,4 +1,4 @@
-import type { Days, SystemPermission } from "@/types/systemTypes";
+import type { Days, StatusClient, SystemPermission } from "@/types/systemTypes";
 
 export const PREFIX_PATH_ADMIN = "/admin";
 export const PREFIX_PATH_AUTH = "/auth";
@@ -133,6 +133,13 @@ export const PERMISSIONS_RECEPTIONIST: SystemPermission[] = [
     // sedes
     'headquarters:read',
 ];
+
+export const STATUS_BADGE_COLOR: Record<StatusClient, "success" | "warning" | "error"> = {
+    active: "success",
+    inactive: "warning",
+    blocked: "error",
+};
+
 
 export const ROUTES_LINKS = {
     // RUTA BASE

@@ -34,6 +34,7 @@ import Select from "@/components/form/select/Select";
 import ErrorMsgInput from "@/components/form/ErrorMsgInput";
 import Button from "@/components/ui/button/Button";
 import Badge from "@/components/ui/badge/Badge";
+import Checkbox from "@/components/form/input/Checkbox";
 
 interface Props {
     isOpen: boolean;
@@ -51,6 +52,9 @@ const AddOrEditClientModal: React.FC<Props> = ({
     onErrorFeedback,
 }) => {
     const isEditMode = Boolean(clientToEdit?.id);
+
+    // STATES
+    const [phoneAsWhatsapp, setPhoneAsWhatsapp] = useState(false);
 
     // STORES & QUERY CLIENT
     const { userInfo } = useUserStore();
@@ -76,6 +80,7 @@ const AddOrEditClientModal: React.FC<Props> = ({
         handleSubmit,
         reset,
         watch,
+        getValues,
         setValue,
         formState: { errors },
     } = useForm<AddUpdateClientData>({
@@ -84,6 +89,7 @@ const AddOrEditClientModal: React.FC<Props> = ({
     });
 
     const currentTags = watch("tags") || [];
+    const phone = watch("phone") || "";
 
     // Sincronizar valores al abrir modal
     useEffect(() => {
@@ -226,7 +232,7 @@ const AddOrEditClientModal: React.FC<Props> = ({
                 {/* Correo y Teléfono */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <Label htmlFor="client-email">Correo electrónico *</Label>
+                        <Label htmlFor="client-email">Correo electrónico</Label>
                         <Input
                             id="client-email"
                             type="email"
@@ -239,13 +245,45 @@ const AddOrEditClientModal: React.FC<Props> = ({
 
                     <div>
                         <Label htmlFor="client-phone">Teléfono *</Label>
-                        <Input
-                            id="client-phone"
-                            type="text"
-                            placeholder="+52 55 1234 5678"
-                            {...register("phone")}
-                            error={Boolean(errors.phone)}
-                        />
+                        <div>
+
+                            <Input
+                                id="client-phone"
+                                type="text"
+                                placeholder="+52 55 1234 5678"
+                                {...register("phone")}
+                                onChange={(e) => {
+                                    const phoneNumber = e.target.value;
+                                    setValue("phone", phoneNumber, { shouldDirty: true });
+
+                                    if (phoneAsWhatsapp) {
+                                        setValue("whatsapp", phoneNumber, { shouldDirty: true });
+                                        // si se vacía el input phone y es igual que whatsapp quitamos el check
+                                        if (!phoneNumber || phoneNumber.trim() === '') setPhoneAsWhatsapp(false);
+                                    }
+
+                                }}
+                                error={Boolean(errors.phone)}
+                            />
+                            <div className="flex items-center mt-1.5">
+                                <Checkbox
+                                    id="client-whatsapp"
+                                    disabled={!getValues("phone")}
+                                    checked={phoneAsWhatsapp}
+                                    onChange={(e) => {
+                                        const phone = getValues("phone");
+                                        setPhoneAsWhatsapp(e.target.checked)
+                                        if (e.target.checked && phone) {
+                                            setValue("whatsapp", phone, { shouldDirty: true });
+                                        } else {
+                                            setValue("whatsapp", "", { shouldDirty: true });
+                                        }
+                                    }}
+                                    className={`size-5! ${!getValues("phone") ? 'cursor-not-allowed!' : ''}`}
+                                />
+                                <Label htmlFor="client-whatsapp" className="text-xs ml-1 mt-1 italic system-text-theme-muted!">¿Es el mismo para WhatsApp?</Label>
+                            </div>
+                        </div>
                         {errors.phone && <ErrorMsgInput message={errors.phone.message || ""} />}
                     </div>
                 </div>
@@ -259,7 +297,10 @@ const AddOrEditClientModal: React.FC<Props> = ({
                             type="text"
                             placeholder="5215512345678"
                             {...register("whatsapp")}
+                            error={!!errors.whatsapp}
                         />
+                        {errors.whatsapp && <ErrorMsgInput message={errors.whatsapp.message || ""} />}
+
                     </div>
 
                     <div>
