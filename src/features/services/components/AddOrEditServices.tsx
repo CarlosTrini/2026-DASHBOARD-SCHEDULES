@@ -30,7 +30,7 @@ import {
     AddUpdateServicesData,
     AddUpdateServicesDefault,
     AddUpdateServicesSchema,
-} from "./schemas/AddUpdateServicesSchema";
+} from "../schemas/AddUpdateServicesSchema";
 import { useUserStore } from "@/store/useUserStore";
 import { useHeadquarterStore } from "@/store/useHeadquarterStore";
 import { ROUTES_LINKS } from "@/utils/constants";
@@ -248,6 +248,17 @@ const AddOrEditServices = ({ idServices, isNewServices = false }: Props) => {
 
     return (
         <>
+            {/* Navegación superior */}
+            <div className="flex items-center justify-between gap-3 mb-3">
+                <Link
+                    href={ROUTES_LINKS.services_route}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-gray hover:text-brand dark:text-gray-light dark:hover:text-brand-light transition-colors"
+                >
+                    <ArrowLeft className="size-4" />
+                    Volver a los servicios
+                </Link>
+            </div>
+
             <Fallback
                 id="services-edit-view-fallback"
                 isLoading={isLoading}
@@ -313,20 +324,6 @@ const AddOrEditServices = ({ idServices, isNewServices = false }: Props) => {
                                         </p>
                                     )}
                                 </div>
-                            </div>
-
-                            <div className="flex items-center gap-3 self-start sm:self-center shrink-0">
-                                <Link href={ROUTES_LINKS.services_route}>
-                                    <Button
-                                        type="button"
-                                        variant="solid"
-                                        typeButton="info"
-                                        size="sm"
-                                        startIcon={<ArrowLeft className="size-4" />}
-                                    >
-                                        Regresar
-                                    </Button>
-                                </Link>
                             </div>
                         </div>
                     </div>

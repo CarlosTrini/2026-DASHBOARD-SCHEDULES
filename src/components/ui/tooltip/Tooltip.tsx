@@ -102,7 +102,7 @@ export default function Tooltip({ children, content, trigger = "hover", position
                 <div
                     ref={tooltipRef}
                     style={{ top: coords.top, left: coords.left }}
-                    className="fixed z-99999 w-max max-w-64 p-2 rounded-md bg-black shadow-lg"
+                    className="fixed z-99999 w-max max-w-64 p-2 rounded-md bg-black dark:bg-black-dark system-generic-border"
                 >
                     {showCloseIcon && trigger == 'click' && (
                         <div className="flex justify-end mb-1.5">

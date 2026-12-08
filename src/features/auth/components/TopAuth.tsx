@@ -2,7 +2,7 @@
 import { ROUTES_LINKS } from "@/utils/constants";
 import Link from "next/link";
 import Image from "next/image";
-import { ThemeToggleButton } from "@/components/common/ThemeToggleButton";
+import { ThemeToggleButton } from "@/components/header/ThemeToggleButton";
 
 interface Props {
     breadcrumbText: string;

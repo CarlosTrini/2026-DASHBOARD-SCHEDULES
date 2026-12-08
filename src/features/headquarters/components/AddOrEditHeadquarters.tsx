@@ -8,7 +8,7 @@ import Label from "@/components/form/Label";
 import Select from "@/components/form/select/Select";
 import Switch from "@/components/form/switch/Switch";
 import DropzoneComponent from "@/components/form/drops/DropZone";
-import ScheduleEditor from "@/components/common/ScheduleEditor";
+import ScheduleEditor from "@/components/shared/ScheduleEditor";
 import Button from "@/components/ui/button/Button";
 import Badge from "@/components/ui/badge/Badge";
 import { DEFAULT_HERO_IMAGE, ROUTES_LINKS } from "@/utils/constants";
@@ -150,6 +150,17 @@ const AddOrEditHeadquarters: React.FC<Props> = ({
     return (
 
         <>
+            {/* Navegación superior */}
+            <div className="flex items-center justify-between gap-3 mb-3">
+                <Link
+                    href={ROUTES_LINKS.headquarters_route}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-gray hover:text-brand dark:text-gray-light dark:hover:text-brand-light transition-colors"
+                >
+                    <ArrowLeft className="size-4" />
+                    Volver a las sedes
+                </Link>
+            </div>
+
             <Fallback
                 id="headquarter-edit-view-fallback"
                 isLoading={isLoading}
@@ -212,18 +223,6 @@ const AddOrEditHeadquarters: React.FC<Props> = ({
                                         </Badge>
                                     )}
                                 </div>
-
-                                <Link href={ROUTES_LINKS.headquarters_route}>
-                                    <Button
-                                        type="button"
-                                        variant="solid"
-                                        typeButton="info"
-                                        size="sm"
-                                        startIcon={<ArrowLeft className="size-4" />}
-                                    >
-                                        Regresar
-                                    </Button>
-                                </Link>
                             </div>
 
                             {/* Fila inferior: título y organización */}

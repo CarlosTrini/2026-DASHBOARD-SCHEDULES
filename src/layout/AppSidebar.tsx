@@ -24,6 +24,8 @@ import type { SidebarNavItem } from "@/types/navTypes";
 import { PREFIX_PATH_ADMIN, ROUTES_LINKS } from "@/utils/constants";
 import { deleteCookieToken } from "@/utils/cookieActionsToken";
 import SelectHeadquarters from "@/components/selectHeadquarters/SelectHeadquarters";
+import AvatarSystem from "@/components/shared/AvatarSystem";
+
 
 interface NavigationSection {
   title?: string;
@@ -123,7 +125,7 @@ const AppSidebar: React.FC = () => {
 
   // ZUSTAN - STORE
   const { isExpanded, isMobileOpen, isHovered, setIsHovered, toggleMobileSidebar } = useSidebar();
-  const { clearAllSession } = useUserStore();
+  const { clearAllSession, userInfo } = useUserStore();
   const { clearHeadquarter } = useHeadquarterStore();
 
 
@@ -223,10 +225,10 @@ const AppSidebar: React.FC = () => {
           {isSidebarVisibleExpanded && (
             <div className="flex flex-col overflow-hidden animate-in fade-in duration-200">
               <span className="text-sm font-bold text-gray-dark dark:text-light leading-tight">
-                Admin Panel
+                Dashboard
               </span>
               <span className="text-[13px] font-semibold system-text-theme-light-gray italic">
-                Dashboard de citas
+                Administración de Citas
               </span>
             </div>
           )}
@@ -485,14 +487,10 @@ const AppSidebar: React.FC = () => {
               {/* Avatar + Info */}
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="relative h-9 w-9 shrink-0 rounded-full ring-2 ring-brand/20 dark:ring-white/10 flex items-center justify-center overflow-hidden transition-transform duration-200 group-hover:scale-105">
-                  <img
-                    width={36}
-                    height={36}
-                    src="https://imgs.search.brave.com/wv8hxsCe54rj7_QMQ7Rg_FkU_lUqCO81L_GNaw6DdkA/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93YWxs/cGFwZXJzLmNvbS9p/bWFnZXMvaGQvY2hp/Y2tlbi1saXR0bGUt/YmFja2dyb3VuZC1t/Zzh3dGtmZGtmeGlj/OWtlLmpwZw"
-                    alt="Foto de perfil del usuario"
-                    className="h-full w-full object-cover"
+                  <AvatarSystem
+                    image={userInfo?.image}
+                    text={`${userInfo?.name || 'User'} ${userInfo?.lastName || 'System'}`}
                   />
-                  <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-success ring-2 ring-light-accent dark:ring-black-light" />
                 </div>
 
                 <div className="flex flex-col min-w-0">
@@ -517,14 +515,10 @@ const AppSidebar: React.FC = () => {
             /* Modo Colapsado: Avatar y Logout Centrados */
             <div className="flex flex-col items-center gap-2.5 p-1.5 rounded-xl bg-gray/5 dark:bg-white/4 border border-gray/15 dark:border-white/8 transition-all duration-200">
               <div className="relative h-9 w-9 shrink-0 rounded-full ring-2 ring-brand/20 dark:ring-white/10 flex items-center justify-center overflow-hidden hover:scale-105 transition-transform duration-200">
-                <img
-                  width={36}
-                  height={36}
-                  src="https://imgs.search.brave.com/wv8hxsCe54rj7_QMQ7Rg_FkU_lUqCO81L_GNaw6DdkA/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93YWxs/cGFwZXJzLmNvbS9p/bWFnZXMvaGQvY2hp/Y2tlbi1saXR0bGUt/YmFja2dyb3VuZC1t/Zzh3dGtmZGtmeGlj/OWtlLmpwZw"
-                  alt="Foto de perfil"
-                  className="h-full w-full object-cover"
+                <AvatarSystem
+                  image={userInfo?.image}
+                  text={`${userInfo?.name || 'User'} ${userInfo?.lastName || 'System'}`}
                 />
-                <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-success ring-2 ring-light-accent dark:ring-black-light" />
               </div>
 
               <button

@@ -12,6 +12,7 @@ import { useUserStore } from "@/store/useUserStore";
 import { useHeadquarterStore } from "@/store/useHeadquarterStore";
 import { deleteCookieToken } from "@/utils/cookieActionsToken";
 import { ROUTES_LINKS } from "@/utils/constants";
+import AvatarSystem from "../shared/AvatarSystem";
 
 export default function UserDropdown() {
   // HOOKS
@@ -56,15 +57,12 @@ export default function UserDropdown() {
         <div className="relative">
 
           <div className="relative h-10 w-10 shrink-0 rounded-full ring-2 ring-brand/20 dark:ring-brand/40 bg-brand/10 flex items-center justify-center text-brand font-bold overflow-hidden">
-            <img
-              width={40}
-              height={40}
-              src="https://imgs.search.brave.com/wv8hxsCe54rj7_QMQ7Rg_FkU_lUqCO81L_GNaw6DdkA/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93YWxs/cGFwZXJzLmNvbS9p/bWFnZXMvaGQvY2hp/Y2tlbi1saXR0bGUt/YmFja2dyb3VuZC1t/Zzh3dGtmZGtmeGlj/OWtlLmpwZw"
-              alt="Foto usuario"
-              className="object-cover h-full w-full"
+            <AvatarSystem
+              image={userInfo?.image}
+              text={`${userInfo?.name || 'User'} ${userInfo?.lastName || 'System'}`}
+              size="medium"
             />
           </div>
-          <span className="absolute bottom-0 right-0 z-100 h-2.5 w-2.5 rounded-full bg-success ring-2 ring-light-accent dark:ring-gray-dark" />
         </div>
 
         <div className="hidden text-start sm:block">

@@ -31,8 +31,9 @@ import { useHeadquarterStore } from "@/store/useHeadquarterStore";
 import { useUserStore } from "@/store/useUserStore";
 import { usePagination } from "@/hooks/usePagination";
 import { useParamsUrl } from "@/hooks/useParamsUrl";
-import { ROUTES_LINKS, STATUS_SCHEDULE_CATALOG } from "@/utils/constants";
+import { ROUTES_LINKS } from "@/utils/constants";
 import {
+    STATUS_SCHEDULE_CATALOG,
     translatePaymentStatus,
     translateStatusSchedule,
 } from "@/utils/systemCatalogs";

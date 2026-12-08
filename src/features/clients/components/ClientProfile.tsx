@@ -59,6 +59,8 @@ import Label from "@/components/form/Label";
 import ErrorMsgInput from "@/components/form/ErrorMsgInput";
 import DropzoneComponent from "@/components/form/drops/DropZone";
 import AddOrEditClientModal from "./AddOrEditClientModal";
+import AvatarText from "@/components/ui/avatar/AvatarText";
+import { formatCurrency } from "@/utils/utils";
 
 interface Props {
     idClient: string;
@@ -70,16 +72,8 @@ const STATUS_BADGE_COLOR: Record<StatusClient, "success" | "warning" | "error"> 
     blocked: "error",
 };
 
-const formatCurrency = (amount: number, currency: string = "MXN") =>
-    new Intl.NumberFormat("es-MX", {
-        style: "currency",
-        currency,
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 2,
-    }).format(amount);
 
-const getInitials = (name: string, lastName: string) =>
-    `${name?.charAt(0) || ""}${lastName?.charAt(0) || ""}`.toUpperCase();
+
 
 const fileToDataUrl = (file: File): Promise<string> =>
     new Promise((resolve, reject) => {
@@ -89,12 +83,6 @@ const fileToDataUrl = (file: File): Promise<string> =>
         reader.readAsDataURL(file);
     });
 
-const formatRecommendedDate = (value: string) => {
-    if (/^\d{4}-\d{2}-\d{2}/.test(value)) {
-        return getDateInfo(value).dateLong;
-    }
-    return value;
-};
 
 const ClientProfile: React.FC<Props> = ({ idClient }) => {
     const { userInfo } = useUserStore();
@@ -208,7 +196,7 @@ const ClientProfile: React.FC<Props> = ({ idClient }) => {
         },
     });
 
-    // SKELETON DEL PERFIL
+    // SKELETON DEL PERFIL (no se crea componente, es pequeño)
     const ProfileSkeleton = () => (
         <div className="w-full space-y-5 animate-pulse">
             <Skeleton type="container" className="w-full p-6 flex items-center justify-between gap-4">
@@ -259,8 +247,8 @@ const ClientProfile: React.FC<Props> = ({ idClient }) => {
                             <section className="rounded-2xl border system-generic-border-shadow system-bg-theme-light-dark p-5 sm:p-6 space-y-5">
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                     <div className="flex items-center gap-4 min-w-0">
-                                        <div className="relative size-16 sm:size-18 rounded-full overflow-hidden bg-brand/15 border-2 border-brand/30 shrink-0 flex items-center justify-center text-lg font-bold text-brand dark:text-brand-light">
-                                            {getInitials(client.name, client.lastName)}
+                                        <div className="relative size-16 sm:size-18 shrink-0 flex items-center justify-center text-lg font-bold text-brand dark:text-brand-light">
+                                            <AvatarText name={client.name + " " + client.lastName} size="xxlarge" />
                                         </div>
 
                                         <div className="min-w-0 space-y-1.5">
@@ -331,8 +319,8 @@ const ClientProfile: React.FC<Props> = ({ idClient }) => {
                                         <p className="mt-1 text-sm font-semibold text-gray-dark dark:text-light-accent flex items-center gap-1.5">
                                             <AlertTriangle
                                                 className={`size-4 shrink-0 ${(client.noShowCount || 0) > 0
-                                                        ? "text-warning"
-                                                        : "text-success"
+                                                    ? "text-warning"
+                                                    : "text-success"
                                                     }`}
                                             />
                                             {client.noShowCount || 0} registradas
@@ -370,7 +358,7 @@ const ClientProfile: React.FC<Props> = ({ idClient }) => {
                                     <div className="p-3.5 rounded-xl bg-warning/8 dark:bg-warning/10 border border-warning/20 text-xs text-gray-dark dark:text-light-accent flex items-start gap-2.5">
                                         <FileText className="size-4 text-warning shrink-0 mt-0.5" />
                                         <div>
-                                            <span className="font-semibold">Notas del cliente: </span>
+                                            <span className="font-semibold">Notas generales: </span>
                                             <span className="system-text-theme-light-gray">
                                                 {client.notes}
                                             </span>
@@ -570,7 +558,7 @@ const ClientProfile: React.FC<Props> = ({ idClient }) => {
                                     <span className="font-semibold text-brand dark:text-brand-light">
                                         Próxima visita recomendada:{" "}
                                     </span>
-                                    {formatRecommendedDate(selectedEntry.nextVisitRecommendation)}
+                                    {getDateInfo(selectedEntry.nextVisitRecommendation).dateLong}
                                 </div>
                             </div>
                         )}
@@ -641,6 +629,7 @@ const ClientProfile: React.FC<Props> = ({ idClient }) => {
                                             </span>
                                             <span className="font-semibold text-gray-dark dark:text-light-accent inline-flex items-center gap-1">
                                                 <CreditCard className="size-3 text-info" />
+
                                                 {formatCurrency(
                                                     linkedSchedule.finalPrice,
                                                     linkedSchedule.currency

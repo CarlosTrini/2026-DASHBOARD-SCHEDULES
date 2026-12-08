@@ -30,7 +30,7 @@ import {
     PAYMENT_STATUS_CATALOG,
     SCHEDULE_SOURCE_CATALOG,
     STATUS_SCHEDULE_CATALOG,
-} from "@/utils/constants";
+} from "@/utils/systemCatalogs";
 
 import { Modal } from "@/components/ui/modal";
 import Input from "@/components/form/input/InputField";

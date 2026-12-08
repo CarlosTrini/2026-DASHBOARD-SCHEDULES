@@ -157,6 +157,10 @@
   @apply text-gray dark:text-gray-light;
 }
 
+@utility system-text-theme-muted {
+  @apply text-gray/60 dark:text-gray-light/50;
+}
+
 @utility system-text-theme-light {
   @apply text-light dark:text-gray-light;
 }

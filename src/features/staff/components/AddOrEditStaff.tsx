@@ -11,8 +11,8 @@ import Select from "@/components/form/select/Select";
 import Button from "@/components/ui/button/Button";
 import Avatar from "@/components/ui/avatar/Avatar";
 import Badge from "@/components/ui/badge/Badge";
-import { ROLE_CATALOG, ROUTES_LINKS } from "@/utils/constants";
-import { getPermissionsCatalog, getStatusStaffCatalog, translateStatusStaff } from "@/utils/systemCatalogs";
+import { ROUTES_LINKS } from "@/utils/constants";
+import { getPermissionsCatalog, getStatusStaffCatalog, ROLE_CATALOG, translateStatusStaff } from "@/utils/systemCatalogs";
 import Link from "next/link";
 import {
     User,
@@ -46,9 +46,10 @@ import Radio from "@/components/form/input/Radio";
 import Alert from "@/components/ui/alert/Alert";
 import { useRouter } from "next/navigation";
 import { mockDelay } from "@/utils/fakeData";
-import ScheduleEditor from "@/components/common/ScheduleEditor";
+import ScheduleEditor from "@/components/shared/ScheduleEditor";
 import Image from "next/image";
 import ErrorMsgInput from "@/components/form/ErrorMsgInput";
+import AvatarSystem from "@/components/shared/AvatarSystem";
 
 interface Props {
     idStaff: string | undefined; // id del personal... se manda desde app/admin/staff/[id]/page.tsx
@@ -214,8 +215,18 @@ const AddOrEditStaff = ({ idStaff, isNewStaff = false }: Props) => {
     return (
         <>
 
-            {/* Área con scroll */}
+            {/* Navegación superior */}
+            <div className="flex items-center justify-between gap-3 mb-3">
+                <Link
+                    href={ROUTES_LINKS.staff_route}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-gray hover:text-brand dark:text-gray-light dark:hover:text-brand-light transition-colors"
+                >
+                    <ArrowLeft className="size-4" />
+                    Volver al personal
+                </Link>
+            </div>
 
+            {/* Área con scroll */}
             <Fallback
                 id="staff-edit-view-fallback"
                 isLoading={isLoading}
@@ -233,6 +244,7 @@ const AddOrEditStaff = ({ idStaff, isNewStaff = false }: Props) => {
                     {/* Header Card / Info Panel con Status Check */}
                     <div className="relative p-5 sm:p-6 rounded-2xl overflow-hidden system-generic-border system-bg-theme-light-dark shadow-theme-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
 
+                        {/* iamgen de fondo del mini banner */}
                         <Image
                             src={"/images/default-staff.webp"}
                             alt={"Imagen banner default"}
@@ -246,17 +258,12 @@ const AddOrEditStaff = ({ idStaff, isNewStaff = false }: Props) => {
 
                         <div className="z-10 w-full flex justify-between">
                             <div className="flex items-center gap-4">
-                                {staffInfo?.image ? (
-                                    <Avatar
-                                        src={staffInfo.image}
-                                        alt={`${staffInfo.name} ${staffInfo.lastName}`}
-                                        size="xlarge"
-                                    />
-                                ) : (
-                                    <div className="size-14 rounded-full bg-blue-light text-light flex items-center justify-center font-bold text-lg uppercase">
-                                        {watchedName?.trim()?.charAt(0) || staffInfo?.name?.charAt(0) || "NP"}
-                                    </div>
-                                )}
+
+                                <AvatarSystem
+                                    image={staffInfo?.image}
+                                    text={`${staffInfo?.name || 'User'} ${staffInfo?.lastName || 'System'}`}
+                                    size="xlarge"
+                                />
                                 <div>
                                     <div className="flex items-center gap-2 flex-wrap">
                                         <h2 className="text-lg sm:text-xl font-bold system-text-theme-light">
@@ -276,20 +283,6 @@ const AddOrEditStaff = ({ idStaff, isNewStaff = false }: Props) => {
                                         ID: {staffInfo?.id || '---'}
                                     </p>
                                 </div>
-                            </div>
-                            {/*  Volver */}
-                            <div className="flex items-center gap-3 self-start md:self-center">
-
-                                <Link href={ROUTES_LINKS.staff_route}>
-                                    <Button
-                                        variant="outline"
-                                        typeButton="light"
-                                        size="sm"
-                                        startIcon={<ArrowLeft className="size-4" />}
-                                    >
-                                        Regresar
-                                    </Button>
-                                </Link>
                             </div>
 
                         </div>

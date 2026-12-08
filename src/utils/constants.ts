@@ -1,4 +1,3 @@
-import { Option } from "@/components/form/select/Select";
 import type { Days, SystemPermission } from "@/types/systemTypes";
 
 export const PREFIX_PATH_ADMIN = "/admin";
@@ -180,48 +179,3 @@ export const ALL_WEEK_DAYS: Days[] = [
     "friday",
 ];
 
-// ============================================== CATÁLOGOS PARA SELECTS
-export const ROLE_CATALOG: Option[] = [
-    { value: "administrator", label: "Administrador" },
-    { value: "employee", label: "Empleado" },
-    { value: "receptionist", label: "Recepcionista" },
-];
-
-export const STATUS_CATALOG: Option[] = [...STATUS_STAFF].map(s => ({ value: s, label: s }));
-
-export const STATUS_HEADQUARTER_CATALOG: Option[] = [
-    { value: "active", label: "Activa" },
-    { value: "inactive", label: "Inactiva" },
-    { value: "maintenance", label: "En mantenimiento" },
-];
-
-export const STATUS_CLIENT_CATALOG: Option[] = [
-    { value: "active", label: "Activo" },
-    { value: "inactive", label: "Inactivo" },
-    { value: "blocked", label: "Bloqueado" },
-];
-
-export const STATUS_SCHEDULE_CATALOG: Option[] = [
-    { value: "pending", label: "Pendiente" },
-    { value: "confirmed", label: "Confirmada" },
-    { value: "in_progress", label: "En curso" },
-    { value: "completed", label: "Completada" },
-    { value: "cancelled", label: "Cancelada" },
-    { value: "no_show", label: "No asistió" },
-    { value: "rescheduled", label: "Reagendada" },
-];
-
-export const SCHEDULE_SOURCE_CATALOG: Option[] = [
-    { value: "admin", label: "Panel administrativo" },
-    { value: "whatsapp", label: "WhatsApp" },
-    { value: "web", label: "Reserva web" },
-    { value: "phone", label: "Teléfono" },
-    { value: "walk_in", label: "Presencial (Walk-in)" },
-];
-
-export const PAYMENT_STATUS_CATALOG: Option[] = [
-    { value: "pending", label: "Pendiente" },
-    { value: "paid", label: "Pagado" },
-    { value: "partial", label: "Anticipo / Parcial" },
-    { value: "refunded", label: "Reembolsado" },
-];

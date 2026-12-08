@@ -40,7 +40,7 @@ const StaffScheduleCell = ({ schedules = [] }: { schedules?: DaySchedule[] }) =>
 
 
     if (!schedules.length) {
-        return <span className="text-xs italic text-gray/60 dark:text-gray-light/50">Sin horario</span>;
+        return <span className="text-xs italic system-text-theme-muted">Sin horario</span>;
     }
 
     const tooltipDetail = (

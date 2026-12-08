@@ -34,7 +34,7 @@ const ButtonsActions = ({
     const showDelete = Boolean(deleteFunction);
 
     return (
-        <div className="inline-flex items-center rounded-xl border border-gray/15 dark:border-white/10 bg-gray/5 dark:bg-white/3 p-0.5">
+        <div className="inline-flex items-center rounded-lg p-1 border border-gray/15 dark:border-white/10 bg-gray/5 dark:bg-white/3 p-0.5">
             {/* BOTÓN DE VISTA */}
             {showView && (
                 <Tooltip content={viewTooltip}>
@@ -42,7 +42,7 @@ const ButtonsActions = ({
                         <button
                             type="button"
                             onClick={viewFunction}
-                            className="flex size-7 items-center justify-center rounded-lg text-gray hover:text-info hover:bg-info/20 dark:text-gray-light dark:hover:text-info-light dark:hover:bg-info/40 transition-all active:scale-95 cursor-pointer"
+                            className="flex size-7 items-center justify-center rounded-full text-gray hover:text-info hover:bg-success/30 dark:text-gray-light dark:hover:text-info-light dark:hover:bg-success/50 transition-all active:scale-95 cursor-pointer"
                             aria-label={viewTooltip}
                         >
                             <Eye className="size-3.5" />
@@ -50,7 +50,7 @@ const ButtonsActions = ({
                     ) : (
                         <Link
                             href={viewHref}
-                            className="flex size-7 items-center justify-center rounded-lg text-gray hover:text-info hover:bg-info/20 dark:text-gray-light dark:hover:text-info-light dark:hover:bg-info/40 transition-all active:scale-95"
+                            className="flex size-7 items-center justify-center rounded-full text-gray hover:text-info hover:bg-success/30 dark:text-gray-light dark:hover:text-info-light dark:hover:bg-success/50 transition-all active:scale-95"
                             aria-label={viewTooltip}
                         >
                             <Eye className="size-3.5" />
@@ -70,7 +70,7 @@ const ButtonsActions = ({
                         <button
                             type="button"
                             onClick={editFunction}
-                            className="flex size-7 items-center justify-center rounded-lg text-gray hover:text-brand hover:bg-brand/30 dark:text-gray-light dark:hover:text-brand-light dark:hover:bg-brand/50 transition-all active:scale-95 cursor-pointer"
+                            className="flex size-7 items-center justify-center rounded-full text-gray hover:text-brand hover:bg-brand/30 dark:text-gray-light dark:hover:text-brand-light dark:hover:bg-brand/50 transition-all active:scale-95 cursor-pointer"
                             aria-label={editTooltip}
                         >
                             <Pencil className="size-3.5" />
@@ -78,7 +78,7 @@ const ButtonsActions = ({
                     ) : (
                         <Link
                             href={editHref}
-                            className="flex size-7 items-center justify-center rounded-lg text-gray hover:text-brand hover:bg-brand/30 dark:text-gray-light dark:hover:text-brand-light dark:hover:bg-brand/50 transition-all active:scale-95"
+                            className="flex size-7 items-center justify-center rounded-full text-gray hover:text-brand hover:bg-brand/30 dark:text-gray-light dark:hover:text-brand-light dark:hover:bg-brand/50 transition-all active:scale-95"
                             aria-label={editTooltip}
                         >
                             <Pencil className="size-3.5" />
@@ -96,7 +96,7 @@ const ButtonsActions = ({
                 <Tooltip content={deleteTooltip}>
                     <button
                         type="button"
-                        className="flex size-7 items-center justify-center rounded-lg text-gray hover:text-error hover:bg-error/30 dark:text-gray-light dark:hover:text-error-light dark:hover:bg-error/50 transition-all active:scale-95 cursor-pointer"
+                        className="flex size-7 items-center justify-center rounded-full text-gray hover:text-error hover:bg-error/30 dark:text-gray-light dark:hover:text-error-light dark:hover:bg-error/50 transition-all active:scale-95 cursor-pointer"
                         aria-label={deleteTooltip}
                         onClick={deleteFunction}
                     >

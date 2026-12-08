@@ -19,8 +19,7 @@ import type { Staff } from "@/types/systemTypes";
 import Fallback from "@/components/fallbackQuery/Fallback";
 import Tooltip from "@/components/ui/tooltip/Tooltip";
 import Badge from "@/components/ui/badge/Badge";
-import Avatar from "@/components/ui/avatar/Avatar";
-import AvatarText from "@/components/ui/avatar/AvatarText";
+
 import {
     Table,
     TableHeader,
@@ -41,6 +40,9 @@ import Skeleton from "@/components/skeleton/Skeleton";
 import { getDateInfo } from "@/utils/dates";
 import StaffScheduleCell from "./StaffScheduleCell";
 import ButtonsActions from "@/components/ui/button/ButtonsActions";
+import AvatarSystem from "@/components/shared/AvatarSystem";
+import CopyInfoContact from "@/components/shared/CopyInfoContact";
+import LoaderTablesOne from "@/components/shared/LoaderTablesOne";
 
 // Configuración de columnas de la tabla
 const COLUMNS = [
@@ -166,34 +168,6 @@ const StaffTable: React.FC = () => {
         return filterData;
     }, [dataStaff, searchTerm]);
 
-    // SKELETON LOADER
-    const StaffSkeleton = () => (
-        <>
-            <Skeleton type="container" className="w-40 h-10 mx-auto flex items-center justify-center p-1 mb-2">
-                <Skeleton type='text' className="w-30 h-5"></Skeleton>
-            </Skeleton>
-            <Skeleton type="container" className="w-full p-4 space-y-4">
-                <Skeleton type="text" className="h-10 w-full rounded-xl" />
-                {[...Array(5)].map((_, i) => (
-                    <div
-                        key={`staff-table-loader-skeleton-${i}`}
-                        className="flex items-center justify-between gap-4 py-3 border-b border-gray/10 dark:border-gray/20 last:border-0"
-                    >
-                        <div className="flex items-center gap-3">
-                            <Skeleton type="avatar" className="size-10 shrink-0" />
-                            <div className="space-y-1.5">
-                                <Skeleton type="text" className="h-3.5 w-28" />
-                                <Skeleton type="text" className="h-2.5 w-20" />
-                            </div>
-                        </div>
-                        <Skeleton type="text" className="h-4 w-40 hidden md:block" />
-                        <Skeleton type="text" className="h-6 w-24 rounded-full" />
-                        <Skeleton type="text" className="h-8 w-16 rounded-lg" />
-                    </div>
-                ))}
-            </Skeleton>
-        </>
-    );
 
 
 
@@ -259,7 +233,7 @@ const StaffTable: React.FC = () => {
                     isLoading={isLoading || isPendingDelete}
                     isError={isError}
                     errorMsg={error?.message}
-                    customLoader={<StaffSkeleton />}
+                    customLoader={<LoaderTablesOne />}
                     className="flex-1 min-h-0 flex flex-col"
                     onRetry={() => refetch()}
                     noDataPlaceholder={
@@ -358,18 +332,11 @@ const StaffTable: React.FC = () => {
                                                         {/* 1. Colaborador (Avatar + Nombre + ID) */}
                                                         <TableCell className="px-5 py-4 whitespace-nowrap">
                                                             <div className="flex items-center gap-3.5">
-                                                                {staff.image ? (
-                                                                    <Avatar
-                                                                        src={staff.image}
-                                                                        alt={`${staff.name} ${staff.lastName}`}
-                                                                        size="small"
-                                                                    />
-                                                                ) : (
-                                                                    <AvatarText
-                                                                        name={`${staff.name} ${staff.lastName}`}
-                                                                        size="small"
-                                                                    />
-                                                                )}
+                                                                <AvatarSystem
+                                                                    image={staff?.image}
+                                                                    text={`${staff?.name || 'User'} ${staff?.lastName || 'System'}`}
+                                                                    size="medium"
+                                                                />
                                                                 <div className="space-y-1 flex flex-col min-w-0">
                                                                     <span className="text-sm font-semibold text-gray-dark dark:text-light-accent truncate">
                                                                         {staff.name} {staff.lastName}
@@ -378,7 +345,7 @@ const StaffTable: React.FC = () => {
                                                                         <Briefcase className="size-3.5 text-brand/70 dark:text-brand-light/70 shrink-0" />
                                                                         <span>{staff.jobPosition}</span>
                                                                     </div>
-                                                                    <span className="text-xs italic text-gray/60 dark:text-gray-light/50">
+                                                                    <span className="text-xs italic system-text-theme-muted">
                                                                         ID: {staff.id.slice(0, 8)}
                                                                     </span>
                                                                     <span>
@@ -394,7 +361,7 @@ const StaffTable: React.FC = () => {
 
 
                                                         {/* 3. Contacto (Email / phone) */}
-                                                        <TableCell className="px-5 py-4 whitespace-nowrap">
+                                                        <TableCell className="px-5 py-4 whitespace-nowrap flex items-center gap-4">
                                                             <div className="space-y-2 text-xs font-medium text-gray-dark dark:text-light-accent">
                                                                 <div className="flex items-center gap-1.5">
                                                                     <Phone className="size-3.5 text-brand/70 dark:text-brand-light/70 shrink-0" />
@@ -408,6 +375,14 @@ const StaffTable: React.FC = () => {
                                                                     <MailIcon className="size-3.5 text-brand/70 dark:text-brand-light/70 shrink-0" />
                                                                     <span>{staff.email || "No disponible"}</span>
                                                                 </div>
+                                                            </div>
+                                                            <div>
+                                                                <CopyInfoContact
+                                                                    email={staff.email}
+                                                                    whatsapp={staff.phone}
+                                                                    emergencyPhone={staff.emergencyContact}
+                                                                    name={`${staff.name}`}
+                                                                />
                                                             </div>
                                                         </TableCell>
 
@@ -488,23 +463,16 @@ const StaffTable: React.FC = () => {
                                             {/* Header de Tarjeta: Avatar + Nombre + Estado */}
                                             <div className="flex items-start justify-between gap-3">
                                                 <div className="flex items-center gap-3 min-w-0">
-                                                    {staff.image ? (
-                                                        <Avatar
-                                                            src={staff.image}
-                                                            alt={`${staff.name} ${staff.lastName}`}
-                                                            size="medium"
-                                                        />
-                                                    ) : (
-                                                        <AvatarText
-                                                            name={`${staff.name} ${staff.lastName}`}
-                                                            size="medium"
-                                                        />
-                                                    )}
+                                                    <AvatarSystem
+                                                        image={staff?.image}
+                                                        text={`${staff?.name || 'User'} ${staff?.lastName || 'System'}`}
+                                                        size="medium"
+                                                    />
                                                     <div className="min-w-0">
                                                         <h4 className="text-sm font-semibold text-gray-dark dark:text-light-accent truncate">
                                                             {staff.name} {staff.lastName}
                                                         </h4>
-                                                        <span className="text-xs text-gray/60 dark:text-gray-light/50">
+                                                        <span className="text-xs system-text-theme-muted">
                                                             ID: {staff.id.slice(0, 8)}
                                                         </span>
                                                     </div>
@@ -585,6 +553,10 @@ const StaffTable: React.FC = () => {
                                                 </div>
 
                                                 <div className="flex items-center gap-1">
+
+                                                    <div className="p-1.5 rounded-lg border border-gray-light dark:border-gray/50">
+                                                        <CopyInfoContact email={staff?.email} phone={staff?.phone} emergencyPhone={staff?.emergencyContact} />
+                                                    </div>
                                                     <ButtonsActions
                                                         editHref={ROUTES_LINKS.staff_edit_route(staff.id)}
                                                         deleteFunction={() => handleDeleteStaff(staff.id)}

@@ -1,6 +1,6 @@
 "use client";
 
-import { ThemeToggleButton } from "@/components/common/ThemeToggleButton";
+import { ThemeToggleButton } from "@/components/header/ThemeToggleButton";
 import NotificationDropdown from "@/components/header/NotificationDropdown";
 import UserDropdown from "@/components/header/UserDropdown";
 import { useSidebar } from "@/context/SidebarContext";
@@ -10,6 +10,7 @@ import { useEffect, useRef } from "react";
 import { Menu, X, LayoutDashboard } from "lucide-react";
 import { useHeadquarterStore } from "@/store/useHeadquarterStore";
 import Badge from "@/components/ui/badge/Badge";
+import Image from "next/image";
 
 const AppHeader: React.FC = () => {
   // HOOKS
@@ -70,11 +71,16 @@ const AppHeader: React.FC = () => {
 
         {/* Logo Móvil */}
         <Link href="/" className="lg:hidden flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-light">
-            <LayoutDashboard className="h-5 w-5" />
-          </div>
+          <Image
+            src="/images/logo.webp"
+            alt="Logo Dashboard de citas"
+            width={40}
+            height={40}
+            className="size-9 object-contain drop-shadow-xs select-none pointer-events-none"
+            priority
+          />
           <span className="font-bold text-xs text-gray-dark dark:text-light">
-            Dashboard
+            Administración de Citas
           </span>
         </Link>
 

@@ -17,7 +17,7 @@ const BackgroundAuth = ({ children }: Props) => {
                 </div>
 
                 {/* Footer sutil del lado del formulario */}
-                <div className="w-full max-w-md mx-auto pt-6 text-center lg:text-left text-xs text-gray/60 dark:text-gray-light/50">
+                <div className="w-full max-w-md mx-auto pt-6 text-center lg:text-left text-xs system-text-theme-muted">
                     © {new Date().getFullYear()} Admin Schedules Dashboard. Todos los derechos reservados.
                 </div>
             </div>

@@ -1,6 +1,6 @@
 import LayoutDashboard from "@/layout/LayoutMainDashboard";
 import Metrics from "./components/Metrics";
-import SchedulesBoard from "./components/SchedulesBoard";
+import SchedulesTable from "./components/SchedulesTable";
 
 const SchedulesView = () => {
     return (
@@ -8,7 +8,7 @@ const SchedulesView = () => {
             pageTitle="Administración de citas"
             headerPage={<Metrics />}
         >
-            <SchedulesBoard />
+            <SchedulesTable />
         </LayoutDashboard>
     );
 };

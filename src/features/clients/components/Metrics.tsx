@@ -5,9 +5,9 @@ import { memo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ClientsActionService } from '../services';
 import Fallback from '@/components/fallbackQuery/Fallback';
-import Skeleton from '@/components/skeleton/Skeleton';
 import { useUserStore } from '@/store/useUserStore';
 import Badge from '@/components/ui/badge/Badge';
+import LoaderMetrics from '@/components/shared/LoaderMetrics';
 
 function Metrics() {
     // STORE
@@ -20,17 +20,7 @@ function Metrics() {
         placeholderData: (previousData) => previousData,
     });
 
-    // LOADER SKELETON
-    const LoaderMetrics = () => (
-        <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4 mb-5" aria-hidden={true}>
-            {[1, 2].map((s) => (
-                <Skeleton key={`clients-metrics-loader-skeleton-${s}`} type="container" className="flex flex-col gap-2">
-                    <Skeleton type="text" className="w-[25%] h-5" />
-                    <Skeleton type="text" className="w-full h-5" />
-                </Skeleton>
-            ))}
-        </div>
-    );
+
 
     return (
         <Fallback
@@ -62,7 +52,7 @@ function Metrics() {
                             <span className="text-theme-xs font-semibold uppercase tracking-wider text-brand dark:text-brand-light truncate">
                                 Clientes registrados
                             </span>
-                            <p className="text-theme-xs text-gray/60 dark:text-gray-light/50 truncate mt-0.5">
+                            <p className="text-theme-xs system-text-theme-muted truncate mt-0.5">
                                 Cartera compartida de la organización
                             </p>
                         </div>

@@ -221,6 +221,7 @@ export const mockStaff: Staff[] = [
         name: "Carlos Alberto",
         lastName: "Trinidad Velarde",
         email: "trinidad@example.com",
+        image: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80",
         emailVerified: true,
         password: "Password123!",
         role: "administrator",

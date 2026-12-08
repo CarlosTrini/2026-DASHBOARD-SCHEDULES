@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
     AlertTriangle,
     Calendar,
+    Copy,
     Mail,
     MessageCircle,
     Phone,
@@ -12,6 +13,7 @@ import {
     Search,
     TableCellsMerge,
     Tag,
+    User,
     WalletCardsIcon,
 } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -42,6 +44,9 @@ import Alert from "@/components/ui/alert/Alert";
 import Skeleton from "@/components/skeleton/Skeleton";
 import ButtonsActions from "@/components/ui/button/ButtonsActions";
 import AddOrEditClientModal from "./AddOrEditClientModal";
+import AvatarText from "@/components/ui/avatar/AvatarText";
+import CopyInfoContact from "@/components/shared/CopyInfoContact";
+import LoaderTablesOne from "@/components/shared/LoaderTablesOne";
 
 const COLUMNS = [
     { key: "client", label: "Cliente", align: "text-left" },
@@ -154,34 +159,6 @@ const ClientsTable: React.FC = () => {
         setIsModalOpen(true);
     };
 
-    // SKELETON LOADER
-    const ClientsSkeleton = () => (
-        <>
-            <Skeleton type="container" className="w-40 h-10 mx-auto flex items-center justify-center p-1 mb-2">
-                <Skeleton type="text" className="w-30 h-5" />
-            </Skeleton>
-            <Skeleton type="container" className="w-full p-4 space-y-4">
-                <Skeleton type="text" className="h-10 w-full rounded-xl" />
-                {[...Array(5)].map((_, i) => (
-                    <div
-                        key={`clients-table-loader-skeleton-${i}`}
-                        className="flex items-center justify-between gap-4 py-3 border-b border-gray/10 dark:border-gray/20 last:border-0"
-                    >
-                        <div className="flex items-center gap-3">
-                            <Skeleton type="text" className="size-11 rounded-full shrink-0" />
-                            <div className="space-y-1.5">
-                                <Skeleton type="text" className="h-3.5 w-36" />
-                                <Skeleton type="text" className="h-2.5 w-24" />
-                            </div>
-                        </div>
-                        <Skeleton type="text" className="h-4 w-32 hidden md:block" />
-                        <Skeleton type="text" className="h-6 w-20 rounded-full" />
-                        <Skeleton type="text" className="h-8 w-20 rounded-lg" />
-                    </div>
-                ))}
-            </Skeleton>
-        </>
-    );
 
     // EFFECTS
     useEffect(() => {
@@ -232,7 +209,7 @@ const ClientsTable: React.FC = () => {
                     isLoading={isLoading || isPendingDelete}
                     isError={isError}
                     errorMsg={error?.message}
-                    customLoader={<ClientsSkeleton />}
+                    customLoader={<LoaderTablesOne />}
                     className="flex-1 min-h-0 flex flex-col"
                     onRetry={() => refetch()}
                     noDataPlaceholder={
@@ -320,12 +297,8 @@ const ClientsTable: React.FC = () => {
                                                     {/* 1. Cliente */}
                                                     <TableCell className="px-5 py-4 max-w-xs">
                                                         <div className="flex items-center gap-3.5">
-                                                            <Link
-                                                                href={ROUTES_LINKS.client_detail_route(client.id)}
-                                                                className="relative size-11 rounded-full overflow-hidden bg-brand/15 border border-gray/15 dark:border-gray/25 shrink-0 flex items-center justify-center text-xs font-bold text-brand dark:text-brand-light"
-                                                            >
-                                                                {getInitials(client.name, client.lastName)}
-                                                            </Link>
+
+                                                            <AvatarText name={client.name + ' ' + client.lastName} size="small" />
 
                                                             <div className="space-y-1 flex flex-col min-w-0">
                                                                 <Link
@@ -355,40 +328,56 @@ const ClientsTable: React.FC = () => {
                                                     </TableCell>
 
                                                     {/* 2. Contacto */}
-                                                    <TableCell className="px-5 py-4">
+                                                    <TableCell className="px-5 py-4 flex gap-2 items-center">
                                                         <div className="flex flex-col gap-1 text-xs system-text-theme-light-gray">
                                                             <span className="inline-flex items-center gap-1.5">
                                                                 <Mail className="size-3.5 text-brand shrink-0" />
                                                                 <span className="truncate max-w-52">{client.email}</span>
                                                             </span>
-                                                            <div className="flex items-center gap-2.5">
+                                                            <div className="flex flex-col gap-1">
                                                                 <span className="inline-flex items-center gap-1.5">
                                                                     <Phone className="size-3.5 text-gray/60 shrink-0" />
-                                                                    {client.phone}
+                                                                    {
+                                                                        client?.phone
+                                                                            ? client.phone
+                                                                            : <span className="system-text-theme-muted italic">s/t</span>
+                                                                    }
                                                                 </span>
-                                                                {client.whatsapp && (
-                                                                    <Tooltip content="Cuenta con WhatsApp">
-                                                                        <MessageCircle className="size-3.5 text-success shrink-0" />
-                                                                    </Tooltip>
-                                                                )}
+                                                                <span className="inline-flex items-center gap-1.5">
+                                                                    <MessageCircle className="size-3.5 text-success" />
+                                                                    {
+                                                                        client?.whatsapp
+                                                                            ? client.whatsapp
+                                                                            : <span className="system-text-theme-muted italic">s/w</span>
+                                                                    }
+                                                                </span>
+
                                                             </div>
+                                                        </div>
+                                                        <div>
+                                                            <CopyInfoContact
+                                                                email={client.email}
+                                                                phone={client.phone}
+                                                                whatsapp={client.whatsapp}
+                                                                name={`${client.name} ${client.lastName}`}
+                                                            />
                                                         </div>
                                                     </TableCell>
 
                                                     {/* 3. Última Visita */}
                                                     <TableCell className="px-5 py-4 text-center whitespace-nowrap">
                                                         {client.lastVisitAt ? (
-                                                            <div className="inline-flex flex-col items-center gap-0.5 text-xs text-gray dark:text-gray-light/80">
+                                                            <div className="inline-flex flex-col items-start gap-0.5 text-xs text-gray dark:text-gray-light/80">
                                                                 <span className="inline-flex items-center gap-1.5 font-medium text-gray-dark dark:text-light-accent">
                                                                     <Calendar className="size-3.5 text-brand shrink-0" />
                                                                     {getDateInfo(client.lastVisitAt).dateLong}
                                                                 </span>
-                                                                <span className="text-[11px] text-gray/60 dark:text-gray-light/50">
+                                                                <span className="text-[11px] italic system-text-theme-muted">
                                                                     Alta: {getDateInfo(client.createdAt).dateShort}
                                                                 </span>
                                                             </div>
                                                         ) : (
-                                                            <span className="text-xs italic text-gray/60 dark:text-gray-light/50">
+                                                            <span className="text-xs italic system-text-theme-muted">
                                                                 Sin visitas registradas
                                                             </span>
                                                         )}
@@ -400,14 +389,14 @@ const ClientsTable: React.FC = () => {
                                                             <Badge
                                                                 color={STATUS_BADGE_COLOR[client.status]}
                                                                 variant="light"
-                                                                size="xs"
+                                                                size="sm"
                                                                 pulse={client.status === "active"}
                                                             >
                                                                 {translateStatusClient[client.status]}
                                                             </Badge>
                                                             {client?.noShowCount && client.noShowCount > 0
                                                                 ? (
-                                                                    <span className="inline-flex items-center gap-1 text-[11px] text-warning font-medium">
+                                                                    <span className="inline-flex items-center gap-1 text-[11px] text-warning-dark font-medium">
                                                                         <AlertTriangle className="size-3" />
 
                                                                         {client.noShowCount} inasistencia
@@ -463,7 +452,7 @@ const ClientsTable: React.FC = () => {
                                                     >
                                                         {client.name} {client.lastName}
                                                     </Link>
-                                                    <p className="text-xs system-text-theme-light-gray truncate">
+                                                    <p className="text-xs system-text-theme-light-gray truncate flex gap-1 items-center">
                                                         {client.email}
                                                     </p>
                                                 </div>
@@ -482,16 +471,38 @@ const ClientsTable: React.FC = () => {
                                         {/* Datos de contacto y tags */}
                                         <div className="space-y-2 text-xs system-text-theme-light-gray">
                                             <div className="flex items-center justify-between gap-2">
-                                                <span className="inline-flex items-center gap-1.5">
-                                                    <Phone className="size-3.5 text-brand" />
-                                                    {client.phone}
-                                                </span>
-                                                {(client.noShowCount || 0) > 0 && (
-                                                    <span className="inline-flex items-center gap-1 text-[11px] text-warning font-medium">
-                                                        <AlertTriangle className="size-3" />
-                                                        {client.noShowCount} falta{client.noShowCount === 1 ? "" : "s"}
-                                                    </span>
-                                                )}
+                                                <div className="flex flex-col gap-2">
+                                                    <div className="inline-flex items-center gap-1.5">
+                                                        <Phone className="size-3.5 text-brand" />
+                                                        {
+                                                            client?.phone
+                                                                ? client.phone
+                                                                : <span className="system-text-theme-muted italic">No tiene phone</span>
+                                                        }
+
+                                                    </div>
+
+                                                    <div className="inline-flex items-center gap-1.5">
+                                                        <MessageCircle className="size-3.5 text-success" />
+                                                        {
+                                                            client?.whatsapp
+                                                                ? client.whatsapp
+                                                                : <span className="system-text-theme-muted italic">No tiene whatsapp</span>
+                                                        }
+                                                    </div>
+                                                </div>
+
+                                                <div className="flex flex-col gap-1.5">
+
+                                                    {(client.noShowCount || 0) > 0 && (
+                                                        <span className="inline-flex items-center gap-1 text-[11px] text-warning-dark font-medium">
+                                                            <AlertTriangle className="size-3" />
+                                                            {client.noShowCount} falta{client.noShowCount === 1 ? "" : "s"}
+                                                        </span>
+                                                    )}
+
+                                                </div>
+
                                             </div>
 
                                             {client.tags && client.tags.length > 0 && (
@@ -515,7 +526,7 @@ const ClientsTable: React.FC = () => {
                                         {/* Footer */}
                                         <div className="flex items-center justify-between pt-3 border-t border-gray/10 dark:border-gray/20">
                                             <div className="flex flex-col gap-0.5">
-                                                <span className="text-[11px] text-gray/60 dark:text-gray-light/50">
+                                                <span className="text-[11px] system-text-theme-muted">
                                                     Última visita
                                                 </span>
                                                 <span className="inline-flex items-center gap-1 text-xs font-medium text-gray-dark dark:text-light-accent">
@@ -526,14 +537,19 @@ const ClientsTable: React.FC = () => {
                                                 </span>
                                             </div>
 
-                                            <ButtonsActions
-                                                viewHref={ROUTES_LINKS.client_detail_route(client.id)}
-                                                viewTooltip="Ver perfil y expediente"
-                                                editFunction={() => handleOpenEdit(client)}
-                                                editTooltip="Editar cliente"
-                                                deleteFunction={() => handleDeleteClient(client.id)}
-                                                deleteTooltip="Eliminar cliente"
-                                            />
+                                            <div className="flex items-center justify-between gap-2">
+                                                <div className="p-1.5 rounded-lg border border-gray-light dark:border-gray/50">
+                                                    <CopyInfoContact email={client?.email} phone={client?.phone} whatsapp={client?.whatsapp} />
+                                                </div>
+                                                <ButtonsActions
+                                                    viewHref={ROUTES_LINKS.client_detail_route(client.id)}
+                                                    viewTooltip="Ver perfil y expediente"
+                                                    editFunction={() => handleOpenEdit(client)}
+                                                    editTooltip="Editar cliente"
+                                                    deleteFunction={() => handleDeleteClient(client.id)}
+                                                    deleteTooltip="Eliminar cliente"
+                                                />
+                                            </div>
                                         </div>
                                     </article>
                                 ))}

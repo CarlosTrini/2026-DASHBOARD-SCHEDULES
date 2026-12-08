@@ -24,7 +24,7 @@ import {
 } from "../schemas/AddUpdateClientSchema";
 import { useUserStore } from "@/store/useUserStore";
 import { useHeadquarterStore } from "@/store/useHeadquarterStore";
-import { STATUS_CLIENT_CATALOG } from "@/utils/constants";
+import { STATUS_CLIENT_CATALOG } from "@/utils/systemCatalogs";
 
 import { Modal } from "@/components/ui/modal";
 import Input from "@/components/form/input/InputField";

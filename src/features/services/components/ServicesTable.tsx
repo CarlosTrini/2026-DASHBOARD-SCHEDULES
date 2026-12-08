@@ -38,6 +38,7 @@ import Alert from "@/components/ui/alert/Alert";
 import Skeleton from "@/components/skeleton/Skeleton";
 import { getDateInfo } from "@/utils/dates";
 import ButtonsActions from "@/components/ui/button/ButtonsActions";
+import LoaderTablesOne from "@/components/shared/LoaderTablesOne";
 
 // Configuración de columnas de la tabla
 const COLUMNS = [
@@ -140,34 +141,6 @@ const ServicesTable: React.FC = () => {
         });
     }, [dataServices, searchTerm]);
 
-    // SKELETON LOADER
-    const ServicesSkeleton = () => (
-        <>
-            <Skeleton type="container" className="w-40 h-10 mx-auto flex items-center justify-center p-1 mb-2">
-                <Skeleton type="text" className="w-30 h-5" />
-            </Skeleton>
-            <Skeleton type="container" className="w-full p-4 space-y-4">
-                <Skeleton type="text" className="h-10 w-full rounded-xl" />
-                {[...Array(5)].map((_, i) => (
-                    <div
-                        key={`services-table-loader-skeleton-${i}`}
-                        className="flex items-center justify-between gap-4 py-3 border-b border-gray/10 dark:border-gray/20 last:border-0"
-                    >
-                        <div className="flex items-center gap-3">
-                            <Skeleton type="text" className="size-11 rounded-xl shrink-0" />
-                            <div className="space-y-1.5">
-                                <Skeleton type="text" className="h-3.5 w-36" />
-                                <Skeleton type="text" className="h-2.5 w-24" />
-                            </div>
-                        </div>
-                        <Skeleton type="text" className="h-4 w-24 hidden md:block" />
-                        <Skeleton type="text" className="h-6 w-20 rounded-full" />
-                        <Skeleton type="text" className="h-8 w-16 rounded-lg" />
-                    </div>
-                ))}
-            </Skeleton>
-        </>
-    );
 
     // EFFECTS
     // Adaptación automática a móvil
@@ -221,7 +194,7 @@ const ServicesTable: React.FC = () => {
                     isLoading={isLoading || isPendingDelete}
                     isError={isError}
                     errorMsg={error?.message}
-                    customLoader={<ServicesSkeleton />}
+                    customLoader={<LoaderTablesOne />}
                     className="flex-1 min-h-0 flex flex-col"
                     onRetry={() => refetch()}
                     noDataPlaceholder={
@@ -351,7 +324,7 @@ const ServicesTable: React.FC = () => {
                                                                                     {service.category}
                                                                                 </Badge>
                                                                             )}
-                                                                            <span className="text-[11px] italic text-gray/60 dark:text-gray-light/50">
+                                                                            <span className="text-[11px] italic system-text-theme-muted">
                                                                                 ID: {service.id.slice(0, 8)}
                                                                             </span>
                                                                         </div>
@@ -367,7 +340,7 @@ const ServicesTable: React.FC = () => {
                                                                     </span>
                                                                     {hasDiscount && (
                                                                         <div className="flex items-center gap-1.5">
-                                                                            <span className="text-[11px] line-through text-gray/60 dark:text-gray-light/50">
+                                                                            <span className="text-[11px] line-through system-text-theme-muted">
                                                                                 {formatPrice(service.price, service.currency)}
                                                                             </span>
                                                                             <Badge color="warning" variant="light" size="xs" dot={false}>
@@ -517,7 +490,7 @@ const ServicesTable: React.FC = () => {
                                                                 {formatPrice(finalPrice, service.currency)}
                                                             </span>
                                                             {hasDiscount && (
-                                                                <span className="text-[11px] line-through text-gray/60 dark:text-gray-light/50">
+                                                                <span className="text-[11px] line-through system-text-theme-muted">
                                                                     {formatPrice(service.price, service.currency)}
                                                                 </span>
                                                             )}

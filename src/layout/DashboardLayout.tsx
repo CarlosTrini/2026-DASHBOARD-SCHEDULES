@@ -36,9 +36,8 @@ export default function DashboardLayout({
 
         {/* Contenido de la Página */}
         <main
-          className={`flex-1 overflow-y-auto p-4 mx-auto max-w-(--breakpoint-content-${
-            isExpanded ? "open" : "closed"
-          }) md:p-6 w-full min-w-0`}
+          className={`flex-1 overflow-y-auto p-4 mx-auto max-w-(--breakpoint-content-${isExpanded ? "open" : "closed"
+            }) md:p-6 w-full min-w-0`}
         >
           {children}
         </main>

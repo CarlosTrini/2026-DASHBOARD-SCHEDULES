@@ -4,9 +4,9 @@ import { memo } from "react";
 import { useQuery } from '@tanstack/react-query';
 import { StaffActionService } from '../services';
 import Fallback from '@/components/fallbackQuery/Fallback';
-import Skeleton from '@/components/skeleton/Skeleton';
 import { useHeadquarterStore } from '@/store/useHeadquarterStore';
 import Badge from '@/components/ui/badge/Badge';
+import LoaderMetrics from '@/components/shared/LoaderMetrics';
 
 function Metrics() {
 
@@ -22,20 +22,6 @@ function Metrics() {
 
 
     // RENDERS
-
-    // LOADER SKELETON
-    const LoaderMetrics = () => (
-        <div className='w-full grid grid-cols-1 md:grid-cols-2 gap-4 mb-5' aria-hidden={true}>
-            {
-                [1, 2].map((s) =>
-                    <Skeleton key={`metrics-loader-skeleton-${s}`} type='container' className=" flex flex-col gap-2">
-                        <Skeleton type='text' className='w-[25%] h-5' />
-                        <Skeleton type='text' className='w-full h-5' />
-                    </Skeleton>
-                )
-            }
-        </div>
-    );
 
     return (
 
@@ -62,7 +48,7 @@ function Metrics() {
                                 Personal registrado
                             </span>
 
-                            <p className="text-theme-xs text-gray/60 dark:text-gray-light/50 truncate mt-0.5">
+                            <p className="text-theme-xs system-text-theme-muted truncate mt-0.5">
                                 {currentHeadquarter?.name || "Sede actual"}
                             </p>
                         </div>
