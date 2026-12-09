@@ -235,7 +235,7 @@ const ClientProfile: React.FC<Props> = ({ idClient }) => {
                     {client && (
                         <>
                             {/* TARJETA HERO DEL CLIENTE */}
-                            <section className="rounded-2xl border system-generic-border-shadow system-bg-theme-light-dark p-5 sm:p-6 space-y-5">
+                            <section className="rounded-2xl mb-2 border system-generic-border-shadow system-bg-theme-light-dark p-5 sm:p-6 space-y-5">
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                     <div className="flex items-center gap-4 min-w-0">
                                         <div className="relative size-16 sm:size-18 shrink-0 flex items-center justify-center text-lg font-bold text-brand dark:text-brand-light">

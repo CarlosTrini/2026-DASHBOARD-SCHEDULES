@@ -2,7 +2,7 @@ import { z } from "zod";
 import { STATUS_CLIENT } from "@/utils/constants";
 
 
-const isValidPhone = z.string().min(8, "El teléfono debe tener al menos 8 caracteres").refine((val) => {
+const isValidPhone = z.string().refine((val) => {
     return /^[0-9]+$/.test(val);
 }, {
     message: "El teléfono debe contener solo números",
@@ -14,9 +14,9 @@ export const AddUpdateClientSchema = z.object({
     idHeadquarter: z.string().optional(),
     name: z.string().min(1, "El nombre es requerido"),
     lastName: z.string().min(1, "El apellido es requerido"),
-    email: z.email("Ingresa un correo válido").optional(),
-    phone: isValidPhone,
-    whatsapp: isValidPhone.optional(),
+    email: z.union([z.literal(""), z.email("Ingresa un correo válido")]).optional(),
+    phone: isValidPhone.min(8, "El teléfono debe tener al menos 8 caracteres"),
+    whatsapp: z.union([z.literal(""), isValidPhone]).optional(),
     birthDate: z.string().optional(),
     tags: z.array(z.string()).optional(),
     noShowCount: z.number().min(0).optional(),

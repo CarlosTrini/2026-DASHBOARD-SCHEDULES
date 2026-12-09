@@ -56,6 +56,7 @@ import Skeleton from "@/components/skeleton/Skeleton";
 import ButtonsActions from "@/components/ui/button/ButtonsActions";
 import AddOrEditScheduleModal from "./AddOrEditScheduleModal";
 import ScheduleDetailModal from "./ScheduleDetailModal";
+import { formatCurrency } from "@/utils/utils";
 
 const COLUMNS = [
     { key: "client", label: "Cliente", align: "text-left" },
@@ -92,13 +93,6 @@ const STATUS_EVENT_COLORS: Record<
     rescheduled: { bg: "#e2e8f0", border: "#64748b", text: "#334155" },
 };
 
-const formatPrice = (price: number, currency: string = "MXN") =>
-    new Intl.NumberFormat("es-MX", {
-        style: "currency",
-        currency,
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 2,
-    }).format(price);
 
 const SchedulesBoard: React.FC = () => {
     const { currentHeadquarter } = useHeadquarterStore();
@@ -592,7 +586,7 @@ const SchedulesBoard: React.FC = () => {
                                                     <TableCell className="px-5 py-4 text-center whitespace-nowrap">
                                                         <div className="flex flex-col items-center gap-1">
                                                             <span className="text-sm font-bold text-gray-dark dark:text-light-accent">
-                                                                {formatPrice(
+                                                                {formatCurrency(
                                                                     schedule.finalPrice,
                                                                     schedule.currency
                                                                 )}
