@@ -9,8 +9,12 @@ import {
     CalendarPlus,
     Clock,
     Loader2,
+    Minus,
+    Plus,
     Save,
+    ShoppingBag,
     Tag,
+    Trash2,
     UserPlus,
 } from "lucide-react";
 
@@ -20,6 +24,7 @@ import {
     AddUpdateScheduleDefault,
     AddUpdateScheduleSchema,
 } from "../schemas/AddUpdateScheduleSchema";
+import type { ScheduleServiceItem, Service } from "@/types/systemTypes";
 import { ClientsActionService } from "../../clients/services";
 import { ServicesActionService } from "../../services/services";
 import { StaffActionService } from "../../staff/services";
@@ -39,6 +44,7 @@ import Label from "@/components/form/Label";
 import Select from "@/components/form/select/Select";
 import ErrorMsgInput from "@/components/form/ErrorMsgInput";
 import Button from "@/components/ui/button/Button";
+import Badge from "@/components/ui/badge/Badge";
 
 interface Props {
     isOpen: boolean;
@@ -58,6 +64,21 @@ const formatPrice = (price: number, currency: string = "MXN") =>
         maximumFractionDigits: 2,
     }).format(price);
 
+const calcLineFinalPrice = (price: number, discount: number | null | undefined, quantity: number) => {
+    const unit = discount && discount > 0 ? price * (1 - discount / 100) : price;
+    return Math.round(unit * quantity * 100) / 100;
+};
+
+const buildCartItem = (service: Service, quantity: number = 1): ScheduleServiceItem => ({
+    idService: service.id,
+    name: service.name,
+    quantity,
+    durationMinutes: service.durationMinutes,
+    price: service.price,
+    discount: service.discount ?? null,
+    finalPrice: calcLineFinalPrice(service.price, service.discount, quantity),
+});
+
 const AddOrEditScheduleModal: React.FC<Props> = ({
     isOpen,
     onClose,
@@ -73,6 +94,7 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
     const queryClient = useQueryClient();
 
     const [isQuickClientOpen, setIsQuickClientOpen] = useState(false);
+    const [servicePickerId, setServicePickerId] = useState("");
 
     // Consultas de catálogos (clientes, servicios y staff de la sede activa)
     const [clientsQuery, servicesQuery, staffQuery] = useQueries({
@@ -116,44 +138,35 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
         handleSubmit,
         reset,
         watch,
+        setValue,
         formState: { errors },
     } = useForm<AddUpdateScheduleData>({
         resolver: zodResolver(AddUpdateScheduleSchema),
         defaultValues: AddUpdateScheduleDefault,
     });
 
-    const selectedServiceId = watch("idService");
+    const selectedServices = watch("services") || [];
     const selectedDate = watch("date");
     const selectedStartTime = watch("startTime");
 
-    const selectedService = useMemo(
-        () => services.find((s) => s.id === selectedServiceId),
-        [services, selectedServiceId]
-    );
-
-    // Filtrar staff habilitado para el servicio si el servicio define idStaff
-    const availableStaff = useMemo(() => {
-        if (!selectedService?.idStaff || selectedService.idStaff.length === 0) {
-            return staffList;
-        }
-        const filtered = staffList.filter((st) =>
-            selectedService.idStaff!.includes(st.id)
-        );
-        return filtered.length > 0 ? filtered : staffList;
-    }, [staffList, selectedService]);
-
-    // Cálculo de hora de término y precio final en tiempo real
+    // Cálculo de duración total, hora de término y totales del carrito en tiempo real
     const computedPreview = useMemo(() => {
-        const duration = selectedService?.durationMinutes || scheduleToEdit?.durationMinutes || 30;
-        const basePrice = selectedService?.price ?? scheduleToEdit?.price ?? 0;
-        const discount = selectedService ? selectedService.discount : (scheduleToEdit?.discount ?? null);
+        const duration = selectedServices.reduce(
+            (acc, item) => acc + item.durationMinutes * item.quantity,
+            0
+        );
+        const basePrice = selectedServices.reduce(
+            (acc, item) => acc + item.price * item.quantity,
+            0
+        );
         const finalPrice =
-            discount && discount > 0
-                ? Math.round(basePrice * (1 - discount / 100) * 100) / 100
-                : basePrice;
+            Math.round(
+                selectedServices.reduce((acc, item) => acc + item.finalPrice, 0) * 100
+            ) / 100;
+        const totalItems = selectedServices.reduce((acc, item) => acc + item.quantity, 0);
 
         let endTimeLabel = "--:--";
-        if (selectedDate && selectedStartTime) {
+        if (selectedDate && selectedStartTime && duration > 0) {
             try {
                 const start = new Date(`${selectedDate}T${selectedStartTime}:00`);
                 endTimeLabel = format(addMinutes(start, duration), "HH:mm");
@@ -165,12 +178,61 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
         return {
             duration,
             basePrice,
-            discount,
             finalPrice,
-            currency: selectedService?.currency || scheduleToEdit?.currency || "MXN",
+            totalItems,
+            currency: scheduleToEdit?.currency || "MXN",
             endTimeLabel,
         };
-    }, [selectedService, scheduleToEdit, selectedDate, selectedStartTime]);
+    }, [selectedServices, scheduleToEdit, selectedDate, selectedStartTime]);
+
+    // Handlers del carrito interno de servicios
+    const handleAddServiceToCart = (idService: string) => {
+        if (!idService) return;
+        const found = services.find((s) => s.id === idService);
+        if (!found) return;
+
+        const existingIndex = selectedServices.findIndex((i) => i.idService === idService);
+        let updated: ScheduleServiceItem[];
+
+        if (existingIndex !== -1) {
+            updated = selectedServices.map((item, idx) => {
+                if (idx !== existingIndex) return item;
+                const nextQty = item.quantity + 1;
+                return {
+                    ...item,
+                    quantity: nextQty,
+                    finalPrice: calcLineFinalPrice(item.price, item.discount, nextQty),
+                };
+            });
+        } else {
+            updated = [...selectedServices, buildCartItem(found, 1)];
+        }
+
+        setValue("services", updated, { shouldValidate: true, shouldDirty: true });
+        setServicePickerId("");
+    };
+
+    const handleChangeQuantity = (idService: string, delta: number) => {
+        const updated = selectedServices
+            .map((item) => {
+                if (item.idService !== idService) return item;
+                const nextQty = item.quantity + delta;
+                if (nextQty <= 0) return null;
+                return {
+                    ...item,
+                    quantity: nextQty,
+                    finalPrice: calcLineFinalPrice(item.price, item.discount, nextQty),
+                };
+            })
+            .filter(Boolean) as ScheduleServiceItem[];
+
+        setValue("services", updated, { shouldValidate: true, shouldDirty: true });
+    };
+
+    const handleRemoveService = (idService: string) => {
+        const updated = selectedServices.filter((item) => item.idService !== idService);
+        setValue("services", updated, { shouldValidate: true, shouldDirty: true });
+    };
 
     // Resetear formulario al abrir modal
     useEffect(() => {
@@ -181,7 +243,7 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
             reset({
                 id: scheduleToEdit.id,
                 idClient: scheduleToEdit.idClient,
-                idService: scheduleToEdit.idService,
+                services: scheduleToEdit.services || [],
                 idStaff: scheduleToEdit.idStaff,
                 date: format(startObj, "yyyy-MM-dd"),
                 startTime: format(startObj, "HH:mm"),
@@ -197,6 +259,7 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
                 startTime: initialStartTime || "10:00",
             });
         }
+        setServicePickerId("");
     }, [isOpen, scheduleToEdit, initialDate, initialStartTime, reset]);
 
     // MUTATION
@@ -204,7 +267,7 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
         mutationKey: [isEditMode ? "update-schedule" : "create-schedule"],
         mutationFn: async (data: AddUpdateScheduleData) => {
             const start = new Date(`${data.date}T${data.startTime}:00`);
-            const end = addMinutes(start, computedPreview.duration);
+            const end = addMinutes(start, computedPreview.duration || 30);
 
             const payload = {
                 id: data.id || undefined,
@@ -212,14 +275,14 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
                 idHeadquarter: currentHeadquarter?.id || "11111111-1111-4111-8111-111111111101",
                 idClient: data.idClient,
                 idStaff: data.idStaff,
-                idService: data.idService,
+                services: data.services,
                 status: data.status,
                 source: data.source,
                 startAt: start.toISOString(),
                 endAt: end.toISOString(),
                 durationMinutes: computedPreview.duration,
                 price: computedPreview.basePrice,
-                discount: computedPreview.discount,
+                discount: null,
                 finalPrice: computedPreview.finalPrice,
                 currency: computedPreview.currency,
                 paymentStatus: data.paymentStatus,
@@ -258,7 +321,7 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
         label: `${s.name} • ${s.durationMinutes} min • ${formatPrice(s.price, s.currency)}`,
     }));
 
-    const staffOptions = availableStaff.map((st) => ({
+    const staffOptions = staffList.map((st) => ({
         value: st.id,
         label: `${st.name} ${st.lastName}`,
     }));
@@ -289,44 +352,30 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
                     onSubmit={handleSubmit((data) => saveSchedule(data))}
                     className="space-y-4"
                 >
-                    {/* Cliente + Botón rápido nuevo cliente */}
-                    <div>
-                        <div className="flex items-center justify-between mb-1">
-                            <Label htmlFor="schedule-client" className="mb-0">
-                                Cliente *
-                            </Label>
-                            <button
-                                type="button"
-                                onClick={() => setIsQuickClientOpen(true)}
-                                className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:text-brand-dark dark:text-brand-light cursor-pointer"
-                            >
-                                <UserPlus className="size-3.5" />
-                                Nuevo cliente
-                            </button>
-                        </div>
-                        <Select
-                            id="schedule-client"
-                            options={clientOptions}
-                            placeholder="Selecciona un cliente"
-                            {...register("idClient")}
-                        />
-                        {errors.idClient && (
-                            <ErrorMsgInput message={errors.idClient.message || ""} />
-                        )}
-                    </div>
-
-                    {/* Servicio y Colaborador */}
+                    {/* Cliente + Colaborador */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <Label htmlFor="schedule-service">Servicio *</Label>
+                            <div className="flex items-center justify-between mb-1">
+                                <Label htmlFor="schedule-client" className="mb-0">
+                                    Cliente *
+                                </Label>
+                                <button
+                                    type="button"
+                                    onClick={() => setIsQuickClientOpen(true)}
+                                    className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:text-brand-dark dark:text-brand-light cursor-pointer"
+                                >
+                                    <UserPlus className="size-3.5" />
+                                    Nuevo cliente
+                                </button>
+                            </div>
                             <Select
-                                id="schedule-service"
-                                options={serviceOptions}
-                                placeholder="Selecciona un servicio"
-                                {...register("idService")}
+                                id="schedule-client"
+                                options={clientOptions}
+                                placeholder="Selecciona un cliente"
+                                {...register("idClient")}
                             />
-                            {errors.idService && (
-                                <ErrorMsgInput message={errors.idService.message || ""} />
+                            {errors.idClient && (
+                                <ErrorMsgInput message={errors.idClient.message || ""} />
                             )}
                         </div>
 
@@ -342,6 +391,108 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
                                 <ErrorMsgInput message={errors.idStaff.message || ""} />
                             )}
                         </div>
+                    </div>
+
+                    {/* Carrito interno de servicios */}
+                    <div className="space-y-2.5 p-3.5 rounded-xl border border-gray/15 dark:border-white/10 bg-gray/3 dark:bg-white/2">
+                        <div className="flex items-center justify-between">
+                            <Label htmlFor="schedule-service-picker" className="mb-0 inline-flex items-center gap-1.5">
+                                <ShoppingBag className="size-3.5 text-brand" />
+                                Servicios de la cita *
+                            </Label>
+                            {computedPreview.totalItems > 0 && (
+                                <Badge color="primary" variant="light" size="xs" dot={false}>
+                                    {computedPreview.totalItems} servicio{computedPreview.totalItems === 1 ? "" : "s"}
+                                </Badge>
+                            )}
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            <div className="flex-1">
+                                <Select
+                                    id="schedule-service-picker"
+                                    options={serviceOptions}
+                                    placeholder="Selecciona un servicio para agregar..."
+                                    value={servicePickerId}
+                                    onChange={(e) => {
+                                        const val = e.target.value;
+                                        if (val) {
+                                            handleAddServiceToCart(val);
+                                        }
+                                    }}
+                                />
+                            </div>
+                        </div>
+
+                        {errors.services?.message && (
+                            <ErrorMsgInput message={errors.services.message} />
+                        )}
+
+                        {/* Lista de servicios agregados con controles de cantidad */}
+                        {selectedServices.length > 0 && (
+                            <div className="divide-y divide-gray/10 dark:divide-white/10 rounded-lg border border-gray/15 dark:border-white/10 bg-light-accent dark:bg-black-light overflow-hidden">
+                                {selectedServices.map((item) => (
+                                    <div
+                                        key={item.idService}
+                                        className="flex items-center justify-between gap-3 px-3 py-2 text-xs"
+                                    >
+                                        <div className="min-w-0 flex-1">
+                                            <p className="font-semibold text-gray-dark dark:text-light-accent truncate">
+                                                {item.name}
+                                            </p>
+                                            <div className="flex items-center gap-2 system-text-theme-muted text-[11px]">
+                                                <span>{item.durationMinutes * item.quantity} min</span>
+                                                <span>•</span>
+                                                <span>{formatPrice(item.price, computedPreview.currency)} c/u</span>
+                                                {item.discount ? (
+                                                    <span className="text-warning font-medium">
+                                                        (-{item.discount}%)
+                                                    </span>
+                                                ) : null}
+                                            </div>
+                                        </div>
+
+                                        {/* Stepper cantidad */}
+                                        <div className="flex items-center gap-1.5 shrink-0">
+                                            <button
+                                                type="button"
+                                                onClick={() => handleChangeQuantity(item.idService, -1)}
+                                                className="flex size-6 items-center justify-center rounded-md border border-gray/20 dark:border-white/15 hover:bg-gray/10 dark:hover:bg-white/10 text-gray-dark dark:text-light-accent cursor-pointer"
+                                                aria-label={`Disminuir cantidad de ${item.name}`}
+                                            >
+                                                <Minus className="size-3" />
+                                            </button>
+                                            <span className="w-5 text-center font-bold text-gray-dark dark:text-light-accent">
+                                                {item.quantity}
+                                            </span>
+                                            <button
+                                                type="button"
+                                                onClick={() => handleChangeQuantity(item.idService, 1)}
+                                                className="flex size-6 items-center justify-center rounded-md border border-gray/20 dark:border-white/15 hover:bg-gray/10 dark:hover:bg-white/10 text-gray-dark dark:text-light-accent cursor-pointer"
+                                                aria-label={`Aumentar cantidad de ${item.name}`}
+                                            >
+                                                <Plus className="size-3" />
+                                            </button>
+                                        </div>
+
+                                        {/* Subtotal + Quitar */}
+                                        <div className="flex items-center gap-2 shrink-0">
+                                            <span className="font-bold text-gray-dark dark:text-light-accent min-w-16 text-right">
+                                                {formatPrice(item.finalPrice, computedPreview.currency)}
+                                            </span>
+                                            <button
+                                                type="button"
+                                                onClick={() => handleRemoveService(item.idService)}
+                                                className="p-1 rounded-md text-gray hover:text-error hover:bg-error/10 transition-colors cursor-pointer"
+                                                aria-label={`Quitar ${item.name}`}
+                                            >
+                                                <Trash2 className="size-3.5" />
+                                            </button>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
                     </div>
 
                     {/* Fecha y Hora */}
@@ -373,8 +524,8 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
                         </div>
                     </div>
 
-                    {/* Resumen calculado (Duración, Hora fin y Precio final) */}
-                    {selectedServiceId && (
+                    {/* Resumen calculado (Duración acumulada, Hora fin y Total a cobrar) */}
+                    {selectedServices.length > 0 && (
                         <div className="p-3 rounded-xl bg-brand/8 dark:bg-brand/15 border border-brand/20 flex flex-wrap items-center justify-between gap-2 text-xs">
                             <span className="inline-flex items-center gap-1.5 text-gray-dark dark:text-light-accent font-medium">
                                 <Clock className="size-4 text-brand dark:text-brand-light" />
@@ -384,11 +535,6 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
                             <span className="inline-flex items-center gap-1.5 font-bold text-gray-dark dark:text-light-accent">
                                 <Tag className="size-3.5 text-brand dark:text-brand-light" />
                                 Total: {formatPrice(computedPreview.finalPrice, computedPreview.currency)}
-                                {computedPreview.discount ? (
-                                    <span className="text-[11px] font-medium text-warning">
-                                        (-{computedPreview.discount}%)
-                                    </span>
-                                ) : null}
                             </span>
                         </div>
                     )}

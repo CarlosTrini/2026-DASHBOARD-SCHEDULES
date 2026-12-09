@@ -1,12 +1,11 @@
 // import { apiClient } from "@/lib/axios";
-import { areIntervalsOverlapping, isToday, parseISO } from "date-fns";
-import type { Schedule, StatusSchedule } from "@/types/systemTypes";
+import { addMinutes, areIntervalsOverlapping, isToday, parseISO } from "date-fns";
+import type { Schedule, ScheduleServiceItem, StatusSchedule } from "@/types/systemTypes";
 import {
     mockClients,
     mockDelay,
     mockHeadquarters,
     mockSchedules,
-    mockServices,
     mockStaff,
 } from "@/utils/fakeData";
 import { makePagination } from "@/lib/api/paginationApi";
@@ -38,10 +37,16 @@ export type SchedulePayload = Omit<Schedule, "id" | "createdAt" | "updatedAt"> &
     updatedAt?: string;
 };
 
+const formatServicesSummary = (items: ScheduleServiceItem[]): string => {
+    if (!items || items.length === 0) return "Sin servicios";
+    return items
+        .map((item) => (item.quantity > 1 ? `${item.name} (x${item.quantity})` : item.name))
+        .join(" + ");
+};
+
 const enrichSchedule = (schedule: Schedule): ScheduleEnriched => {
     const client = mockClients.find((c) => c.id === schedule.idClient);
     const staff = mockStaff.find((s) => s.id === schedule.idStaff);
-    const service = mockServices.find((s) => s.id === schedule.idService);
     const hq = mockHeadquarters.find((h) => h.id === schedule.idHeadquarter);
 
     return {
@@ -49,7 +54,7 @@ const enrichSchedule = (schedule: Schedule): ScheduleEnriched => {
         clientName: client ? `${client.name} ${client.lastName}` : "Cliente no encontrado",
         clientPhone: client?.phone || "",
         staffName: staff ? `${staff.name} ${staff.lastName}` : "Sin asignar",
-        serviceName: service?.name || "Servicio",
+        serviceName: formatServicesSummary(schedule.services),
         headquarterName: hq?.name || "Sede",
     };
 };
@@ -301,6 +306,55 @@ export const SchedulesActionService = {
             return enrichSchedule(mockSchedules[idx]);
         } catch (error) {
             console.error("updateScheduleStatus =>", error);
+            throw error;
+        }
+    },
+
+    updateScheduleServices: async function (
+        idSchedule: string,
+        services: ScheduleServiceItem[]
+    ): Promise<ScheduleEnriched> {
+        await mockDelay(300);
+        try {
+            if (!idSchedule) throw new Error("El id de la cita es requerido");
+            if (!services || services.length === 0) {
+                throw new Error("La cita debe incluir al menos un servicio");
+            }
+
+            const idx = mockSchedules.findIndex((s) => s.id === idSchedule);
+            if (idx === -1) throw new Error("No se encontró la cita");
+
+            const totalDuration = services.reduce(
+                (acc, item) => acc + item.durationMinutes * item.quantity,
+                0
+            );
+            const basePrice = services.reduce(
+                (acc, item) => acc + item.price * item.quantity,
+                0
+            );
+            const finalPrice =
+                Math.round(
+                    services.reduce((acc, item) => acc + item.finalPrice, 0) * 100
+                ) / 100;
+
+            const newEndAt = addMinutes(
+                parseISO(mockSchedules[idx].startAt),
+                totalDuration
+            ).toISOString();
+
+            mockSchedules[idx] = {
+                ...mockSchedules[idx],
+                services,
+                durationMinutes: totalDuration,
+                endAt: newEndAt,
+                price: basePrice,
+                finalPrice,
+                updatedAt: getDateInfo().iso,
+            };
+
+            return enrichSchedule(mockSchedules[idx]);
+        } catch (error) {
+            console.error("updateScheduleServices =>", error);
             throw error;
         }
     },

@@ -171,10 +171,15 @@ export const ClientsActionService = {
             const scheduleFound = mockSchedules.find((s) => s.id === idSchedule);
             if (!scheduleFound) throw new Error("No se encontró la cita vinculada");
 
+            const servicesSummary =
+                scheduleFound.services
+                    ?.map((s) => (s.quantity > 1 ? `${s.name} (x${s.quantity})` : s.name))
+                    .join(" + ") || "Servicio";
+
             return {
                 ...scheduleFound,
                 staffName: resolveStaffName(scheduleFound.idStaff),
-                serviceName: resolveServiceName(scheduleFound.idService) || "Servicio",
+                serviceName: servicesSummary,
                 headquarterName: resolveHeadquarterName(scheduleFound.idHeadquarter),
             };
         } catch (error) {

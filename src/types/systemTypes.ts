@@ -162,27 +162,38 @@ export interface ClientHistory {
     updatedAt: string;
 }
 
+// Ítem de servicio dentro de una cita (carrito interno con snapshot de precios y cantidad)
+export interface ScheduleServiceItem {
+    idService: string;           // FK -> Service.id
+    name: string;                // Snapshot del nombre del servicio al momento de agendar
+    quantity: number;            // Cantidad solicitada (ej. 1, 2, 3)
+    durationMinutes: number;     // Snapshot de duración unitaria en minutos
+    price: number;               // Snapshot del precio unitario base
+    discount?: number | null;    // Snapshot del descuento unitario (0 a 100)
+    finalPrice: number;          // Subtotal de la línea ya con descuento y cantidad
+}
+
 // Citas (tabla schedules)
 export interface Schedule {
     id: string;
-    idOrganization: string;      // Tenant al que pertenece la cita
-    idHeadquarter: string;       // Sede donde se realiza la cita
-    idClient: string;            // Cliente que agenda
-    idStaff: string;             // Colaborador que atiende la cita
-    idService: string;           // Servicio agendado
+    idOrganization: string;        // Tenant al que pertenece la cita
+    idHeadquarter: string;         // Sede donde se realiza la cita
+    idClient: string;              // Cliente que agenda
+    idStaff: string;               // Colaborador que atiende la cita
+    services: ScheduleServiceItem[]; // Servicios incluidos en la cita (1 o más, con cantidades)
     status: StatusSchedule;
-    source?: ScheduleSource;     // Canal por el que se agendó la cita
-    startAt: string;             // ISO 8601 con timezone
-    endAt: string;               // ISO 8601 con timezone
-    durationMinutes: number;     // Snapshot de duración al momento de agendar
-    price: number;               // Snapshot del precio base al momento de agendar
-    discount?: number | null;    // Snapshot del descuento aplicado (0 a 100)
-    finalPrice: number;          // Precio final ya con descuento aplicado
-    currency?: string;           // Moneda ISO (ej. "MXN")
+    source?: ScheduleSource;       // Canal por el que se agendó la cita
+    startAt: string;               // ISO 8601 con timezone
+    endAt: string;                 // ISO 8601 con timezone
+    durationMinutes: number;       // Duración total acumulada de todos los servicios
+    price: number;                 // Subtotal base acumulado antes de descuentos
+    discount?: number | null;      // Descuento global opcional (0 a 100)
+    finalPrice: number;            // Total final a cobrar ya con descuentos y cantidades
+    currency?: string;             // Moneda ISO (ej. "MXN")
     paymentStatus?: PaymentStatusSchedule;
-    reminderSent?: boolean;      // Indica si ya se envió recordatorio al cliente
+    reminderSent?: boolean;        // Indica si ya se envió recordatorio al cliente
     notes?: string;
-    cancellationReason?: string; // Motivo si status === "cancelled"
+    cancellationReason?: string;   // Motivo si status === "cancelled"
     createdAt: string;
     updatedAt: string;
 }
