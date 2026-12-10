@@ -285,8 +285,10 @@
 
 /*  */
 
-input[type="time"]::-webkit-calendar-picker-indicator {
-  filter: invert(1);
+input[type="time"]::-webkit-calendar-picker-indicator,
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(60%) saturate(100%);
+  cursor: pointer;
 }
 
 /* ================================== FULLCALENDAR v7 (MONARCH THEME) ================================== */
@@ -331,6 +333,11 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 
   --fc-monarch-border: rgba(100, 116, 139, 0.18);
   --fc-monarch-strong-border: rgba(100, 116, 139, 0.32);
+
+  .fc-q0 {
+    top: -19px !important;
+  }
+
 }
 
 .dark .schedules-calendar-wrapper {

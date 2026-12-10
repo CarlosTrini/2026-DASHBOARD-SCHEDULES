@@ -1,19 +1,10 @@
 'use client';
 
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
-import FullCalendar from "@fullcalendar/react";
-import monarchTheme from "@fullcalendar/react/themes/monarch";
-import dayGridPlugin from "@fullcalendar/react/daygrid";
-import timeGridPlugin from "@fullcalendar/react/timegrid";
-import interactionPlugin from "@fullcalendar/react/interaction";
-import listPlugin from "@fullcalendar/react/list";
-import esLocale from "@fullcalendar/react/locales/es";
-import "@fullcalendar/react/skeleton.css";
-import "@fullcalendar/react/themes/monarch/theme.css";
-import "@fullcalendar/react/themes/monarch/palettes/blue.css";
-import type { EventClickInfo, EventDropInfo, DateClickInfo } from "@fullcalendar/react";
-import { addMinutes, format, parseISO } from "date-fns";
+import CalendarView from "./CalendarView";
+
+import { format, parseISO } from "date-fns";
 import {
     Calendar,
     Clock,
@@ -52,11 +43,11 @@ import {
 import Pagination from "@/components/ui/table/Pagination";
 import EmptyDataFilters from "@/components/common/EmptyDataFilters";
 import Alert from "@/components/ui/alert/Alert";
-import Skeleton from "@/components/skeleton/Skeleton";
 import ButtonsActions from "@/components/ui/button/ButtonsActions";
 import AddOrEditScheduleModal from "./AddOrEditScheduleModal";
 import ScheduleDetailModal from "./ScheduleDetailModal";
 import { formatCurrency } from "@/utils/utils";
+import LoaderTablesOne from "@/components/shared/LoaderTablesOne";
 
 const COLUMNS = [
     { key: "client", label: "Cliente", align: "text-left" },
@@ -80,18 +71,6 @@ const STATUS_BADGE_COLOR: Record<
     rescheduled: "light",
 };
 
-const STATUS_EVENT_COLORS: Record<
-    StatusSchedule,
-    { bg: string; border: string; text: string }
-> = {
-    pending: { bg: "#fef3c7", border: "#f59e0b", text: "#92400e" },
-    confirmed: { bg: "#e0f2fe", border: "#0284c7", text: "#075985" },
-    in_progress: { bg: "#e0e7ff", border: "#6366f1", text: "#3730a3" },
-    completed: { bg: "#d1fae5", border: "#10b981", text: "#065f46" },
-    cancelled: { bg: "#fee2e2", border: "#ef4444", text: "#991b1b" },
-    no_show: { bg: "#ffedd5", border: "#f97316", text: "#9a3412" },
-    rescheduled: { bg: "#e2e8f0", border: "#64748b", text: "#334155" },
-};
 
 
 const SchedulesBoard: React.FC = () => {
@@ -128,30 +107,8 @@ const SchedulesBoard: React.FC = () => {
             ),
     });
 
-    // QUERY 2: CITAS PARA CALENDARIO
-    const {
-        data: calendarSchedules = [],
-        isLoading: isLoadingCalendar,
-        isError: isErrorCalendar,
-        error: errorCalendar,
-        refetch: refetchCalendar,
-    } = useQuery<ScheduleEnriched[]>({
-        queryKey: [
-            "schedules-calendar",
-            currentHeadquarter?.id,
-            userInfo?.idOrganization,
-            staffFilter,
-        ],
-        queryFn: () =>
-            SchedulesActionService.getSchedulesCalendar(
-                currentHeadquarter?.id,
-                userInfo?.idOrganization,
-                staffFilter || undefined
-            ),
-        placeholderData: (prev) => prev,
-    });
 
-    // QUERY 3: CITAS PAGINADAS PARA TABLA
+    // QUERY 2: CITAS PAGINADAS PARA TABLA
     const {
         data: tableSchedules = [],
         isLoading: isLoadingTable,
@@ -199,90 +156,36 @@ const SchedulesBoard: React.FC = () => {
         },
     });
 
-    // MUTATION DRAG & DROP REAGENDAR
-    const { mutate: rescheduleOnDrop } = useMutation({
-        mutationKey: ["update-schedule"],
-        mutationFn: async ({
-            schedule,
-            newStart,
-            newEnd,
-        }: {
-            schedule: ScheduleEnriched;
-            newStart: string;
-            newEnd: string;
-            revert: () => void;
-        }) => {
-            return SchedulesActionService.updateSchedule({
-                ...schedule,
-                startAt: newStart,
-                endAt: newEnd,
-                status: schedule.status === "pending" ? "rescheduled" : schedule.status,
-            });
-        },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["schedules-calendar"] });
-            queryClient.invalidateQueries({ queryKey: ["schedules-table"] });
-            queryClient.invalidateQueries({ queryKey: ["schedules-metrics"] });
-            setFeedback({ variant: "success", message: "Cita reagendada correctamente" });
-        },
-        onError: (err: Error, vars) => {
-            vars.revert();
-            setFeedback({
-                variant: "error",
-                message: err.message || "No se pudo reagendar la cita",
-            });
-        },
-    });
 
     // FILTRADO COMPARTIDO
-    const applyFilters = (items: ScheduleEnriched[]) => {
-        return items.filter((s) => {
-            const matchesStaff = staffFilter ? s.idStaff === staffFilter : true;
-            const matchesStatus = statusFilter ? s.status === statusFilter : true;
+    const applyFilters = useCallback(
+        (items: ScheduleEnriched[]): ScheduleEnriched[] => {
+            return items.filter((s) => {
+                const matchesStaff = staffFilter ? s.idStaff === staffFilter : true;
+                const matchesStatus = statusFilter ? s.status === statusFilter : true;
 
-            if (!matchesStaff || !matchesStatus) return false;
-            if (!searchTerm.trim()) return true;
+                if (!matchesStaff || !matchesStatus) return false;
+                if (!searchTerm.trim()) return true;
 
-            const term = searchTerm.toLowerCase().trim();
-            return (
-                s.clientName.toLowerCase().includes(term) ||
-                s.staffName.toLowerCase().includes(term) ||
-                s.serviceName.toLowerCase().includes(term) ||
-                translateStatusSchedule[s.status].toLowerCase().includes(term)
-            );
-        });
-    };
-
-    const filteredCalendar = useMemo(
-        () => applyFilters(calendarSchedules),
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-        [calendarSchedules, searchTerm, staffFilter, statusFilter]
+                const term = searchTerm.toLowerCase().trim();
+                return (
+                    s.clientName.toLowerCase().includes(term) ||
+                    s.staffName.toLowerCase().includes(term) ||
+                    s.serviceName.toLowerCase().includes(term) ||
+                    translateStatusSchedule[s.status].toLowerCase().includes(term)
+                );
+            });
+        },
+        [staffFilter, statusFilter, searchTerm]
     );
+
 
     const filteredTable = useMemo(
         () => applyFilters(tableSchedules),
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-        [tableSchedules, searchTerm, staffFilter, statusFilter]
+        [tableSchedules, applyFilters]
     );
 
-    // EVENTOS PARA FULLCALENDAR
-    const calendarEvents = useMemo(
-        () =>
-            filteredCalendar.map((s) => {
-                const palette = STATUS_EVENT_COLORS[s.status];
-                return {
-                    id: s.id,
-                    title: `${s.clientName} — ${s.serviceName}`,
-                    start: s.startAt,
-                    end: s.endAt,
-                    backgroundColor: palette.bg,
-                    borderColor: palette.border,
-                    textColor: palette.text,
-                    extendedProps: { schedule: s },
-                };
-            }),
-        [filteredCalendar]
-    );
+
 
     // HANDLERS
     const handleOpenCreate = (date?: string, startTime?: string) => {
@@ -297,44 +200,8 @@ const SchedulesBoard: React.FC = () => {
         setIsFormModalOpen(true);
     };
 
-    const handleDateClick = (info: DateClickInfo) => {
-        const clickedDate = format(info.date, "yyyy-MM-dd");
-        const clickedTime = info.allDay ? "10:00" : format(info.date, "HH:mm");
-        handleOpenCreate(clickedDate, clickedTime);
-    };
 
-    const handleEventClick = (info: EventClickInfo) => {
-        const found = info.event.extendedProps?.schedule as ScheduleEnriched | undefined;
-        if (found) {
-            setSelectedSchedule(found);
-        }
-    };
 
-    const handleEventDrop = (info: EventDropInfo) => {
-        const found = info.event.extendedProps?.schedule as ScheduleEnriched | undefined;
-        if (!found || !info.event.start) {
-            info.revert();
-            return;
-        }
-        const newStart = info.event.start;
-        const newEnd = info.event.end || addMinutes(newStart, found.durationMinutes);
-        rescheduleOnDrop({
-            schedule: found,
-            newStart: newStart.toISOString(),
-            newEnd: newEnd.toISOString(),
-            revert: info.revert,
-        });
-    };
-
-    const CalendarSkeleton = () => (
-        <Skeleton type="container" className="w-full p-5 space-y-4">
-            <div className="flex items-center justify-between gap-4">
-                <Skeleton type="text" className="h-8 w-40 rounded-lg" />
-                <Skeleton type="text" className="h-8 w-56 rounded-lg" />
-            </div>
-            <Skeleton type="text" className="h-96 w-full rounded-xl" />
-        </Skeleton>
-    );
 
     return (
         <>
@@ -367,7 +234,7 @@ const SchedulesBoard: React.FC = () => {
                             value={staffFilter}
                             onChange={(e) => setStaffFilter(e.target.value)}
                             aria-label="Filtrar por colaborador"
-                            className="py-2 px-3 text-xs rounded-xl system-generic-border-shadow bg-light dark:bg-black-light text-gray-dark dark:text-light-accent focus:outline-none cursor-pointer"
+                            className="py-2 px-3 text-xs rounded-lg system-generic-border-shadow bg-light dark:bg-black-light text-gray-dark dark:text-light-accent focus:outline-none cursor-pointer"
                         >
                             <option value="">Todos los colaboradores</option>
                             {staffList.map((st) => (
@@ -382,7 +249,7 @@ const SchedulesBoard: React.FC = () => {
                             value={statusFilter}
                             onChange={(e) => setStatusFilter(e.target.value)}
                             aria-label="Filtrar por estatus"
-                            className="py-2 px-3 text-xs rounded-xl system-generic-border-shadow bg-light dark:bg-black-light text-gray-dark dark:text-light-accent focus:outline-none cursor-pointer"
+                            className="py-2 px-3 text-xs rounded-lg system-generic-border-shadow bg-light dark:bg-black-light text-gray-dark dark:text-light-accent focus:outline-none cursor-pointer"
                         >
                             <option value="">Todos los estatus</option>
                             {STATUS_SCHEDULE_CATALOG.map((opt) => (
@@ -440,46 +307,13 @@ const SchedulesBoard: React.FC = () => {
 
                 {/* VISTA 1: FULLCALENDAR */}
                 {viewMode === "calendar" && (
-                    <Fallback
-                        id="schedules-calendar-fallback"
-                        data={calendarSchedules}
-                        isLoading={isLoadingCalendar}
-                        isError={isErrorCalendar}
-                        errorMsg={errorCalendar?.message}
-                        customLoader={<CalendarSkeleton />}
-                        className="flex-1 min-h-0 flex flex-col"
-                        onRetry={() => refetchCalendar()}
-                    >
-                        <section className="schedules-calendar-wrapper flex-1 min-h-0 overflow-auto custom-scrollbar rounded-2xl border border-gray/15 dark:border-gray/25 bg-light-accent dark:bg-black-light p-3 sm:p-4 shadow-theme-xs">
-                            <FullCalendar
-                                plugins={[
-                                    monarchTheme,
-                                    dayGridPlugin,
-                                    timeGridPlugin,
-                                    interactionPlugin,
-                                    listPlugin,
-                                ]}
-                                locale={esLocale}
-                                initialView="timeGridWeek"
-                                headerToolbar={{
-                                    left: "prev,next today",
-                                    center: "title",
-                                    right: "dayGridMonth,timeGridWeek,timeGridDay,listWeek",
-                                }}
-                                slotMinTime="07:00:00"
-                                slotMaxTime="21:00:00"
-                                allDaySlot={false}
-                                nowIndicator={true}
-                                editable={true}
-                                selectable={true}
-                                height="auto"
-                                events={calendarEvents}
-                                dateClick={handleDateClick}
-                                eventClick={handleEventClick}
-                                eventDrop={handleEventDrop}
-                            />
-                        </section>
-                    </Fallback>
+                    <CalendarView
+                        applyFilters={applyFilters}
+                        staffFilter={staffFilter}
+                        setFeedback={setFeedback}
+                        handleOpenCreate={handleOpenCreate}
+                        setSelectedSchedule={setSelectedSchedule}
+                    />
                 )}
 
                 {/* VISTA 2: TABLA */}
@@ -490,13 +324,18 @@ const SchedulesBoard: React.FC = () => {
                         isLoading={isLoadingTable || isDeleting}
                         isError={isErrorTable}
                         errorMsg={errorTable?.message}
-                        customLoader={<CalendarSkeleton />}
+                        customLoader={<LoaderTablesOne />}
                         className="flex-1 min-h-0 flex flex-col"
                         onRetry={() => refetchTable()}
                         noDataPlaceholder={
                             <EmptyDataFilters
-                                message="No encontramos citas con estos filtros"
-                                searchTerm={searchTerm}
+                                message={` ${(searchTerm || staffFilter || statusFilter) ? 'No se encontraron resultados' : 'No encontramos citas agendadas'}`}
+                                description={
+                                    searchTerm || staffFilter || statusFilter
+                                        ? `No hay resultados para la busqueda realizada`
+                                        : "Sin citas agendadas"
+                                }
+                                searchTerm={searchTerm ? searchTerm : undefined}
                                 onReset={
                                     searchTerm || staffFilter || statusFilter
                                         ? () => {
@@ -505,8 +344,9 @@ const SchedulesBoard: React.FC = () => {
                                             setStatusFilter("");
                                             deleteParam("search");
                                         }
-                                        : undefined
+                                        : () => { refetchTable(); }
                                 }
+                                resetText={searchTerm || staffFilter || statusFilter ? "Limpiar filtros" : "Actualizar"}
                             />
                         }
                     >

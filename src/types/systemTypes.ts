@@ -203,3 +203,6 @@ export interface Schedule {
 // LOGIN - REGISTER
 // authLoginData; esta interface se crea en zod viene del schema de signin...
 // authRegisterData; esta interface se crea en zod viene del schema de signup...
+
+// CALENDARIO DIAS DISPONIBLES
+export interface BussinessHours { daysOfWeek: number[], startTime: string, endTime: string };

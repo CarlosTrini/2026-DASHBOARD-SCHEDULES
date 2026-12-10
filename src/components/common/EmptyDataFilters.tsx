@@ -21,7 +21,7 @@ interface Props {
 }
 
 /**
- * Componente reutilizable y responsivo para estados vacíos por filtros o búsqueda.
+ * Componente reutilizable y responsivo para estados vacíos por filtros, búsqueda o falta de data.
  * Diseño limpio y minimalista para tablas, tarjetas, listas y modales.
  */
 const EmptyDataFilters = ({
