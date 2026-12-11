@@ -184,7 +184,7 @@ export interface Schedule {
     status: StatusSchedule;
     source?: ScheduleSource;       // Canal por el que se agendó la cita
     startAt: string;               // ISO 8601 con timezone
-    endAt: string;                 // ISO 8601 con timezone
+    endAt?: string;                // ISO 8601 con timezone (opcional si no se especifica hora de fin)
     durationMinutes: number;       // Duración total acumulada de todos los servicios
     price: number;                 // Subtotal base acumulado antes de descuentos
     discount?: number | null;      // Descuento global opcional (0 a 100)

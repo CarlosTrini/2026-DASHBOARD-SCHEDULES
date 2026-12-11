@@ -13,10 +13,10 @@ import "@fullcalendar/react/skeleton.css";
 import "@fullcalendar/react/themes/monarch/theme.css";
 import "@fullcalendar/react/themes/monarch/palettes/blue.css";
 
-import { addMinutes, format } from "date-fns";
+import { addMinutes, format, parseISO } from "date-fns";
 import EmptyDataFilters from "@/components/common/EmptyDataFilters";
 import type { BussinessHours, StatusSchedule } from "@/types/systemTypes";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import Fallback from "@/components/fallbackQuery/Fallback";
 import Skeleton from "@/components/skeleton/Skeleton";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -127,7 +127,7 @@ const CalendarView = ({
                     id: s.id,
                     title: `${s.clientName} — ${s.serviceName}`,
                     start: s.startAt,
-                    end: s.endAt,
+                    end: s.endAt || addMinutes(parseISO(s.startAt), s.durationMinutes || 30).toISOString(),
                     backgroundColor: palette.bg,
                     borderColor: palette.border,
                     textColor: palette.text,
@@ -147,7 +147,7 @@ const CalendarView = ({
         }: {
             schedule: ScheduleEnriched;
             newStart: string;
-            newEnd: string;
+            newEnd?: string;
             revert: () => void;
         }) => {
             return SchedulesActionService.updateSchedule({
@@ -207,11 +207,13 @@ const CalendarView = ({
             return;
         }
         const newStart = info.event.start;
-        const newEnd = info.event.end || addMinutes(newStart, found.durationMinutes);
+        const newEnd = found.endAt
+            ? (info.event.end || addMinutes(newStart, found.durationMinutes)).toISOString()
+            : undefined;
         rescheduleOnDrop({
             schedule: found,
             newStart: newStart.toISOString(),
-            newEnd: newEnd.toISOString(),
+            newEnd,
             revert: info.revert,
         });
     };

@@ -253,7 +253,9 @@ const ScheduleDetailModal: React.FC<Props> = ({
     };
 
     const startTime = format(parseISO(currentSchedule.startAt), "HH:mm");
-    const endTime = format(parseISO(currentSchedule.endAt), "HH:mm");
+    const endTime = currentSchedule.endAt
+        ? format(parseISO(currentSchedule.endAt), "HH:mm")
+        : null;
 
     const extraServiceOptions = availableServices.map((s) => ({
         value: s.id,
@@ -319,7 +321,9 @@ const ScheduleDetailModal: React.FC<Props> = ({
                         </p>
                         <p className="system-text-theme-light-gray inline-flex items-center gap-1.5">
                             <Clock className="size-3.5 text-brand" />
-                            {startTime} - {endTime} ({currentSchedule.durationMinutes} min)
+                            {endTime
+                                ? `${startTime} - ${endTime} (${currentSchedule.durationMinutes} min)`
+                                : `${startTime} - xx:xx (No especificada)`}
                         </p>
                     </div>
                 </div>

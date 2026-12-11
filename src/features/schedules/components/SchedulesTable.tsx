@@ -417,7 +417,9 @@ const SchedulesBoard: React.FC = () => {
                                                             <span className="inline-flex items-center gap-1 system-text-theme-light-gray">
                                                                 <Clock className="size-3 text-brand" />
                                                                 {format(parseISO(schedule.startAt), "HH:mm")} -{" "}
-                                                                {format(parseISO(schedule.endAt), "HH:mm")}
+                                                                {schedule.endAt
+                                                                    ? format(parseISO(schedule.endAt), "HH:mm")
+                                                                    : "xx:xx"}
                                                             </span>
                                                         </div>
                                                     </TableCell>

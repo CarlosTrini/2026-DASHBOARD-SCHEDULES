@@ -39,9 +39,9 @@ function Metrics() {
                 {/* CARD 1: TOTAL DE PERSONAL */}
                 <article className="relative flex items-center justify-between gap-4 p-4 sm:p-5 rounded-xl border system-generic-border-shadow system-bg-theme-light-dark overflow-hidden transition-all hover:shadow-theme-md">
                     <div className="flex items-center gap-4 min-w-0">
-                        <div className="relative flex size-13 shrink-0 items-center justify-center rounded-xl bg-warning/10 dark:bg-warning-dark/30 text-warning dark:text-light border border-warning/20">
-                            <ListCheck className="size-6 stroke-2" />
-                            <span className="absolute -top-1 -right-1 size-3 rounded-full bg-warning border-2 border-light-accent dark:border-gray-dark" />
+                        <div className="relative flex size-13 shrink-0 items-center justify-center rounded-xl bg-brand/10 dark:bg-brand-dark/30 text-warning dark:text-light border border-brand/20">
+                            <ListCheck className="size-6 stroke-2 text-blue-light" />
+                            <span className="absolute -top-1 -right-1 size-3 rounded-full bg-brand border-2 border-gray-light dark:border-gray-dark " />
                         </div>
 
                         <div className="flex flex-col min-w-0">
@@ -69,7 +69,7 @@ function Metrics() {
                 <article className="flex flex-col justify-between gap-3 p-4 sm:p-5 rounded-xl system-generic-border-shadow system-bg-theme-light-dark transition-all hover:shadow-theme-md">
                     <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
-                            <div className="relative flex size-8 shrink-0 items-center justify-center rounded-xl bg-warning/10 dark:bg-warning-dark/30 text-warning dark:text-light border border-warning/20">
+                            <div className="relative flex size-8 shrink-0 items-center justify-center rounded-xl bg-brand/10 dark:bg-brand-dark/30 text-blue-light border border-brand/20">
                                 <Activity className="size-5 stroke-2" />
                             </div>
                             <div className="min-w-0">

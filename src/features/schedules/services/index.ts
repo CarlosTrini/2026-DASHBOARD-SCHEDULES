@@ -62,11 +62,12 @@ const enrichSchedule = (schedule: Schedule): ScheduleEnriched => {
 const hasStaffOverlap = (
     idStaff: string,
     startAt: string,
-    endAt: string,
+    endAt?: string,
+    durationMinutes: number = 30,
     excludeScheduleId?: string
 ): boolean => {
     const newStart = parseISO(startAt);
-    const newEnd = parseISO(endAt);
+    const newEnd = endAt ? parseISO(endAt) : addMinutes(newStart, durationMinutes || 30);
 
     return mockSchedules.some((s) => {
         if (s.id === excludeScheduleId) return false;
@@ -74,9 +75,13 @@ const hasStaffOverlap = (
         if (s.status === "cancelled" || s.status === "no_show") return false;
 
         try {
+            const existingStart = parseISO(s.startAt);
+            const existingEnd = s.endAt
+                ? parseISO(s.endAt)
+                : addMinutes(existingStart, s.durationMinutes || 30);
             return areIntervalsOverlapping(
                 { start: newStart, end: newEnd },
-                { start: parseISO(s.startAt), end: parseISO(s.endAt) },
+                { start: existingStart, end: existingEnd },
                 { inclusive: false }
             );
         } catch {
@@ -199,7 +204,7 @@ export const SchedulesActionService = {
         try {
             if (!payload) throw new Error("No se recibió la información de la cita");
 
-            if (hasStaffOverlap(payload.idStaff, payload.startAt, payload.endAt)) {
+            if (hasStaffOverlap(payload.idStaff, payload.startAt, payload.endAt, payload.durationMinutes)) {
                 throw new Error(
                     "El colaborador seleccionado ya tiene una cita programada en ese horario"
                 );
@@ -233,6 +238,7 @@ export const SchedulesActionService = {
                     payload.idStaff,
                     payload.startAt,
                     payload.endAt,
+                    payload.durationMinutes,
                     payload.id
                 )
             ) {
@@ -291,7 +297,7 @@ export const SchedulesActionService = {
                 if (status === "completed") {
                     mockClients[clientIdx] = {
                         ...mockClients[clientIdx],
-                        lastVisitAt: mockSchedules[idx].endAt,
+                        lastVisitAt: mockSchedules[idx].endAt || mockSchedules[idx].startAt,
                         updatedAt: now,
                     };
                 } else if (status === "no_show" && prevStatus !== "no_show") {
@@ -337,10 +343,12 @@ export const SchedulesActionService = {
                     services.reduce((acc, item) => acc + item.finalPrice, 0) * 100
                 ) / 100;
 
-            const newEndAt = addMinutes(
-                parseISO(mockSchedules[idx].startAt),
-                totalDuration
-            ).toISOString();
+            const newEndAt = mockSchedules[idx].endAt
+                ? addMinutes(
+                      parseISO(mockSchedules[idx].startAt),
+                      totalDuration
+                  ).toISOString()
+                : undefined;
 
             mockSchedules[idx] = {
                 ...mockSchedules[idx],

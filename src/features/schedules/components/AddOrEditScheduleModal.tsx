@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueries, useQueryClient } from "@tanstack/react-query";
-import { addMinutes, format, parseISO } from "date-fns";
+import { differenceInMinutes, format, parseISO } from "date-fns";
 import {
     CalendarPlus,
     Clock,
@@ -148,10 +148,11 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
     const selectedServices = watch("services") || [];
     const selectedDate = watch("date");
     const selectedStartTime = watch("startTime");
+    const selectedEndTime = watch("endTime");
 
     // Cálculo de duración total, hora de término y totales del carrito en tiempo real
     const computedPreview = useMemo(() => {
-        const duration = selectedServices.reduce(
+        const servicesDuration = selectedServices.reduce(
             (acc, item) => acc + item.durationMinutes * item.quantity,
             0
         );
@@ -165,13 +166,15 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
             ) / 100;
         const totalItems = selectedServices.reduce((acc, item) => acc + item.quantity, 0);
 
-        let endTimeLabel = "--:--";
-        if (selectedDate && selectedStartTime && duration > 0) {
+        let duration = servicesDuration;
+        if (selectedDate && selectedStartTime && selectedEndTime) {
             try {
                 const start = new Date(`${selectedDate}T${selectedStartTime}:00`);
-                endTimeLabel = format(addMinutes(start, duration), "HH:mm");
+                const end = new Date(`${selectedDate}T${selectedEndTime}:00`);
+                const diff = differenceInMinutes(end, start);
+                if (diff > 0) duration = diff;
             } catch {
-                endTimeLabel = "--:--";
+                // fallback a duración de servicios
             }
         }
 
@@ -181,9 +184,10 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
             finalPrice,
             totalItems,
             currency: scheduleToEdit?.currency || "MXN",
-            endTimeLabel,
+            hasEndTime: Boolean(selectedEndTime),
+            endTimeLabel: selectedEndTime || "xx:xx",
         };
-    }, [selectedServices, scheduleToEdit, selectedDate, selectedStartTime]);
+    }, [selectedServices, scheduleToEdit, selectedDate, selectedStartTime, selectedEndTime]);
 
     // Handlers del carrito interno de servicios
     const handleAddServiceToCart = (idService: string) => {
@@ -240,6 +244,7 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
 
         if (scheduleToEdit) {
             const startObj = parseISO(scheduleToEdit.startAt);
+            const endObj = scheduleToEdit.endAt ? parseISO(scheduleToEdit.endAt) : null;
             reset({
                 id: scheduleToEdit.id,
                 idClient: scheduleToEdit.idClient,
@@ -247,6 +252,7 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
                 idStaff: scheduleToEdit.idStaff,
                 date: format(startObj, "yyyy-MM-dd"),
                 startTime: format(startObj, "HH:mm"),
+                endTime: endObj ? format(endObj, "HH:mm") : "",
                 status: scheduleToEdit.status,
                 source: scheduleToEdit.source || "admin",
                 paymentStatus: scheduleToEdit.paymentStatus || "pending",
@@ -257,6 +263,7 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
                 ...AddUpdateScheduleDefault,
                 date: initialDate || format(new Date(), "yyyy-MM-dd"),
                 startTime: initialStartTime || "10:00",
+                endTime: "",
             });
         }
         setServicePickerId("");
@@ -267,7 +274,9 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
         mutationKey: [isEditMode ? "update-schedule" : "create-schedule"],
         mutationFn: async (data: AddUpdateScheduleData) => {
             const start = new Date(`${data.date}T${data.startTime}:00`);
-            const end = addMinutes(start, computedPreview.duration || 30);
+            const endAt = data.endTime
+                ? new Date(`${data.date}T${data.endTime}:00`).toISOString()
+                : undefined;
 
             const payload = {
                 id: data.id || undefined,
@@ -279,7 +288,7 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
                 status: data.status,
                 source: data.source,
                 startAt: start.toISOString(),
-                endAt: end.toISOString(),
+                endAt,
                 durationMinutes: computedPreview.duration,
                 price: computedPreview.basePrice,
                 discount: null,
@@ -495,8 +504,8 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
                         )}
                     </div>
 
-                    {/* Fecha y Hora */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {/* Fecha y Horas */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                             <Label htmlFor="schedule-date">Fecha *</Label>
                             <Input
@@ -522,6 +531,22 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
                                 <ErrorMsgInput message={errors.startTime.message || ""} />
                             )}
                         </div>
+
+                        <div>
+                            <Label htmlFor="schedule-end-time">Hora de fin</Label>
+                            <Input
+                                id="schedule-end-time"
+                                type="time"
+                                {...register("endTime")}
+                                error={Boolean(errors.endTime)}
+                            />
+                            <span className="block mt-1 text-[11px] system-text-theme-muted">
+                                (La hora de fin puede ser seleccionada o no)
+                            </span>
+                            {errors.endTime && (
+                                <ErrorMsgInput message={errors.endTime.message || ""} />
+                            )}
+                        </div>
                     </div>
 
                     {/* Resumen calculado (Duración acumulada, Hora fin y Total a cobrar) */}
@@ -529,7 +554,10 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
                         <div className="p-3 rounded-xl bg-brand/8 dark:bg-brand/15 border border-brand/20 flex flex-wrap items-center justify-between gap-2 text-xs">
                             <span className="inline-flex items-center gap-1.5 text-gray-dark dark:text-light-accent font-medium">
                                 <Clock className="size-4 text-brand dark:text-brand-light" />
-                                {selectedStartTime || "--:--"} - {computedPreview.endTimeLabel} ({computedPreview.duration} min)
+                                {selectedStartTime || "--:--"} - {computedPreview.endTimeLabel}{" "}
+                                {computedPreview.hasEndTime
+                                    ? `(${computedPreview.duration} min)`
+                                    : "(No especificada)"}
                             </span>
 
                             <span className="inline-flex items-center gap-1.5 font-bold text-gray-dark dark:text-light-accent">
