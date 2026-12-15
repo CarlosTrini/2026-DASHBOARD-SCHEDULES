@@ -35,6 +35,7 @@ import { useHeadquarterStore } from "@/store/useHeadquarterStore";
 import { AuthActionService } from "../services/index";
 import { saveCookieToken } from "@/utils/cookieActionsToken";
 import { HeadquartersActionService } from "@/features/headquarters/services";
+import Select from "@/components/form/select/Select";
 
 export default function SignInView() {
 
@@ -47,7 +48,7 @@ export default function SignInView() {
     const { setCurrentHeadquarter, setAllHeadquarters } = useHeadquarterStore();
 
     // HOOK-FORM
-    const { register, reset, formState: { errors }, handleSubmit } = useForm<authLoginData>({
+    const { register, reset, formState: { errors }, handleSubmit, setValue } = useForm<authLoginData>({
         resolver: zodResolver(authLoginSchema),
         defaultValues: authLoginDefaultValues
     });
@@ -103,6 +104,7 @@ export default function SignInView() {
 
     return (
         <>
+
             <BackgroundAuth>
                 <TopAuth
                     breadcrumbText='Portal de citas'
@@ -223,6 +225,7 @@ export default function SignInView() {
                     </div>
                 </form>
 
+
                 {/* Redirección a Registro */}
                 <div className="mt-6 pt-5 border-t border-gray/10 dark:border-white/10 text-center">
                     <p className="text-xs sm:text-sm text-gray dark:text-gray-light">
@@ -235,7 +238,45 @@ export default function SignInView() {
                         </Link>
                     </p>
                 </div>
+
+
+                <div className="border border-warning p-4 rounded-xl mt-3">
+                    <p className="text-sm font-semibold text-warning mb-1">Test de inicio de sesión</p>
+                    <span className="text-xs font-medium text-gray-dark dark:text-gray-light">organizaciones:</span>
+                    <Select
+                        size="sm"
+                        options={[
+                            { value: 'tattoo', label: 'Tatuajes' },
+                            { value: 'barber', label: 'Barbería' },
+                            { value: 'dentist', label: 'Dentista' },
+                            { value: 'optic', label: 'Óptica' },
+                        ]}
+                        onChange={(value) => {
+                            const org = value.target.value;
+                            console.log(org);
+                            if (org == 'tattoo') {
+                                setValue('email', 'admin@tintaeterna.com');
+                                setValue('password', 'Password123!');
+                            }
+                            else if (org == 'barber') {
+                                setValue('email', 'admin@aurastudio.com');
+                                setValue('password', 'Password123!');
+                            }
+                            else if (org === 'dentist') {
+                                setValue('email', 'admin@dentalsonrisas.com');
+                                setValue('password', 'Password123!');
+                            }
+                            else if (org === 'optic') {
+                                setValue('email', 'admin@opticavision.com');
+                                setValue('password', 'Password123!');
+                            }
+                        }}
+                    />
+                </div>
             </BackgroundAuth>
+
+
+
 
             {/* ALERTA DE ERROR */}
             {isError && (
