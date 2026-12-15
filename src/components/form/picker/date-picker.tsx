@@ -11,7 +11,7 @@ interface PropsType
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size" | "onChange"> {
   mode?: "single" | "multiple" | "range" | "time";
   onChange?: Hook | Hook[];
-  defaultDate?: DateOption;
+  defaultDate?: DateOption | DateOption[];
   label?: string;
   size?: "sm" | "md" | "lg";
 }
@@ -41,6 +41,11 @@ export default function DatePicker({
   ...props
 }: PropsType) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const onChangeRef = useRef(onChange);
+
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
 
   useEffect(() => {
     if (!inputRef.current) return;
@@ -51,7 +56,14 @@ export default function DatePicker({
       monthSelectorType: "static",
       dateFormat: "Y-m-d",
       defaultDate,
-      onChange,
+      onChange: (selectedDates, dateStr, instance) => {
+        const handler = onChangeRef.current;
+        if (Array.isArray(handler)) {
+          handler.forEach((fn) => fn(selectedDates, dateStr, instance));
+        } else if (typeof handler === "function") {
+          handler(selectedDates, dateStr, instance);
+        }
+      },
     });
 
     return () => {
@@ -59,7 +71,9 @@ export default function DatePicker({
         flatPickr.destroy();
       }
     };
-  }, [mode, onChange, defaultDate]);
+    // Solo reinicializar si cambia el modo (evita destruir el calendario entre el 1er y 2do clic de un rango)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode]);
 
   let inputClasses = `${SIZE[size]} w-full appearance-none rounded-lg border border-gray-light bg-transparent text-gray-dark shadow-theme-xs placeholder:text-gray-light focus:border-brand-light focus:ring-3 focus:ring-brand/20 focus:outline-hidden dark:border-gray-dark dark:bg-gray-dark dark:text-light-accent/90 dark:placeholder:text-light-accent/30 dark:focus:border-brand-dark ${className}`;
 
