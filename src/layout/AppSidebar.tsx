@@ -36,11 +36,11 @@ interface NavigationSection {
 // MENU DE NAVEGACIÓN
 const navigationSections: NavigationSection[] = [
   {
-    title: "General",
+    title: "Resumen General",
     items: [
       {
         key: "dashboard",
-        label: "Dashboard",
+        label: "Administración",
         icon: <LayoutDashboard className="h-5 w-5" />,
         path: ROUTES_LINKS.admin_route,
       }
