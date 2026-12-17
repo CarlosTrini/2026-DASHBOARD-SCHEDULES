@@ -3,9 +3,8 @@ import { OverlayView } from "@/features/overlay";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-    title:
-        "Seleccionar su sede | Administrador de citas",
-    description: "Aquí seleccionará la sede en la cuál desea iniciar sesión",
+    title: "Seleccionar sede",
+    description: "Elige la sede con la que deseas trabajar",
 };
 
 export default function Home() {

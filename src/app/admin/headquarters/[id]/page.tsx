@@ -2,8 +2,8 @@
 import { EditHeadquartersView } from "@/features/headquarters";
 
 export const metadata = {
-    title: "Sedes - Página de edición de las sedes",
-    description: "Página para editar la información la sede seleccionada"
+    title: "Editar sede",
+    description: "Edición de datos de la sede",
 };
 
 // VISTA PARA EDICIÓN

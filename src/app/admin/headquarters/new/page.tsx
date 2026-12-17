@@ -2,8 +2,8 @@
 import { EditHeadquartersView } from "@/features/headquarters";
 
 export const metadata = {
-    title: "Sedes - Nueva sede",
-    description: "Página para agregar una nueva sede"
+    title: "Nueva sede",
+    description: "Registro de nueva sede",
 };
 
 export default async function NewHeadquartersPage() {

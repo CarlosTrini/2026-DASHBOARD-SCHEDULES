@@ -9,14 +9,33 @@ import Fallback from "@/components/fallbackQuery/Fallback";
 import Skeleton from "@/components/skeleton/Skeleton";
 import TodayAgendaCard from "./TodayAgendaCard";
 import PendingFollowupsCard from "./PendingFollowupsCard";
+import { Feedback } from "@/types/systemTypes";
+import ScheduleDetailModal from "@/features/schedules/components/ScheduleDetailModal";
+import { useState } from "react";
 
 interface Props {
-    onSelectSchedule: (schedule: ScheduleEnriched) => void;
+    // onSelectSchedule: (schedule: ScheduleEnriched) => void;
+    refreshDashboardQueries: () => void;
+    setFeedback: (v: Feedback) => void;
 }
 
-const DashboardOperations = ({ onSelectSchedule }: Props) => {
+const DashboardOperations = ({ refreshDashboardQueries, setFeedback }: Props) => {
+
+    // STORE
     const { currentHeadquarter } = useHeadquarterStore();
     const { userInfo } = useUserStore();
+
+    //STATES
+    const [selectedSchedule, setSelectedSchedule] = useState<ScheduleEnriched | null>(null);
+    const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
+    const [scheduleToEdit, setScheduleToEdit] = useState<ScheduleEnriched | null>(null);
+
+    const handleOpenEditSchedule = (schedule: ScheduleEnriched) => {
+        setScheduleToEdit(schedule);
+        setIsScheduleModalOpen(true);
+    };
+
+    const onSelectSchedule = (schedule: ScheduleEnriched) => { setSelectedSchedule(schedule) }
 
     const {
         data: operations,
@@ -49,28 +68,42 @@ const DashboardOperations = ({ onSelectSchedule }: Props) => {
     );
 
     return (
-        <Fallback
-            id="dashboard-operations-fallback"
-            data={operations}
-            isLoading={isLoading}
-            isError={isError}
-            customLoader={<LoaderOperations />}
-            onRetry={() => refetch()}
-        >
-            {operations && (
-                <section className="grid grid-cols-1 xl:grid-cols-5 gap-4">
-                    <TodayAgendaCard
-                        schedules={operations.todaySchedules}
-                        onSelectSchedule={onSelectSchedule}
-                    />
-                    <PendingFollowupsCard
-                        pendingToConfirm={operations.pendingToConfirm}
-                        upcomingFollowups={operations.upcomingFollowups}
-                        onSelectSchedule={onSelectSchedule}
-                    />
-                </section>
-            )}
-        </Fallback>
+        <>
+            <Fallback
+                id="dashboard-operations-fallback"
+                data={operations}
+                isLoading={isLoading}
+                isError={isError}
+                customLoader={<LoaderOperations />}
+                onRetry={() => refetch()}
+            >
+                {operations && (
+                    <section className="grid grid-cols-1 xl:grid-cols-5 gap-4">
+                        <TodayAgendaCard
+                            schedules={operations.todaySchedules}
+                            onSelectSchedule={onSelectSchedule}
+                        />
+                        <PendingFollowupsCard
+                            pendingToConfirm={operations.pendingToConfirm}
+                            upcomingFollowups={operations.upcomingFollowups}
+                            onSelectSchedule={onSelectSchedule}
+                        />
+                    </section>
+                )}
+            </Fallback>
+
+            {/* MODAL DETALLE DE CITA */}
+            <ScheduleDetailModal
+                schedule={selectedSchedule}
+                onClose={() => setSelectedSchedule(null)}
+                onEdit={handleOpenEditSchedule}
+                onSuccessFeedback={(message) => {
+                    refreshDashboardQueries();
+                    setFeedback({ variant: "success", message });
+                }}
+                onErrorFeedback={(message) => setFeedback({ variant: "error", message })}
+            />
+        </>
     );
 };
 

@@ -2,8 +2,8 @@
 import { EditStaffView } from "@/features/staff";
 
 export const metadata = {
-    title: "Personal - Página de edición del personal",
-    description: "Página para editar la información del personal"
+    title: "Editar colaborador",
+    description: "Edición de datos del colaborador",
 };
 
 export default async function EditStaffPage({ params }: { params: Promise<{ id: string }> }) {

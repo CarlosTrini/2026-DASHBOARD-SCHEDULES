@@ -36,7 +36,7 @@ interface NavigationSection {
 // MENU DE NAVEGACIÓN
 const navigationSections: NavigationSection[] = [
   {
-    title: "Resumen General",
+    title: "Panel",
     items: [
       {
         key: "dashboard",

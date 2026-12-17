@@ -10,6 +10,8 @@ export type StatusStaff = (typeof STATUS_STAFF)[number];
 // Catálogo de permisos básicos del sistema (módulo:acción)
 export type SystemPermission = (typeof SYSTEM_PERMISSIONS)[number];
 // Tipo derivado de los permisos del sistema
+export type DashboardPeriodPreset = "today" | "week" | "month" | "year" | "custom";
+
 
 
 // Bloque horario (tabla availability_slots)
@@ -206,3 +208,6 @@ export interface Schedule {
 
 // CALENDARIO DIAS DISPONIBLES
 export interface BussinessHours { daysOfWeek: number[], startTime: string, endTime: string };
+
+// FEEDBACK EN MODALES DE CITAS
+export type Feedback = { variant: "success" | "error"; message: string } | null;

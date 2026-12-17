@@ -1,8 +1,8 @@
 import { ClientDetailView } from "@/features/clients";
 
 export const metadata = {
-    title: "Clientes - Perfil y expediente",
-    description: "Detalle del cliente y línea de tiempo de su historial de atención",
+    title: "Perfil de cliente",
+    description: "Detalle y línea de tiempo del cliente",
 };
 
 export default async function ClientDetailPage({

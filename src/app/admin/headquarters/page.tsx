@@ -1,8 +1,8 @@
 import { HeadquartersView } from "@/features/headquarters";
 
 export const metadata = {
-    title: "Sedes - Panel de administración",
-    description: "Página para administrar la sede o sedes de la empresa "
+    title: "Sedes",
+    description: "Administración de sedes de la organización",
 };
 
 export default function StaffPage() {

@@ -1,13 +1,14 @@
 "use client";
 import "flatpickr/dist/flatpickr.css";
 import flatpickr from "flatpickr";
+import { Spanish } from "flatpickr/dist/l10n/es";
 import React, { useEffect, useRef } from "react";
 import { Calendar } from "lucide-react";
 import Label from "../Label";
 import Hook = flatpickr.Options.Hook;
 import DateOption = flatpickr.Options.DateOption;
 
-interface PropsType
+interface Props
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size" | "onChange"> {
   mode?: "single" | "multiple" | "range" | "time";
   onChange?: Hook | Hook[];
@@ -39,7 +40,7 @@ export default function DatePicker({
   className = "",
   disabled = false,
   ...props
-}: PropsType) {
+}: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const onChangeRef = useRef(onChange);
 
@@ -52,7 +53,9 @@ export default function DatePicker({
 
     const flatPickr = flatpickr(inputRef.current, {
       mode,
+      locale: Spanish,
       static: true,
+      position: "auto",
       monthSelectorType: "static",
       dateFormat: "Y-m-d",
       defaultDate,
@@ -75,18 +78,19 @@ export default function DatePicker({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
 
-  let inputClasses = `${SIZE[size]} w-full appearance-none rounded-lg border border-gray-light bg-transparent text-gray-dark shadow-theme-xs placeholder:text-gray-light focus:border-brand-light focus:ring-3 focus:ring-brand/20 focus:outline-hidden dark:border-gray-dark dark:bg-gray-dark dark:text-light-accent/90 dark:placeholder:text-light-accent/30 dark:focus:border-brand-dark ${className}`;
+  let inputClasses = `${SIZE[size]} w-full appearance-none rounded-lg border border-gray-light dark:border-gray-dark bg-transparent text-gray-dark shadow-theme-xs placeholder:text-gray-light focus:border-brand-light focus:ring-3 focus:ring-brand/20 focus:outline-hidden dark:bg-gray-dark dark:text-light-accent/90 dark:placeholder:text-light-accent/30 dark:focus:border-brand-dark ${className}`;
 
   if (disabled) {
-    inputClasses += " bg-light opacity-50 cursor-not-allowed dark:bg-gray-dark/50";
+    inputClasses += " bg-light opacity-50 cursor-not-allowed dark:bg-gray-dark/50 ";
   }
 
   return (
-    <div className="w-full">
+    <div className="w-full ">
       {label && <Label htmlFor={id}>{label}</Label>}
 
       <div className="relative">
         <input
+          lang="es"
           ref={inputRef}
           id={id}
           placeholder={placeholder}

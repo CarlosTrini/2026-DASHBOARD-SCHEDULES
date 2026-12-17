@@ -1,8 +1,8 @@
 import { SignInView } from "@/features/auth";
 
 export const metadata = {
-    title: "Incio de sesión - Administrador de citas",
-    description: "Aqui puedes iniciar sesión dentro del sistema para poder comerzar con tu administración"
+    title: "Iniciar sesión",
+    description: "Acceso al panel administrativo",
 };
 
 export default function SignInPage() {

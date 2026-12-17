@@ -1,8 +1,8 @@
 import { StaffView } from "@/features/staff";
 
 export const metadata = {
-    title: "Personal - Panel de Horarios",
-    description: "Página para administrar al personal"
+    title: "Mi perfil",
+    description: "Configuración de datos personales y cuenta",
 };
 
 export default function StaffPage() {

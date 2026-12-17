@@ -1,8 +1,8 @@
 import { DashboardView } from "@/features/dashboard";
 
 export const metadata = {
-    title: "Dashboard - Panel general",
-    description: "Resumen operativo y analítico de la sede y organización",
+    title: "Dashboard",
+    description: "Resumen operativo y métricas de la sede",
 };
 
 export default function DashboardPage() {

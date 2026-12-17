@@ -2,8 +2,8 @@
 import { EditStaffView } from "@/features/staff";
 
 export const metadata = {
-    title: "Personal - Página de creación de nuevo personal",
-    description: "Página para agregar a los registros a un nuevo personal"
+    title: "Nuevo colaborador",
+    description: "Registro de nuevo colaborador",
 };
 
 export default async function NewStaffPage() {

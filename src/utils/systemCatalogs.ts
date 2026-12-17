@@ -1,4 +1,4 @@
-import type { RoleSystem, SystemPermission } from "@/types/systemTypes";
+import type { DashboardPeriodPreset, RoleSystem, SystemPermission } from "@/types/systemTypes";
 import { ALL_WEEK_DAYS, PERMISSIONS_ADMIN, PERMISSIONS_EMPLOYEE, PERMISSIONS_RECEPTIONIST, STATUS_CLIENT, STATUS_HEADQUARTER, STATUS_STAFF, TRANSLATE_DAYS } from "./constants";
 import { Option } from "@/components/form/select/Select";
 
@@ -194,3 +194,12 @@ export const getTimezonesCatalog = (): Option[] => {
         { value: "Europe/Madrid", label: "(UTC+01:00) Madrid / España" },
     ];
 };
+
+// PARA EL FILTRO DE PERIODOS EN EL DASHBOARD
+export const PERIOD_DASHBOARD_CATALOG: Array<{ value: DashboardPeriodPreset; label: string }> = [
+    { value: "today", label: "Hoy" },
+    { value: "week", label: "Semana actual" },
+    { value: "month", label: "Mes actual" },
+    { value: "year", label: "Año actual" },
+    { value: "custom", label: "Rango personalizado" },
+];
