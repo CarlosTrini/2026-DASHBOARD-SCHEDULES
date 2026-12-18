@@ -12,7 +12,7 @@ import ScheduleEditor from "@/components/shared/ScheduleEditor";
 import Button from "@/components/ui/button/Button";
 import Badge from "@/components/ui/badge/Badge";
 import { DEFAULT_HERO_IMAGE, ROUTES_LINKS } from "@/utils/constants";
-import { getStatusHeadquartersCatalog, getTimezonesCatalog } from "@/utils/systemCatalogs";
+import { COUNTRY_CODE_CATALOG, getStatusHeadquartersCatalog, getTimezonesCatalog } from "@/utils/systemCatalogs";
 import {
     ArrowLeft,
     Building,
@@ -34,6 +34,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useUserStore } from "@/store/useUserStore";
+import { useOrganizationStore } from "@/store/useOrganizationStore";
 import { AddUpdateHeadquartersData, AddUpdateHeadquartersDefault, AddUpdateHeadquartersSchema } from "../schemas/AddUpdateHeadquartersSchema";
 import { HeadquartersActionService } from "../services";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -60,6 +61,7 @@ const AddOrEditHeadquarters: React.FC<Props> = ({
 
     // STORES
     const { userInfo } = useUserStore();
+    const { currentOrganization } = useOrganizationStore();
 
     // STATES
     const [files, setFiles] = useState<File[]>([]);
@@ -104,11 +106,12 @@ const AddOrEditHeadquarters: React.FC<Props> = ({
     // HOOK -FORM - ZOD
     const { handleSubmit, register, formState: { errors }, getValues, setValue, watch } = useForm<AddUpdateHeadquartersData>({
         resolver: zodResolver(AddUpdateHeadquartersSchema),
-        defaultValues: { // default para la creación
+        defaultValues: {
             ...AddUpdateHeadquartersDefault,
-            idOrganization: userInfo?.idOrganization || '',
+            timezone: currentOrganization?.defaultTimezone || AddUpdateHeadquartersDefault.timezone,
+            countryCode: currentOrganization?.countryCode || "MX",
         },
-        values: hqInfo // para la edición
+        values: hqInfo
     });
     // HOOK-FORM -WATCHS
     const selectedSchedules = watch('schedules') || [];
@@ -236,8 +239,8 @@ const AddOrEditHeadquarters: React.FC<Props> = ({
                                         {watchedLocation
                                             ? `${watchedLocation}${!isCreationMode ? ` • ID: ${idHeadquarter}` : ""}`
                                             : isCreationMode
-                                                ? "Configura los datos generales, ubicación, contacto y horarios"
-                                                : `Organización • ID: ${idHeadquarter}`}
+                                                ? `${currentOrganization?.name || "Organización"} • Configura ubicación, contacto y horarios`
+                                                : `${currentOrganization?.name || "Organización"} • ID: ${idHeadquarter}`}
                                     </span>
                                 </p>
                             </div>
@@ -372,7 +375,7 @@ const AddOrEditHeadquarters: React.FC<Props> = ({
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
                                 <div className="sm:col-span-2">
                                     <Label htmlFor="hq-street">
                                         <span className="flex items-center gap-1.5">
@@ -390,20 +393,51 @@ const AddOrEditHeadquarters: React.FC<Props> = ({
                                 </div>
 
                                 <div>
-                                    <Label htmlFor="hq-number">
+                                    <Label htmlFor="hq-ext-number">
                                         <span className="flex items-center gap-1.5">
                                             <Hash className="size-3.5 text-gray" />
-                                            Número
+                                            Núm. Ext.
                                         </span>
                                     </Label>
                                     <Input
-                                        id="hq-number"
+                                        id="hq-ext-number"
                                         placeholder="Ej. 1450"
-                                        {...register("number")}
-                                        error={!!errors.number}
-                                        defaultValue={getValues("number") || ""}
+                                        {...register("extNumber")}
+                                        error={!!errors.extNumber}
+                                        defaultValue={getValues("extNumber") || ""}
                                     />
                                 </div>
+
+                                <div>
+                                    <Label htmlFor="hq-int-number">
+                                        <span className="flex items-center gap-1.5">
+                                            <Hash className="size-3.5 text-gray" />
+                                            Núm. Int.
+                                        </span>
+                                    </Label>
+                                    <Input
+                                        id="hq-int-number"
+                                        placeholder="Opcional"
+                                        {...register("intNumber")}
+                                        error={!!errors.intNumber}
+                                        defaultValue={getValues("intNumber") || ""}
+                                    />
+                                </div>
+                            </div>
+
+                            <div>
+                                <Label htmlFor="hq-neighborhood">
+                                    <span className="flex items-center gap-1.5">
+                                        <MapPin className="size-3.5 text-gray" />
+                                        Colonia / Barrio (opcional)
+                                    </span>
+                                </Label>
+                                <Input
+                                    id="hq-neighborhood"
+                                    placeholder="Ej. Roma Norte"
+                                    {...register("neighborhood")}
+                                    defaultValue={getValues("neighborhood") || ""}
+                                />
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -464,13 +498,14 @@ const AddOrEditHeadquarters: React.FC<Props> = ({
                                             País
                                         </span>
                                     </Label>
-                                    <Input
+                                    <Select
                                         id="hq-country"
-                                        placeholder="Ej. México"
-                                        {...register("country")}
-                                        error={!!errors.country}
-                                        defaultValue={getValues("country") || ""}
+                                        options={COUNTRY_CODE_CATALOG}
+                                        placeholder="Seleccionar país"
+                                        {...register("countryCode")}
+                                        defaultValue={getValues("countryCode") || "MX"}
                                     />
+                                    {errors?.countryCode?.message && <ErrorMsgInput message={errors.countryCode.message} />}
                                 </div>
                             </div>
                         </section>
@@ -612,9 +647,6 @@ const AddOrEditHeadquarters: React.FC<Props> = ({
                         >
                             {isCreationMode ? "Registrar Sede" : "Guardar Cambios"}
                         </Button>
-                    </div>
-                    <div>
-                        {errors?.idOrganization && errors?.idOrganization?.message && <ErrorMsgInput message={errors.idOrganization.message} />}
                     </div>
                 </form>
             </Fallback>

@@ -33,6 +33,7 @@ import {
 } from "../schemas/AddUpdateServicesSchema";
 import { useUserStore } from "@/store/useUserStore";
 import { useHeadquarterStore } from "@/store/useHeadquarterStore";
+import { useOrganizationStore } from "@/store/useOrganizationStore";
 import { ROUTES_LINKS } from "@/utils/constants";
 import { mockDelay } from "@/utils/fakeData";
 
@@ -56,13 +57,6 @@ interface Props {
 }
 
 const DEFAULT_SERVICE_BANNER = "/images/default-services.webp";
-
-const CURRENCY_OPTIONS = [
-    { value: "MXN", label: "MXN - Peso Mexicano" },
-    { value: "USD", label: "USD - Dólar" },
-    { value: "EUR", label: "EUR - Euro" },
-    { value: "COP", label: "COP - Peso Colombiano" },
-];
 
 const EditServicesSkeleton = () => (
     <div className="w-full space-y-6 pb-10 animate-pulse">
@@ -101,6 +95,8 @@ const AddOrEditServices = ({ idServices, isNewServices = false }: Props) => {
     // STORES
     const { userInfo } = useUserStore();
     const { currentHeadquarter } = useHeadquarterStore();
+    const { currentOrganization } = useOrganizationStore();
+    const orgCurrency = currentOrganization?.defaultCurrency || "MXN";
 
     // STATES
     const [files, setFiles] = useState<File[]>([]);
@@ -110,6 +106,7 @@ const AddOrEditServices = ({ idServices, isNewServices = false }: Props) => {
         serviceInfo,
         hqList,
         staffList,
+        categoriesList,
         isLoading,
         isError,
         error,
@@ -141,18 +138,28 @@ const AddOrEditServices = ({ idServices, isNewServices = false }: Props) => {
                     ),
                 enabled: !!currentHeadquarter?.id,
             },
+            {
+                queryKey: ["services-catalog-categories", userInfo?.idOrganization],
+                queryFn: () =>
+                    ServicesActionService.getServiceCategories(userInfo?.idOrganization).then(
+                        (res) => res.map((cat) => ({ value: cat.id, label: cat.name }))
+                    ),
+                enabled: !!userInfo?.idOrganization,
+            },
         ],
         combine: (results) => ({
             serviceInfo: results[0].data,
             hqList: results[1].data,
             staffList: results[2].data,
+            categoriesList: results[3].data || [],
             isLoading: results.some((r) => r.isLoading),
             isError: results.some((r) => r.isError),
-            error: results[0].error || results[1].error || results[2].error,
+            error: results[0].error || results[1].error || results[2].error || results[3].error,
             refetch: () => {
                 if (idServices) results[0].refetch();
                 results[1].refetch();
                 results[2].refetch();
+                results[3].refetch();
             },
         }),
     });
@@ -207,15 +214,15 @@ const AddOrEditServices = ({ idServices, isNewServices = false }: Props) => {
         resolver: zodResolver(AddUpdateServicesSchema),
         defaultValues: {
             ...AddUpdateServicesDefault,
-            idOrganization: userInfo?.idOrganization || "",
+            currency: orgCurrency,
             idHeadquarters: currentHeadquarter?.id ? [currentHeadquarter.id] : [],
         },
         values: serviceInfo,
     });
 
     const watchedPrice = watch("price") || 0;
-    const watchedDiscount = watch("discount_percent") || 0;
-    const watchedCurrency = watch("currency") || "MXN";
+    const watchedDiscount = watch("discountPercent") || 0;
+    const watchedCurrency = orgCurrency;
     const watchedAvailable = watch("available");
     const watchedName = watch("name");
     const watchedCategory = watch("category");
@@ -227,21 +234,26 @@ const AddOrEditServices = ({ idServices, isNewServices = false }: Props) => {
 
     // EFFECTS
     useEffect(() => {
-        if (isCreationMode && userInfo?.idOrganization) {
-            setValue("idOrganization", userInfo.idOrganization);
-        }
-    }, [isCreationMode, userInfo?.idOrganization, setValue]);
+        setValue("currency", orgCurrency);
+    }, [orgCurrency, setValue]);
 
     // FUNCTIONS
     const onSubmit = (data: AddUpdateServicesData) => {
-        // PASO 1: Si el usuario seleccionó una nueva imagen, aquí se subiría al storage
+        // PASO 1: Si el usuario seleccionó una nueva imagen, aquí se subiría al storage (S3/R2/Cloudinary)
         if (files.length > 0) {
             // const imageUrl = await handleUploadImage(files[0]);
             // data.image = imageUrl;
         }
 
+        const payload: AddUpdateServicesData = {
+            ...data,
+            id: isCreationMode ? undefined : data.id,
+            idOrganization: userInfo?.idOrganization,
+            currency: orgCurrency,
+        };
+
         // PASO 2: Crear o actualizar servicio
-        !isCreationMode ? handleUpdateServices(data) : handleAddServices(data);
+        !isCreationMode ? handleUpdateServices(payload) : handleAddServices(payload);
     };
 
     const isSubmitting = isPendingUpdate || isPendingAdd;
@@ -373,12 +385,17 @@ const AddOrEditServices = ({ idServices, isNewServices = false }: Props) => {
                                             Categoría
                                         </span>
                                     </Label>
-                                    <Input
+                                    <Select
                                         id="service-category"
-                                        placeholder="Ej. Prevención"
-                                        {...register("category")}
-                                        error={!!errors.category}
-                                        defaultValue={getValues("category") || ""}
+                                        options={categoriesList}
+                                        placeholder="Seleccionar categoría"
+                                        {...register("categoryId", {
+                                            onChange: (e) => {
+                                                const found = categoriesList.find((c) => c.value === e.target.value);
+                                                setValue("category", found?.label || "");
+                                            },
+                                        })}
+                                        defaultValue={getValues("categoryId") || ""}
                                     />
                                 </div>
                             </div>
@@ -463,15 +480,14 @@ const AddOrEditServices = ({ idServices, isNewServices = false }: Props) => {
                                     <Label htmlFor="service-currency">
                                         <span className="flex items-center gap-1.5">
                                             <Tag className="size-3.5 text-gray" />
-                                            Moneda
+                                            Moneda (heredada de la organización)
                                         </span>
                                     </Label>
-                                    <Select
+                                    <Input
                                         id="service-currency"
-                                        options={CURRENCY_OPTIONS}
-                                        placeholder="Seleccionar moneda"
-                                        {...register("currency")}
-                                        defaultValue={getValues("currency") || "MXN"}
+                                        value={orgCurrency}
+                                        disabled={true}
+                                        readOnly
                                     />
                                 </div>
                             </div>
@@ -490,17 +506,17 @@ const AddOrEditServices = ({ idServices, isNewServices = false }: Props) => {
                                         min={0}
                                         max={100}
                                         placeholder="0 - 100"
-                                        {...register("discount_percent", {
+                                        {...register("discountPercent", {
                                             setValueAs: (v) =>
                                                 v === "" || v === null || Number.isNaN(Number(v))
                                                     ? 0
                                                     : Number(v),
                                         })}
-                                        error={!!errors.discount_percent}
-                                        defaultValue={getValues("discount_percent") ?? 0}
+                                        error={!!errors.discountPercent}
+                                        defaultValue={getValues("discountPercent") ?? 0}
                                     />
-                                    {errors?.discount_percent?.message && (
-                                        <ErrorMsgInput message={errors.discount_percent.message} />
+                                    {errors?.discountPercent?.message && (
+                                        <ErrorMsgInput message={errors.discountPercent.message} />
                                     )}
                                 </div>
 

@@ -160,15 +160,15 @@ const ClientProfile: React.FC<Props> = ({ idClient }) => {
                     : undefined;
 
             return ClientsActionService.addClientHistory({
-                idOrganization: client?.idOrganization || userInfo?.idOrganization || "org_dental_sonrisas_01",
-                idHeadquarter: currentHeadquarter?.id || client?.idHeadquarter || "11111111-1111-4111-8111-111111111101",
+                idOrganization: client?.idOrganization || userInfo?.idOrganization || "",
+                idHeadquarter: currentHeadquarter?.id || client?.preferredHeadquarterId || "",
                 idClient,
-                idStaff: userInfo?.id || "22222222-2222-4222-8222-222222222201",
+                idStaff: userInfo?.id || "",
                 title: data.title,
                 description: data.description,
-                notes: data.notes || undefined,
+                notes: data.notes?.trim() || undefined,
                 images: uploadedImages,
-                nextVisitRecommendation: data.nextVisitRecommendation || undefined,
+                nextVisitRecommendation: data.nextVisitRecommendation?.trim() || undefined,
                 performedAt: getDateInfo().iso,
             });
         },

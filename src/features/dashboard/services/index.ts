@@ -20,7 +20,9 @@ import {
     mockDelay,
     mockHeadquarters,
     mockAppointments,
+    mockPayments,
     mockStaff,
+    mockStaffTimeOff,
 } from "@/utils/fakeData";
 import { getDateInfo } from "@/utils/dates";
 import {
@@ -38,7 +40,7 @@ export interface IncomeSummaryRow {
     label: string;
     paidRevenue: number;
     pendingRevenue: number;
-    schedulesCount: number;
+    appointmentsCount: number;
 }
 
 export interface DashboardKpisData {
@@ -91,13 +93,13 @@ export interface HeadquarterSummaryItem {
     city: string;
     status: StatusHeadquarter;
     isMain?: boolean;
-    totalSchedules: number;
-    todaySchedules: number;
+    totalAppointments: number;
+    todayAppointments: number;
     paidRevenue: number;
     activeStaff: number;
 }
 
-// Enriquece una cita con nombres legibles de cliente, colaborador, sede y resumen de servicios
+// Enriquece una cita con nombres legibles de cliente, colaborador, sede, pagos y resumen de servicios
 const enrichAppointmentItem = (appointment: (typeof mockAppointments)[number]): AppointmentEnriched => {
     const client = mockClients.find((c) => c.id === appointment.idClient);
     const staff = mockStaff.find((s) => s.id === appointment.idStaff);
@@ -109,8 +111,28 @@ const enrichAppointmentItem = (appointment: (typeof mockAppointments)[number]): 
             )
             .join(" + ") || "Sin servicios";
 
+    const payments = mockPayments.filter((pm) => pm.idAppointment === appointment.id);
+    const totalPaid = payments
+        .filter((pm) => pm.kind === "payment")
+        .reduce((acc, pm) => acc + pm.amount, 0);
+    const totalRefunded = payments
+        .filter((pm) => pm.kind === "refund")
+        .reduce((acc, pm) => acc + pm.amount, 0);
+    const amountPaid = Math.round((totalPaid - totalRefunded) * 100) / 100;
+    const paymentStatus =
+        totalRefunded > 0 && amountPaid <= 0
+            ? "refunded"
+            : amountPaid >= appointment.finalPrice && totalPaid > 0
+                ? "paid"
+                : amountPaid > 0
+                    ? "partial"
+                    : "pending";
+
     return {
         ...appointment,
+        payments,
+        amountPaid,
+        paymentStatus,
         clientName: client ? `${client.name} ${client.lastName}` : "Cliente",
         clientPhone: client?.phone || "",
         staffName: staff ? `${staff.name} ${staff.lastName}` : "Sin asignar",
@@ -144,6 +166,53 @@ const filterBranchAppointments = (
     });
 };
 
+// Calcula el flujo de caja neto (pagos - reembolsos) desde mockPayments (espejo de v_revenue_by_day)
+const calcNetPaidFromPayments = (
+    idHq?: string,
+    idOrg?: string,
+    start?: Date,
+    end?: Date
+): number => {
+    const branchAptIds = new Set(
+        mockAppointments
+            .filter((a) => {
+                const matchesOrg = idOrg ? a.idOrganization === idOrg : true;
+                const matchesHq = idHq ? a.idHeadquarter === idHq : true;
+                return matchesOrg && matchesHq;
+            })
+            .map((a) => a.id)
+    );
+
+    const total = mockPayments
+        .filter((pm) => {
+            if (!branchAptIds.has(pm.idAppointment)) return false;
+            if (start && end) {
+                try {
+                    return isWithinInterval(parseISO(pm.paidAt), { start, end });
+                } catch {
+                    return false;
+                }
+            }
+            return true;
+        })
+        .reduce((acc, pm) => acc + (pm.kind === "payment" ? pm.amount : -pm.amount), 0);
+
+    return Math.round(total * 100) / 100;
+};
+
+// Calcula el saldo pendiente de cobro de un conjunto de citas (finalPrice - neto pagado)
+const calcPendingBalance = (appointments: typeof mockAppointments): number => {
+    const total = appointments
+        .filter((a) => a.status !== "cancelled" && a.status !== "no_show")
+        .reduce((acc, apt) => {
+            const netPaid = mockPayments
+                .filter((pm) => pm.idAppointment === apt.id)
+                .reduce((sum, pm) => sum + (pm.kind === "payment" ? pm.amount : -pm.amount), 0);
+            return acc + Math.max(0, apt.finalPrice - netPaid);
+        }, 0);
+    return Math.round(total * 100) / 100;
+};
+
 export const DashboardActionService = {
     getDashboardKpis: async function (
         idHq?: string,
@@ -153,25 +222,17 @@ export const DashboardActionService = {
         await mockDelay(300);
 
         const branchAppointments = filterBranchAppointments(idHq, idOrg, range);
+        const start = range ? parseISO(range.startDate) : undefined;
+        const end = range ? parseISO(range.endDate) : undefined;
 
         // 1. Citas del periodo seleccionado
         const periodConfirmed = branchAppointments.filter((a) => a.status === "confirmed").length;
         const periodInProgress = branchAppointments.filter((a) => a.status === "in_progress").length;
         const periodPending = branchAppointments.filter((a) => a.status === "pending").length;
 
-        // 2. Ingresos cobrados vs pendientes de cobro (excluyendo canceladas/no_show)
-        const paidRevenue = branchAppointments
-            .filter((a) => a.paymentStatus === "paid")
-            .reduce((acc, a) => acc + a.finalPrice, 0);
-
-        const pendingRevenue = branchAppointments
-            .filter(
-                (a) =>
-                    a.status !== "cancelled" &&
-                    a.status !== "no_show" &&
-                    (a.paymentStatus === "pending" || a.paymentStatus === "partial")
-            )
-            .reduce((acc, a) => acc + a.finalPrice, 0);
+        // 2. Flujo de caja real (payments) vs saldo pendiente de cobro
+        const paidRevenue = calcNetPaidFromPayments(idHq, idOrg, start, end);
+        const pendingRevenue = calcPendingBalance(branchAppointments);
 
         // 3. Tasa de asistencia efectiva frente a cancelaciones e inasistencias
         const noShowAndCancelled = branchAppointments.filter(
@@ -183,8 +244,9 @@ export const DashboardActionService = {
                 ? Math.round((effectiveCount / branchAppointments.length) * 100)
                 : 100;
 
-        // 4. Personal activo que labora hoy según su horario semanal
+        // 4. Personal activo que labora hoy según su horario semanal y sin ausencia vigente (v_staff_current_status)
         const todayDayKey = getDateInfo().dayOfWeek as Days;
+        const nowMs = Date.now();
         const branchStaff = mockStaff.filter((st) => {
             const matchesOrg = idOrg ? st.idOrganization === idOrg : true;
             const matchesHq = idHq ? st.idHeadquarters.includes(idHq) : true;
@@ -193,6 +255,13 @@ export const DashboardActionService = {
 
         const staffWorkingToday = branchStaff.filter((st) => {
             if (st.status !== "active") return false;
+            const hasActiveTimeOff = mockStaffTimeOff.some(
+                (t) =>
+                    t.idStaff === st.id &&
+                    nowMs >= new Date(t.startsAt).getTime() &&
+                    nowMs < new Date(t.endsAt).getTime()
+            );
+            if (hasActiveTimeOff) return false;
             return st.schedules.some((sch) => sch.dayOfWeek === todayDayKey && sch.isActive);
         }).length;
 
@@ -249,25 +318,15 @@ export const DashboardActionService = {
                 }
             });
 
-            const paidRevenue = items
-                .filter((a) => a.paymentStatus === "paid")
-                .reduce((acc, a) => acc + a.finalPrice, 0);
-
-            const pendingRevenue = items
-                .filter(
-                    (a) =>
-                        a.status !== "cancelled" &&
-                        a.status !== "no_show" &&
-                        (a.paymentStatus === "pending" || a.paymentStatus === "partial")
-                )
-                .reduce((acc, a) => acc + a.finalPrice, 0);
+            const paidRevenue = calcNetPaidFromPayments(idHq, idOrg, p.start, p.end);
+            const pendingRevenue = calcPendingBalance(items);
 
             return {
                 key: p.key,
                 label: p.label,
                 paidRevenue,
                 pendingRevenue,
-                schedulesCount: items.length,
+                appointmentsCount: items.length,
             };
         });
     },
@@ -428,7 +487,7 @@ export const DashboardActionService = {
             const hqAppointments = mockAppointments.filter(
                 (a) => a.idHeadquarter === hq.id
             );
-            const todaySchedules = hqAppointments.filter((a) => {
+            const todayAppointments = hqAppointments.filter((a) => {
                 try {
                     return isToday(parseISO(a.startAt));
                 } catch {
@@ -436,9 +495,7 @@ export const DashboardActionService = {
                 }
             }).length;
 
-            const paidRevenue = hqAppointments
-                .filter((a) => a.paymentStatus === "paid")
-                .reduce((acc, a) => acc + a.finalPrice, 0);
+            const paidRevenue = calcNetPaidFromPayments(hq.id, idOrg);
 
             const activeStaff = mockStaff.filter(
                 (st) => st.status === "active" && st.idHeadquarters.includes(hq.id)
@@ -450,8 +507,8 @@ export const DashboardActionService = {
                 city: hq.city,
                 status: hq.status,
                 isMain: hq.isMain,
-                totalSchedules: hqAppointments.length,
-                todaySchedules,
+                totalAppointments: hqAppointments.length,
+                todayAppointments,
                 paidRevenue,
                 activeStaff,
             };

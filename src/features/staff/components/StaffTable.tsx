@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { StaffActionService } from "../services";
-import type { Staff } from "@/types/systemTypes";
+import type { EffectiveStaffStatus, Staff } from "@/types/systemTypes";
 import Fallback from "@/components/fallbackQuery/Fallback";
 import Tooltip from "@/components/ui/tooltip/Tooltip";
 import Badge from "@/components/ui/badge/Badge";
@@ -64,9 +64,9 @@ const ROLE_CONFIG: Record<
     receptionist: { label: "Recepcionista", color: "info" },
 };
 
-// Configuración visual de Estados
+// Configuración visual de Estados (contractuales + ausencias temporales de v_staff_current_status)
 const STATUS_CONFIG: Record<
-    Staff["status"],
+    EffectiveStaffStatus,
     {
         label: string;
         color: "success" | "error" | "warning" | "info" | "dark" | "light";
@@ -80,6 +80,7 @@ const STATUS_CONFIG: Record<
     leave: { label: "Permiso", color: "warning" },
     day_off: { label: "Día libre", color: "light" },
     training: { label: "Capacitación", color: "info" },
+    other: { label: "Ausencia", color: "warning" },
     pending: { label: "Pendiente", color: "info" },
     suspended: { label: "Suspendido", color: "error" },
     terminated: { label: "Baja", color: "dark" },
@@ -155,7 +156,8 @@ const StaffTable: React.FC = () => {
             const email = s.email.toLowerCase();
             const jobPosition = s.jobPosition?.toLowerCase() || "";
             const roleLabel = ROLE_CONFIG[s.role]?.label.toLowerCase() || "";
-            const statusLabel = STATUS_CONFIG[s.status]?.label.toLowerCase() || "";
+            const effectiveStatus = s.effectiveStatus || s.status;
+            const statusLabel = STATUS_CONFIG[effectiveStatus]?.label.toLowerCase() || "";
             return (
                 fullName.includes(term) ||
                 email.includes(term) ||
@@ -318,8 +320,9 @@ const StaffTable: React.FC = () => {
                                                     label: staff.role,
                                                     color: "primary",
                                                 };
-                                                const status = STATUS_CONFIG[staff.status] || {
-                                                    label: staff.status,
+                                                const effectiveStatus = staff.effectiveStatus || staff.status;
+                                                const status = STATUS_CONFIG[effectiveStatus] || {
+                                                    label: effectiveStatus,
                                                     color: "dark",
                                                 };
 
@@ -368,7 +371,11 @@ const StaffTable: React.FC = () => {
                                                                 </div>
                                                                 <div className="flex items-center gap-1.5">
                                                                     <PhoneCall className="size-3.5 text-error/70  shrink-0" />
-                                                                    <span>{staff?.emergencyContact || "No disponible"}</span>
+                                                                    <span>
+                                                                        {staff?.emergencyContactPhone
+                                                                            ? `${staff.emergencyContactPhone}${staff.emergencyContactName ? ` (${staff.emergencyContactName})` : ""}`
+                                                                            : "No disponible"}
+                                                                    </span>
                                                                 </div>
                                                                 <div className="flex items-center gap-1.5">
                                                                     <MailIcon className="size-3.5 text-brand/70 dark:text-brand-light/70 shrink-0" />
@@ -379,7 +386,7 @@ const StaffTable: React.FC = () => {
                                                                 <CopyInfoContact
                                                                     email={staff.email}
                                                                     whatsapp={staff.phone}
-                                                                    emergencyPhone={staff.emergencyContact}
+                                                                    emergencyPhone={staff.emergencyContactPhone}
                                                                     name={`${staff.name}`}
                                                                 />
                                                             </div>
@@ -449,8 +456,9 @@ const StaffTable: React.FC = () => {
                                         label: staff.role,
                                         color: "primary",
                                     };
-                                    const status = STATUS_CONFIG[staff.status] || {
-                                        label: staff.status,
+                                    const effectiveStatus = staff.effectiveStatus || staff.status;
+                                    const status = STATUS_CONFIG[effectiveStatus] || {
+                                        label: effectiveStatus,
                                         color: "dark",
                                     };
 
@@ -528,7 +536,9 @@ const StaffTable: React.FC = () => {
                                                         Teléfono Emergencia:
                                                     </span>
                                                     <span className="font-mono text-gray-dark dark:text-gray-light truncate max-w-45">
-                                                        {staff?.emergencyContact || 'N/A'}
+                                                        {staff?.emergencyContactPhone
+                                                            ? `${staff.emergencyContactPhone}${staff.emergencyContactName ? ` (${staff.emergencyContactName})` : ""}`
+                                                            : 'N/A'}
                                                     </span>
                                                 </div>
                                                 <div className="flex items-center justify-between pt-1">
@@ -554,7 +564,7 @@ const StaffTable: React.FC = () => {
                                                 <div className="flex items-center gap-1">
 
                                                     <div className="p-1.5 rounded-lg border border-gray-light dark:border-gray/50">
-                                                        <CopyInfoContact email={staff?.email} phone={staff?.phone} emergencyPhone={staff?.emergencyContact} />
+                                                        <CopyInfoContact email={staff?.email} phone={staff?.phone} emergencyPhone={staff?.emergencyContactPhone} />
                                                     </div>
                                                     <ButtonsActions
                                                         editHref={ROUTES_LINKS.staff_edit_route(staff.id)}

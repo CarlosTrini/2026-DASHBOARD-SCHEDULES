@@ -1,12 +1,17 @@
 -- ============================================================================
--- ADMIN SCHEDULES DASHBOARD — ESQUEMA DE BASE DE DATOS (MySQL 8.0+ / DBeaver)
+-- SCRIPT 1/2: ADMIN SCHEDULES DASHBOARD — ESQUEMA DDL (MySQL 8.0+ / DBeaver)
 -- Arquitectura: SaaS Multi-Tenant · Normalización 1FN, 2FN, 3FN y 4FN
 -- ============================================================================
--- INSTRUCCIONES PARA DBEAVER:
---   1. Abre este archivo en DBeaver conectado a MySQL 8.0.16+ (o 8.4+).
---   2. Ejecuta todo el script con "Execute SQL Script" (Alt + X).
+-- INSTRUCCIONES PARA DBEAVER (FLUJO EN 2 SCRIPTS):
+--   1. Ejecuta ESTE script (1/2) con "Execute SQL Script" (Alt + X) para crear
+--      la base `admin_appointments_db`, las 24 tablas, llaves, triggers, 5 vistas
+--      derivadas y el catálogo base de roles y permisos del sistema.
+--   2. (Opcional para pruebas/desarrollo) Ejecuta el SCRIPT 2/2:
+--      `database/mysql/admin_appointments_fake_data.sql` con Alt + X para
+--      cargar los datos demo equivalentes a `src/utils/fakeData.ts` (4 empresas,
+--      11 sedes, colaboradores, 98 clientes, 320 citas, expedientes y pagos).
 --   3. En el explorador de DBeaver, haz doble clic en la base
---      `admin_schedules_db` -> pestaña "ER Diagram" para visualizar el diagrama.
+--      `admin_appointments_db` -> pestaña "ER Diagram" para visualizar el diagrama.
 --
 -- NOTAS TÉCNICAS:
 --   - Motor InnoDB + utf8mb4_unicode_ci (correos case-insensitive de forma nativa).
@@ -19,13 +24,13 @@
 --     más triggers de validación para FKs opcionales (ON DELETE SET NULL).
 -- ============================================================================
 
-CREATE DATABASE IF NOT EXISTS admin_schedules_db
+CREATE DATABASE IF NOT EXISTS admin_appointments_db
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
 
-USE admin_schedules_db;
+USE admin_appointments_db;
 
-SET NAMES utf8mb4;
+SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 SET time_zone = '+00:00';
 
 -- ============================================================================
@@ -58,22 +63,8 @@ CREATE TABLE IF NOT EXISTS organizations (
   COMMENT='Tenant raíz del SaaS. Todas las entidades de negocio dependen de organization_id.';
 
 -- ============================================================================
--- 2. ACCESO, IDENTIDAD Y RBAC (users, permissions, roles, role_permissions)
+-- 2. RBAC: CATÁLOGO DE PERMISOS Y ROLES (permissions, roles, role_permissions)
 -- ============================================================================
-
-CREATE TABLE IF NOT EXISTS users (
-    id                 CHAR(36)     NOT NULL DEFAULT (UUID()),
-    email              VARCHAR(255) NOT NULL,
-    password_hash      VARCHAR(255) NULL COMMENT 'NULL si autentica solo con OAuth / magic link',
-    email_verified_at  DATETIME     NULL,
-    last_sign_in_at    DATETIME     NULL,
-    created_at         TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at         TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-
-    PRIMARY KEY (id),
-    UNIQUE KEY uq_users_email (email)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-  COMMENT='Identidad de login (1 persona = 1 cuenta). Puede colaborar en varias organizaciones vía staff.';
 
 CREATE TABLE IF NOT EXISTS permissions (
     id           SMALLINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -226,11 +217,13 @@ CREATE TABLE IF NOT EXISTS headquarter_closures (
 CREATE TABLE IF NOT EXISTS staff (
     id                       CHAR(36)     NOT NULL DEFAULT (UUID()),
     organization_id          CHAR(36)     NOT NULL,
-    user_id                  CHAR(36)     NULL COMMENT 'NULL = colaborador sin acceso al panel',
     role_id                  CHAR(36)     NOT NULL,
     first_name               VARCHAR(100) NOT NULL,
     last_name                VARCHAR(100) NOT NULL,
     email                    VARCHAR(255) NOT NULL,
+    password_hash            VARCHAR(255) NULL COMMENT 'NULL = colaborador en agenda sin acceso al panel',
+    email_verified_at        DATETIME     NULL,
+    last_sign_in_at          DATETIME     NULL,
     phone                    VARCHAR(30)  NULL,
     job_position             VARCHAR(120) NULL,
     image_url                VARCHAR(500) NULL,
@@ -253,9 +246,7 @@ CREATE TABLE IF NOT EXISTS staff (
 
     PRIMARY KEY (id),
     UNIQUE KEY uq_staff_org_id (organization_id, id),
-    UNIQUE KEY uq_staff_org_user (organization_id, user_id, is_active_row),
-    UNIQUE KEY uq_staff_org_email (organization_id, email, is_active_row),
-    KEY idx_staff_user (user_id),
+    UNIQUE KEY uq_staff_email (email, is_active_row),
     KEY idx_staff_role (role_id),
     KEY idx_staff_org_status (organization_id, status),
 
@@ -265,14 +256,11 @@ CREATE TABLE IF NOT EXISTS staff (
     CONSTRAINT fk_staff_organization
         FOREIGN KEY (organization_id) REFERENCES organizations (id)
         ON DELETE CASCADE,
-    CONSTRAINT fk_staff_user
-        FOREIGN KEY (user_id) REFERENCES users (id)
-        ON DELETE SET NULL,
     CONSTRAINT fk_staff_role
         FOREIGN KEY (role_id) REFERENCES roles (id)
         ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-  COMMENT='Colaboradores / especialistas por organización.';
+  COMMENT='Personal / colaboradores por organización y fuente única de autenticación al panel.';
 
 CREATE TABLE IF NOT EXISTS staff_headquarters (
     organization_id  CHAR(36)  NOT NULL,
@@ -476,7 +464,6 @@ CREATE TABLE IF NOT EXISTS clients (
     id                        CHAR(36)     NOT NULL DEFAULT (UUID()),
     organization_id           CHAR(36)     NOT NULL,
     preferred_headquarter_id  CHAR(36)     NULL COMMENT 'Sede de registro o sucursal preferida',
-    user_id                   CHAR(36)     NULL COMMENT 'Opcional: cuenta en portal de clientes',
     first_name                VARCHAR(100) NOT NULL,
     last_name                 VARCHAR(100) NOT NULL,
     email                     VARCHAR(255) NULL,
@@ -498,7 +485,6 @@ CREATE TABLE IF NOT EXISTS clients (
     KEY idx_clients_org_name (organization_id, first_name, last_name),
     KEY idx_clients_org_status (organization_id, status),
     KEY idx_clients_preferred_hq (preferred_headquarter_id),
-    KEY idx_clients_user (user_id),
 
     CONSTRAINT chk_clients_birth_date CHECK (birth_date IS NULL OR birth_date > '1900-01-01'),
     CONSTRAINT fk_clients_organization
@@ -506,9 +492,6 @@ CREATE TABLE IF NOT EXISTS clients (
         ON DELETE CASCADE,
     CONSTRAINT fk_clients_preferred_hq
         FOREIGN KEY (preferred_headquarter_id) REFERENCES headquarters (id)
-        ON DELETE SET NULL,
-    CONSTRAINT fk_clients_user
-        FOREIGN KEY (user_id) REFERENCES users (id)
         ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Cartera de clientes compartida entre sedes de la organización. noShowCount y lastVisitAt se derivan en v_client_stats.';

@@ -1,18 +1,27 @@
 'use client';
 
 
-import { useMutation, useQueries } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { StaffActionService } from "../services";
+import type { StaffTimeOff, TimeOffType } from "@/types/systemTypes";
 import Fallback from "@/components/fallbackQuery/Fallback";
 import EditStaffSkeleton from "../components/EditStaffSkeleton";
 import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
 import Select from "@/components/form/select/Select";
 import Button from "@/components/ui/button/Button";
-import Avatar from "@/components/ui/avatar/Avatar";
 import Badge from "@/components/ui/badge/Badge";
 import { ROUTES_LINKS } from "@/utils/constants";
-import { getPermissionsCatalog, getStatusStaffCatalog, ROLE_CATALOG, translateStatusStaff } from "@/utils/systemCatalogs";
+import {
+    COUNTRY_CODE_CATALOG,
+    getPermissionsCatalog,
+    getStatusStaffCatalog,
+    getTimeOffTypeCatalog,
+    ROLE_CATALOG,
+    translateEffectiveStaffStatus,
+    translateTimeOffType,
+} from "@/utils/systemCatalogs";
+import { getDateInfo } from "@/utils/dates";
 import Link from "next/link";
 import {
     User,
@@ -34,12 +43,16 @@ import {
     EyeIcon,
     EyeClosedIcon,
     Loader2,
+    CalendarOff,
+    Plus,
+    Trash2,
 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AddUpdateStaffData, AddUpdateStaffDefault, AddUpdateStaffSchema } from "../schemas/AddUpdateStaffSchema";
 import { useEffect, useState } from "react";
 import { useUserStore } from "@/store/useUserStore";
+import { useOrganizationStore } from "@/store/useOrganizationStore";
 import { HeadquartersActionService } from "../../headquarters/services";
 import MultiSelect from "@/components/form/select/MultiSelect";
 import Radio from "@/components/form/input/Radio";
@@ -150,13 +163,58 @@ const AddOrEditStaff = ({ idStaff, isNewStaff = false }: Props) => {
         { value: string; label: string }[]
     >([]);
     const [permissionsRadio, setPermissionsRadio] = useState<'current' | 'custom' | 'default'>(idStaff ? 'current' : 'default');
+    const [timeOffForm, setTimeOffForm] = useState<{
+        type: TimeOffType;
+        startsAt: string;
+        endsAt: string;
+        reason: string;
+    }>({ type: "vacation", startsAt: "", endsAt: "", reason: "" });
+
+    const { currentOrganization } = useOrganizationStore();
+    const queryClient = useQueryClient();
+
+    // QUERY AUSENCIAS TEMPORALES (staff_time_off)
+    const { data: timeOffList = [] } = useQuery<StaffTimeOff[]>({
+        queryKey: ["staff-time-off", idStaff],
+        queryFn: () => StaffActionService.getStaffTimeOff(idStaff || ""),
+        enabled: Boolean(idStaff) && !isCreationMode,
+    });
+
+    const { mutate: addTimeOff, isPending: isAddingTimeOff } = useMutation({
+        mutationKey: ["create-staff-time-off", idStaff],
+        mutationFn: () =>
+            StaffActionService.createStaffTimeOff({
+                idOrganization: userInfo?.idOrganization || "",
+                idStaff: idStaff || "",
+                type: timeOffForm.type,
+                startsAt: new Date(`${timeOffForm.startsAt}T00:00:00`).toISOString(),
+                endsAt: new Date(`${timeOffForm.endsAt}T23:59:59`).toISOString(),
+                reason: timeOffForm.reason.trim() || undefined,
+            }),
+        onSuccess: () => {
+            setTimeOffForm({ type: "vacation", startsAt: "", endsAt: "", reason: "" });
+            queryClient.invalidateQueries({ queryKey: ["staff-time-off", idStaff] });
+            queryClient.invalidateQueries({ queryKey: ["staff-table"] });
+            refetch();
+        },
+    });
+
+    const { mutate: removeTimeOff } = useMutation({
+        mutationKey: ["delete-staff-time-off"],
+        mutationFn: (idTimeOff: string) => StaffActionService.deleteStaffTimeOff(idTimeOff),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["staff-time-off", idStaff] });
+            queryClient.invalidateQueries({ queryKey: ["staff-table"] });
+            refetch();
+        },
+    });
 
     // HOOK -FORM - ZOD
     const { handleSubmit, register, formState: { errors }, getValues, setValue, watch } = useForm<AddUpdateStaffData>({
         resolver: zodResolver(AddUpdateStaffSchema),
         defaultValues: {
             ...AddUpdateStaffDefault,
-            idOrganization: userInfo?.idOrganization || '',
+            countryCode: currentOrganization?.countryCode || "MX",
         },
         values: staffInfo
     });
@@ -169,11 +227,18 @@ const AddOrEditStaff = ({ idStaff, isNewStaff = false }: Props) => {
     const watchedStatus = watch('status');
 
     const displayFullName = `${watchedName || ""} ${watchedLastName || ""}`.trim();
+    const displayEffectiveStatus = (!isCreationMode && staffInfo?.effectiveStatus) || watchedStatus || "inactive";
 
 
     // FUNCTIONS 
     const onSubmit = (data: AddUpdateStaffData) => {
-        !isCreationMode ? handleUpdateStaff(data) : handleAddStaff(data);
+        const payload: AddUpdateStaffData = {
+            ...data,
+            id: isCreationMode ? undefined : data.id,
+            idOrganization: userInfo?.idOrganization,
+            password: isCreationMode ? data.password : undefined,
+        };
+        !isCreationMode ? handleUpdateStaff(payload) : handleAddStaff(payload);
     };
 
     const changeCatalogPermissions = (type: 'current' | 'custom' | 'default') => {
@@ -271,9 +336,9 @@ const AddOrEditStaff = ({ idStaff, isNewStaff = false }: Props) => {
                                         </h2>
                                         <Badge
                                             size="sm"
-                                            color={watchedStatus === "active" ? "success" : "warning"}
+                                            color={displayEffectiveStatus === "active" ? "success" : "warning"}
                                         >
-                                            {watchedStatus ? translateStatusStaff[watchedStatus] : "Inactivo"}
+                                            {translateEffectiveStaffStatus[displayEffectiveStatus]}
                                         </Badge>
                                     </div>
                                     <p className="flex gap-1 items-center text-xs sm:text-sm text-brand-light dark:text-brand-light my-0.5">
@@ -359,38 +424,38 @@ const AddOrEditStaff = ({ idStaff, isNewStaff = false }: Props) => {
                                     />
                                     {errors?.jobPosition && errors?.jobPosition?.message && <ErrorMsgInput message={errors.jobPosition.message} />}
                                 </div>
-                                <div className="relative">
-                                    <Label htmlFor="staff-password">
-                                        <span className="flex items-center gap-1.5">
-                                            <KeyRound className="size-3.5 text-gray" />
-                                            Contraseña
-                                        </span>
-                                    </Label>
-                                    <Input
-                                        disabled={!!idStaff}
-                                        id="staff-password"
-                                        type={showPassword ? "text" : "password"}
-                                        placeholder="•••••••• (vacío sin cambios)"
-                                        {...register("password")}
-                                        defaultValue={getValues('password')}
-                                        error={!!errors.password}
-                                    />
-                                    <button
-                                        type="button"
-
-                                        onClick={() => setShowPassword(!showPassword)}
-                                        className="absolute right-3.5 top-1/2 -translate-y-1/10 p-1 text-gray/60 hover:text-gray-dark dark:text-gray-light/60 dark:hover:text-light transition-colors cursor-pointer"
-                                        tabIndex={-1}
-                                        aria-label={showPassword ? "Ocultar contraseña" : "Ver contraseña"}
-                                    >
-                                        {showPassword ? (
-                                            <EyeIcon className="size-4.5 text-brand" />
-                                        ) : (
-                                            <EyeClosedIcon className="size-4.5 text-gray/60 dark:text-gray-light/60" />
-                                        )}
-                                    </button>
-                                    {errors?.password && errors?.password?.message && <ErrorMsgInput message={errors.password.message} />}
-                                </div>
+                                {isCreationMode && (
+                                    <div className="relative">
+                                        <Label htmlFor="staff-password">
+                                            <span className="flex items-center gap-1.5">
+                                                <KeyRound className="size-3.5 text-gray" />
+                                                Contraseña inicial (opcional)
+                                            </span>
+                                        </Label>
+                                        <Input
+                                            id="staff-password"
+                                            type={showPassword ? "text" : "password"}
+                                            placeholder="•••••••• (opcional si no accede al panel)"
+                                            {...register("password")}
+                                            defaultValue={getValues('password')}
+                                            error={!!errors.password}
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowPassword(!showPassword)}
+                                            className="absolute right-3.5 top-1/2 -translate-y-1/10 p-1 text-gray/60 hover:text-gray-dark dark:text-gray-light/60 dark:hover:text-light transition-colors cursor-pointer"
+                                            tabIndex={-1}
+                                            aria-label={showPassword ? "Ocultar contraseña" : "Ver contraseña"}
+                                        >
+                                            {showPassword ? (
+                                                <EyeIcon className="size-4.5 text-brand" />
+                                            ) : (
+                                                <EyeClosedIcon className="size-4.5 text-gray/60 dark:text-gray-light/60" />
+                                            )}
+                                        </button>
+                                        {errors?.password && errors?.password?.message && <ErrorMsgInput message={errors.password.message} />}
+                                    </div>
+                                )}
                             </div>
 
 
@@ -594,18 +659,35 @@ const AddOrEditStaff = ({ idStaff, isNewStaff = false }: Props) => {
                                     />
                                 </div>
                                 <div>
-                                    <Label htmlFor="staff-emergency">
+                                    <Label htmlFor="staff-emergency-name">
                                         <span className="flex items-center gap-1.5">
-                                            <Phone className="size-3.5 text-error" />
-                                            Contacto de Emergencia
-                                        </span></Label>
+                                            <User className="size-3.5 text-error" />
+                                            Contacto de Emergencia (Nombre)
+                                        </span>
+                                    </Label>
                                     <Input
-                                        id="staff-emergency"
-                                        placeholder="Nombre y teléfono familiar"
-                                        {...register('emergencyContact')}
-                                        defaultValue={getValues('emergencyContact') || ''}
+                                        id="staff-emergency-name"
+                                        placeholder="Ej. María Pérez (Familiar)"
+                                        {...register('emergencyContactName')}
+                                        defaultValue={getValues('emergencyContactName') || ''}
                                     />
                                 </div>
+                            </div>
+
+                            <div>
+                                <Label htmlFor="staff-emergency-phone">
+                                    <span className="flex items-center gap-1.5">
+                                        <Phone className="size-3.5 text-error" />
+                                        Teléfono de Emergencia
+                                    </span>
+                                </Label>
+                                <Input
+                                    id="staff-emergency-phone"
+                                    type="tel"
+                                    placeholder="+52 55 9988 7766"
+                                    {...register('emergencyContactPhone')}
+                                    defaultValue={getValues('emergencyContactPhone') || ''}
+                                />
                             </div>
                         </section>
 
@@ -698,16 +780,143 @@ const AddOrEditStaff = ({ idStaff, isNewStaff = false }: Props) => {
                                             País
                                         </span>
                                     </Label>
-                                    <Input
+                                    <Select
                                         id="staff-country"
-                                        {...register('country')}
-                                        defaultValue={getValues('country') || ''}
-                                        error={!!errors.country}
-                                        placeholder="México"
+                                        options={COUNTRY_CODE_CATALOG}
+                                        placeholder="Seleccionar país"
+                                        {...register('countryCode')}
+                                        defaultValue={getValues('countryCode') || 'MX'}
                                     />
+                                    {errors?.countryCode?.message && <ErrorMsgInput message={errors.countryCode.message} />}
                                 </div>
                             </div>
                         </section>
+
+                        {/* 5. AUSENCIAS TEMPORALES (tabla staff_time_off — solo en edición) */}
+                        {!isCreationMode && idStaff && (
+                            <section className="p-5 sm:p-6 rounded-2xl system-generic-border system-bg-theme-light-dark shadow-theme-xs space-y-4">
+                                <div className="flex items-center gap-2.5 pb-3 border-b border-gray/10 dark:border-gray/20">
+                                    <div className="p-2 rounded-xl bg-warning/85 text-light">
+                                        <CalendarOff className="size-5" />
+                                    </div>
+                                    <div>
+                                        <h3 className="text-base font-semibold text-gray-dark dark:text-light-accent">
+                                            Ausencias Temporales
+                                        </h3>
+                                        <p className="text-xs system-text-theme-light-gray">
+                                            Vacaciones, incapacidades, permisos o descansos con vigencia
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <div>
+                                        <Label htmlFor="timeoff-type">Tipo</Label>
+                                        <Select
+                                            id="timeoff-type"
+                                            options={getTimeOffTypeCatalog()}
+                                            value={timeOffForm.type}
+                                            onChange={(e) =>
+                                                setTimeOffForm((prev) => ({
+                                                    ...prev,
+                                                    type: e.target.value as TimeOffType,
+                                                }))
+                                            }
+                                        />
+                                    </div>
+                                    <div>
+                                        <Label htmlFor="timeoff-start">Desde</Label>
+                                        <Input
+                                            id="timeoff-start"
+                                            type="date"
+                                            value={timeOffForm.startsAt}
+                                            onChange={(e) =>
+                                                setTimeOffForm((prev) => ({
+                                                    ...prev,
+                                                    startsAt: e.target.value,
+                                                }))
+                                            }
+                                        />
+                                    </div>
+                                    <div>
+                                        <Label htmlFor="timeoff-end">Hasta</Label>
+                                        <Input
+                                            id="timeoff-end"
+                                            type="date"
+                                            value={timeOffForm.endsAt}
+                                            onChange={(e) =>
+                                                setTimeOffForm((prev) => ({
+                                                    ...prev,
+                                                    endsAt: e.target.value,
+                                                }))
+                                            }
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="flex items-center gap-2">
+                                    <Input
+                                        type="text"
+                                        placeholder="Motivo u observación (opcional)"
+                                        value={timeOffForm.reason}
+                                        onChange={(e) =>
+                                            setTimeOffForm((prev) => ({
+                                                ...prev,
+                                                reason: e.target.value,
+                                            }))
+                                        }
+                                    />
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="outline"
+                                        disabled={!timeOffForm.startsAt || !timeOffForm.endsAt || isAddingTimeOff}
+                                        onClick={() => addTimeOff()}
+                                        className="shrink-0"
+                                    >
+                                        <Plus className="size-3.5" />
+                                        Registrar
+                                    </Button>
+                                </div>
+
+                                {timeOffList.length > 0 ? (
+                                    <div className="divide-y divide-gray/10 dark:divide-white/10 rounded-xl border border-gray/15 dark:border-white/10 overflow-hidden">
+                                        {timeOffList.map((item) => (
+                                            <div
+                                                key={item.id}
+                                                className="flex items-center justify-between gap-2 px-3 py-2 text-xs"
+                                            >
+                                                <div className="min-w-0">
+                                                    <span className="font-semibold text-gray-dark dark:text-light-accent">
+                                                        {translateTimeOffType[item.type]}
+                                                    </span>
+                                                    <span className="ml-2 system-text-theme-muted">
+                                                        {getDateInfo(item.startsAt).dateShort} → {getDateInfo(item.endsAt).dateShort}
+                                                    </span>
+                                                    {item.reason && (
+                                                        <p className="text-[11px] system-text-theme-light-gray truncate">
+                                                            {item.reason}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => removeTimeOff(item.id)}
+                                                    className="p-1 text-gray hover:text-error cursor-pointer shrink-0"
+                                                    aria-label="Eliminar ausencia"
+                                                >
+                                                    <Trash2 className="size-3.5" />
+                                                </button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <p className="text-xs italic system-text-theme-muted">
+                                        Sin ausencias registradas para este colaborador.
+                                    </p>
+                                )}
+                            </section>
+                        )}
 
                         {/* 5. HORARIO LABORAL SEMANAL */}
                         <ScheduleEditor

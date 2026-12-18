@@ -8,22 +8,26 @@ import {
     setSeconds,
 } from "date-fns";
 import {
-    type AvailabilitySchedule,
-    type AvailabilityTime,
+    type Appointments,
+    type AppointmentServiceItem,
+    type AppointmentSource,
     type Client,
     type ClientHistory,
     type Days,
     type DaySchedule,
+    type Organization,
+    type Payment,
+    type PaymentMethod,
     type PaymentStatusAppointment,
     type RoleSystem,
-    type Appointments,
-    type AppointmentServiceItem,
-    type AppointmentSource,
     type Service,
+    type ServiceCategory,
     type Staff,
-    type StatusClient,
+    type StaffTimeOff,
     type StatusAppointment,
+    type StatusClient,
     type StatusStaff,
+    type TimeOffType,
 } from "@/types/systemTypes";
 import {
     ALL_WEEK_DAYS,
@@ -41,6 +45,64 @@ export const MOCK_ORGANIZATION_ID = "org_dental_sonrisas_01"; // Dentista (5 sed
 export const MOCK_ORGANIZATION_ID_2 = "org_aura_peluqueria_02"; // Estética / Peluquería (2 sedes, flujo medio-alto)
 export const MOCK_ORGANIZATION_ID_3 = "org_tinta_eterna_03"; // Estudio de Tatuajes (3 sedes, flujo medio)
 export const MOCK_ORGANIZATION_ID_4 = "org_optica_vision_04"; // Óptica chica (1 sede, 2 empleados)
+
+export const mockOrganizations: Organization[] = [
+    {
+        id: MOCK_ORGANIZATION_ID,
+        name: "Dental Sonrisas",
+        slug: "dental-sonrisas",
+        legalName: "Clínicas Odontológicas Sonrisas S.A. de C.V.",
+        taxId: "COS210415MX1",
+        email: "contacto@dentalsonrisas.com",
+        phone: "5511112222",
+        defaultCurrency: "MXN",
+        defaultTimezone: "America/Mexico_City",
+        countryCode: "MX",
+        status: "active",
+        createdAt: "2026-06-01T08:00:00.000Z",
+        updatedAt: "2026-11-15T10:00:00.000Z",
+    },
+    {
+        id: MOCK_ORGANIZATION_ID_2,
+        name: "Aura Studio & Hair",
+        slug: "aura-studio-hair",
+        legalName: "Aura Beauty & Styling S. de R.L.",
+        email: "hola@aurastudio.com",
+        phone: "5566778899",
+        defaultCurrency: "MXN",
+        defaultTimezone: "America/Mexico_City",
+        countryCode: "MX",
+        status: "active",
+        createdAt: "2026-06-01T08:00:00.000Z",
+        updatedAt: "2026-11-15T10:00:00.000Z",
+    },
+    {
+        id: MOCK_ORGANIZATION_ID_3,
+        name: "Tinta Eterna Studio",
+        slug: "tinta-eterna-studio",
+        email: "booking@tintaeterna.com",
+        phone: "5599001122",
+        defaultCurrency: "MXN",
+        defaultTimezone: "America/Mexico_City",
+        countryCode: "MX",
+        status: "active",
+        createdAt: "2026-06-01T08:00:00.000Z",
+        updatedAt: "2026-11-15T10:00:00.000Z",
+    },
+    {
+        id: MOCK_ORGANIZATION_ID_4,
+        name: "Óptica Visión Clara",
+        slug: "optica-vision-clara",
+        email: "contacto@opticavision.com",
+        phone: "5544112233",
+        defaultCurrency: "MXN",
+        defaultTimezone: "America/Mexico_City",
+        countryCode: "MX",
+        status: "trial",
+        createdAt: "2026-06-01T08:00:00.000Z",
+        updatedAt: "2026-11-15T10:00:00.000Z",
+    },
+];
 
 export const mockDelay = (ms: number = 500) =>
     new Promise((res) => setTimeout(res, ms));
@@ -102,8 +164,8 @@ const makeServiceItem = (
     quantity: number = 1
 ): AppointmentServiceItem => {
     const unit =
-        service.discount_percent > 0
-            ? service.price * (1 - service.discount_percent / 100)
+        service.discountPercent > 0
+            ? service.price * (1 - service.discountPercent / 100)
             : service.price;
     return {
         idService: service.id,
@@ -111,7 +173,7 @@ const makeServiceItem = (
         quantity,
         durationMinutes: service.durationMinutes,
         price: service.price,
-        discount_percent: service.discount_percent,
+        discountPercent: service.discountPercent,
         finalPrice: Math.round(unit * quantity * 100) / 100,
     };
 };
@@ -382,15 +444,16 @@ const hqInput: Array<{
     },
 ];
 
-export const mockHeadquarters: Headquarters[] = hqInput.map((hq) => ({
+export const mockHeadquarters: Headquarters[] = hqInput.map(({ organization: _orgName, number, ...hq }) => ({
     ...hq,
-    country: "México",
+    extNumber: number,
+    countryCode: "MX",
     createdAt: "2026-06-01T09:00:00.000Z",
     updatedAt: "2026-11-15T10:00:00.000Z",
 }));
 
 // ==========================================
-// 2. PERSONAL (staff) — Máx. 10 por empresa (Óptica: 2)
+// 2. PERSONAL (staff) Y AUSENCIAS (staff_time_off) — Máx. 10 por empresa (Óptica: 2)
 // ==========================================
 interface StaffSeed {
     id: string;
@@ -402,6 +465,7 @@ interface StaffSeed {
     role: RoleSystem;
     jobPosition: string;
     status: StatusStaff;
+    activeTimeOff?: TimeOffType;
     phone: string;
     daysOff: Days[];
     start?: string;
@@ -416,10 +480,10 @@ const staffSeeds: StaffSeed[] = [
     { id: "dental-staff-03", idOrganization: MOCK_ORGANIZATION_ID, idHeadquarters: ["dental-hq-01", "dental-hq-03"], name: "Alejandro", lastName: "Torres", email: "alejandro.torres@dentalsonrisas.com", role: "employee", jobPosition: "Ortodoncista", status: "active", phone: "5510000003", daysOff: ["sunday", "wednesday"], start: "10:00", end: "19:00" },
     { id: "dental-staff-04", idOrganization: MOCK_ORGANIZATION_ID, idHeadquarters: ["dental-hq-01"], name: "Camila", lastName: "Vargas", email: "camila.vargas@dentalsonrisas.com", role: "receptionist", jobPosition: "Recepción y Agenda", status: "active", phone: "5510000004", daysOff: ["sunday"], image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=150&q=80" },
     { id: "dental-staff-05", idOrganization: MOCK_ORGANIZATION_ID, idHeadquarters: ["dental-hq-02", "dental-hq-03"], name: "Paola", lastName: "Salazar", email: "paola.salazar@dentalsonrisas.com", role: "employee", jobPosition: "Periodoncista e Implantes", status: "active", phone: "5510000005", daysOff: ["friday", "sunday"], image: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80" },
-    { id: "dental-staff-06", idOrganization: MOCK_ORGANIZATION_ID, idHeadquarters: ["dental-hq-02"], name: "Ricardo", lastName: "Castro", email: "ricardo.castro@dentalsonrisas.com", role: "employee", jobPosition: "Endodoncista", status: "vacation", phone: "5510000006", daysOff: ["saturday", "sunday"] },
+    { id: "dental-staff-06", idOrganization: MOCK_ORGANIZATION_ID, idHeadquarters: ["dental-hq-02"], name: "Ricardo", lastName: "Castro", email: "ricardo.castro@dentalsonrisas.com", role: "employee", jobPosition: "Endodoncista", status: "active", activeTimeOff: "vacation", phone: "5510000006", daysOff: ["saturday", "sunday"] },
     { id: "dental-staff-07", idOrganization: MOCK_ORGANIZATION_ID, idHeadquarters: ["dental-hq-03", "dental-hq-04"], name: "Lucía", lastName: "Delgado", email: "lucia.delgado@dentalsonrisas.com", role: "employee", jobPosition: "Odontopediatra", status: "active", phone: "3310000007", daysOff: ["thursday", "sunday"] },
-    { id: "dental-staff-08", idOrganization: MOCK_ORGANIZATION_ID, idHeadquarters: ["dental-hq-04"], name: "Javier", lastName: "Morales", email: "javier.morales@dentalsonrisas.com", role: "employee", jobPosition: "Cirujano Maxilofacial", status: "sick", phone: "8110000008", daysOff: ["monday", "sunday"] },
-    { id: "dental-staff-09", idOrganization: MOCK_ORGANIZATION_ID, idHeadquarters: ["dental-hq-01", "dental-hq-05"], name: "Andrea", lastName: "Guzmán", email: "andrea.guzman@dentalsonrisas.com", role: "employee", jobPosition: "Higienista Dental", status: "day_off", phone: "4421000009", daysOff: ["tuesday", "sunday"], image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" },
+    { id: "dental-staff-08", idOrganization: MOCK_ORGANIZATION_ID, idHeadquarters: ["dental-hq-04"], name: "Javier", lastName: "Morales", email: "javier.morales@dentalsonrisas.com", role: "employee", jobPosition: "Cirujano Maxilofacial", status: "active", activeTimeOff: "sick", phone: "8110000008", daysOff: ["monday", "sunday"] },
+    { id: "dental-staff-09", idOrganization: MOCK_ORGANIZATION_ID, idHeadquarters: ["dental-hq-01", "dental-hq-05"], name: "Andrea", lastName: "Guzmán", email: "andrea.guzman@dentalsonrisas.com", role: "employee", jobPosition: "Higienista Dental", status: "active", activeTimeOff: "day_off", phone: "4421000009", daysOff: ["tuesday", "sunday"], image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" },
     { id: "dental-staff-10", idOrganization: MOCK_ORGANIZATION_ID, idHeadquarters: ["dental-hq-03", "dental-hq-05"], name: "Mateo", lastName: "Navarro", email: "mateo.navarro@dentalsonrisas.com", role: "receptionist", jobPosition: "Admisión y Seguimiento", status: "inactive", phone: "4421000010", daysOff: ["saturday", "sunday"], start: "14:00", end: "19:00" },
 
     // --- PELUQUERÍA / ESTÉTICA (10) ---
@@ -429,10 +493,10 @@ const staffSeeds: StaffSeed[] = [
     { id: "hair-staff-04", idOrganization: MOCK_ORGANIZATION_ID_2, idHeadquarters: ["hair-hq-01"], name: "Natalia", lastName: "Pineda", email: "natalia.pineda@aurastudio.com", role: "receptionist", jobPosition: "Recepción Roma", status: "active", phone: "5520000004", daysOff: ["monday"], start: "10:00", end: "19:00" },
     { id: "hair-staff-05", idOrganization: MOCK_ORGANIZATION_ID_2, idHeadquarters: ["hair-hq-02"], name: "Diego", lastName: "Roldán", email: "diego.roldan@aurastudio.com", role: "employee", jobPosition: "Estilista Senior", status: "active", phone: "5520000005", daysOff: ["sunday", "wednesday"], start: "09:30", end: "19:30" },
     { id: "hair-staff-06", idOrganization: MOCK_ORGANIZATION_ID_2, idHeadquarters: ["hair-hq-02"], name: "Fernanda", lastName: "Núñez", email: "fernanda.nunez@aurastudio.com", role: "employee", jobPosition: "Tratamientos Capilares", status: "active", phone: "5520000006", daysOff: ["sunday"], image: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80" },
-    { id: "hair-staff-07", idOrganization: MOCK_ORGANIZATION_ID_2, idHeadquarters: ["hair-hq-01", "hair-hq-02"], name: "Gael", lastName: "Ibarra", email: "gael.ibarra@aurastudio.com", role: "employee", jobPosition: "Barbero & Facialista", status: "vacation", phone: "5520000007", daysOff: ["monday", "thursday"] },
-    { id: "hair-staff-08", idOrganization: MOCK_ORGANIZATION_ID_2, idHeadquarters: ["hair-hq-02"], name: "Ximena", lastName: "Lozano", email: "ximena.lozano@aurastudio.com", role: "employee", jobPosition: "Manicurista & Lashista", status: "training", phone: "5520000008", daysOff: ["sunday", "monday"] },
-    { id: "hair-staff-09", idOrganization: MOCK_ORGANIZATION_ID_2, idHeadquarters: ["hair-hq-01"], name: "Bruno", lastName: "Peña", email: "bruno.pena@aurastudio.com", role: "employee", jobPosition: "Asistente de Styling", status: "day_off", phone: "5520000009", daysOff: ["monday", "friday"], start: "12:00", end: "20:00" },
-    { id: "hair-staff-10", idOrganization: MOCK_ORGANIZATION_ID_2, idHeadquarters: ["hair-hq-02"], name: "Abril", lastName: "Correa", email: "abril.correa@aurastudio.com", role: "receptionist", jobPosition: "Recepción Condesa", status: "leave", phone: "5520000010", daysOff: ["sunday"] },
+    { id: "hair-staff-07", idOrganization: MOCK_ORGANIZATION_ID_2, idHeadquarters: ["hair-hq-01", "hair-hq-02"], name: "Gael", lastName: "Ibarra", email: "gael.ibarra@aurastudio.com", role: "employee", jobPosition: "Barbero & Facialista", status: "active", activeTimeOff: "vacation", phone: "5520000007", daysOff: ["monday", "thursday"] },
+    { id: "hair-staff-08", idOrganization: MOCK_ORGANIZATION_ID_2, idHeadquarters: ["hair-hq-02"], name: "Ximena", lastName: "Lozano", email: "ximena.lozano@aurastudio.com", role: "employee", jobPosition: "Manicurista & Lashista", status: "active", activeTimeOff: "training", phone: "5520000008", daysOff: ["sunday", "monday"] },
+    { id: "hair-staff-09", idOrganization: MOCK_ORGANIZATION_ID_2, idHeadquarters: ["hair-hq-01"], name: "Bruno", lastName: "Peña", email: "bruno.pena@aurastudio.com", role: "employee", jobPosition: "Asistente de Styling", status: "active", activeTimeOff: "day_off", phone: "5520000009", daysOff: ["monday", "friday"], start: "12:00", end: "20:00" },
+    { id: "hair-staff-10", idOrganization: MOCK_ORGANIZATION_ID_2, idHeadquarters: ["hair-hq-02"], name: "Abril", lastName: "Correa", email: "abril.correa@aurastudio.com", role: "receptionist", jobPosition: "Recepción Condesa", status: "active", activeTimeOff: "leave", phone: "5520000010", daysOff: ["sunday"] },
 
     // --- TATUAJES (10) ---
     { id: "tattoo-staff-01", idOrganization: MOCK_ORGANIZATION_ID_3, idHeadquarters: ["tattoo-hq-01", "tattoo-hq-02", "tattoo-hq-03"], name: "Dante", lastName: "Vega", email: "admin@tintaeterna.com", role: "administrator", jobPosition: "Fundador & Artista Residente", status: "active", phone: "5530000001", daysOff: ["monday", "tuesday"], start: "11:00", end: "20:00", image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80" },
@@ -441,9 +505,9 @@ const staffSeeds: StaffSeed[] = [
     { id: "tattoo-staff-04", idOrganization: MOCK_ORGANIZATION_ID_3, idHeadquarters: ["tattoo-hq-01"], name: "Karla", lastName: "Bautista", email: "karla.bautista@tintaeterna.com", role: "receptionist", jobPosition: "Booking Manager", status: "active", phone: "5530000004", daysOff: ["monday", "tuesday"], start: "11:00", end: "20:00" },
     { id: "tattoo-staff-05", idOrganization: MOCK_ORGANIZATION_ID_3, idHeadquarters: ["tattoo-hq-02"], name: "Iker", lastName: "Domínguez", email: "iker.dominguez@tintaeterna.com", role: "employee", jobPosition: "Tatuador Realismo", status: "active", phone: "3330000005", daysOff: ["sunday", "monday"], start: "12:00", end: "21:00" },
     { id: "tattoo-staff-06", idOrganization: MOCK_ORGANIZATION_ID_3, idHeadquarters: ["tattoo-hq-01", "tattoo-hq-02"], name: "Zoe", lastName: "Santana", email: "zoe.santana@tintaeterna.com", role: "employee", jobPosition: "Body Piercer", status: "active", phone: "3330000006", daysOff: ["sunday", "thursday"], start: "12:00", end: "20:00", image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=150&q=80" },
-    { id: "tattoo-staff-07", idOrganization: MOCK_ORGANIZATION_ID_3, idHeadquarters: ["tattoo-hq-03"], name: "León", lastName: "Treviño", email: "leon.trevino@tintaeterna.com", role: "employee", jobPosition: "Tatuador Tradicional", status: "vacation", phone: "8130000007", daysOff: ["monday", "sunday"], start: "12:00", end: "20:00" },
+    { id: "tattoo-staff-07", idOrganization: MOCK_ORGANIZATION_ID_3, idHeadquarters: ["tattoo-hq-03"], name: "León", lastName: "Treviño", email: "leon.trevino@tintaeterna.com", role: "employee", jobPosition: "Tatuador Tradicional", status: "active", activeTimeOff: "vacation", phone: "8130000007", daysOff: ["monday", "sunday"], start: "12:00", end: "20:00" },
     { id: "tattoo-staff-08", idOrganization: MOCK_ORGANIZATION_ID_3, idHeadquarters: ["tattoo-hq-02", "tattoo-hq-03"], name: "Nadia", lastName: "Cisneros", email: "nadia.cisneros@tintaeterna.com", role: "employee", jobPosition: "Ilustradora & Diseño", status: "active", phone: "8130000008", daysOff: ["sunday", "tuesday"], start: "12:00", end: "20:00" },
-    { id: "tattoo-staff-09", idOrganization: MOCK_ORGANIZATION_ID_3, idHeadquarters: ["tattoo-hq-03"], name: "Tadeo", lastName: "Quiroz", email: "tadeo.quiroz@tintaeterna.com", role: "employee", jobPosition: "Aprendiz de Tatuaje", status: "training", phone: "8130000009", daysOff: ["monday", "sunday"], start: "13:00", end: "19:00" },
+    { id: "tattoo-staff-09", idOrganization: MOCK_ORGANIZATION_ID_3, idHeadquarters: ["tattoo-hq-03"], name: "Tadeo", lastName: "Quiroz", email: "tadeo.quiroz@tintaeterna.com", role: "employee", jobPosition: "Aprendiz de Tatuaje", status: "active", activeTimeOff: "training", phone: "8130000009", daysOff: ["monday", "sunday"], start: "13:00", end: "19:00" },
     { id: "tattoo-staff-10", idOrganization: MOCK_ORGANIZATION_ID_3, idHeadquarters: ["tattoo-hq-02"], name: "Elena", lastName: "Pacheco", email: "elena.pacheco@tintaeterna.com", role: "receptionist", jobPosition: "Atención a Clientes", status: "inactive", phone: "3330000010", daysOff: ["sunday"], start: "12:00", end: "21:00" },
 
     // --- ÓPTICA CHICA (2 empleados) ---
@@ -451,37 +515,56 @@ const staffSeeds: StaffSeed[] = [
     { id: "optic-staff-02", idOrganization: MOCK_ORGANIZATION_ID_4, idHeadquarters: ["optic-hq-01"], name: "Tomás", lastName: "Cervantes", email: "tomas.cervantes@opticavision.com", role: "employee", jobPosition: "Asesor Óptico & Taller", status: "active", phone: "5540000002", daysOff: ["sunday", "wednesday"], start: "10:00", end: "19:00" },
 ];
 
-export const mockStaff: Staff[] = staffSeeds.map((s) => ({
-    id: s.id,
-    idOrganization: s.idOrganization,
-    idHeadquarters: s.idHeadquarters,
-    name: s.name,
-    lastName: s.lastName,
-    email: s.email,
-    emailVerified: s.status !== "inactive",
-    password: "Password123!",
-    role: s.role,
-    permissions: permissionsByRole(s.role),
-    jobPosition: s.jobPosition,
-    image: s.image,
-    status: s.status,
-    phone: s.phone,
-    emergencyContact: "5599887766 (Familiar)",
-    street: "Calle Principal 100",
-    city: "Ciudad de México",
-    state: "CDMX",
-    zipCode: "06000",
-    country: "México",
-    schedules: buildStaffSchedule(
-        s.daysOff,
-        s.start || "09:00",
-        s.end || "18:00",
-        "14:00",
-        "15:00"
-    ),
-    createdAt: "2026-06-05T10:00:00.000Z",
-    updatedAt: "2026-11-12T10:00:00.000Z",
-}));
+export const mockStaffTimeOff: StaffTimeOff[] = staffSeeds
+    .filter((s) => Boolean(s.activeTimeOff))
+    .map((s, idx) => ({
+        id: `timeoff-${String(idx + 1).padStart(3, "0")}`,
+        idOrganization: s.idOrganization,
+        idStaff: s.id,
+        type: s.activeTimeOff!,
+        startsAt: addDays(new Date(), -1).toISOString(),
+        endsAt: addDays(new Date(), 4).toISOString(),
+        reason: "Ausencia registrada en calendario laboral",
+        createdAt: addDays(new Date(), -3).toISOString(),
+        updatedAt: addDays(new Date(), -3).toISOString(),
+    }));
+
+export const mockStaff: Staff[] = staffSeeds.map((s) => {
+    const activeTimeOff = mockStaffTimeOff.find((t) => t.idStaff === s.id) || null;
+    return {
+        id: s.id,
+        idOrganization: s.idOrganization,
+        idHeadquarters: s.idHeadquarters,
+        name: s.name,
+        lastName: s.lastName,
+        email: s.email,
+        emailVerified: s.status !== "inactive",
+        role: s.role,
+        permissions: permissionsByRole(s.role),
+        jobPosition: s.jobPosition,
+        image: s.image,
+        status: s.status,
+        effectiveStatus: s.status === "active" && activeTimeOff ? activeTimeOff.type : s.status,
+        currentTimeOff: activeTimeOff,
+        phone: s.phone,
+        emergencyContactName: "Familiar directo",
+        emergencyContactPhone: "5599887766",
+        street: "Calle Principal 100",
+        city: "Ciudad de México",
+        state: "CDMX",
+        zipCode: "06000",
+        countryCode: "MX",
+        schedules: buildStaffSchedule(
+            s.daysOff,
+            s.start || "09:00",
+            s.end || "18:00",
+            "14:00",
+            "15:00"
+        ),
+        createdAt: "2026-06-05T10:00:00.000Z",
+        updatedAt: "2026-11-12T10:00:00.000Z",
+    };
+});
 
 // ==========================================
 // 3. SERVICIOS (services) — Catálogo realista por giro
@@ -496,7 +579,7 @@ interface ServiceSeed {
     description: string;
     category: string;
     price: number;
-    discount_percent: number;
+    discountPercent: number;
     durationMinutes: number;
     available?: boolean;
     image?: string;
@@ -504,50 +587,71 @@ interface ServiceSeed {
 
 const serviceSeeds: ServiceSeed[] = [
     // --- DENTISTA (8) ---
-    { id: "dental-srv-01", idOrganization: MOCK_ORGANIZATION_ID, idHeadquarters: ["dental-hq-01", "dental-hq-02", "dental-hq-03", "dental-hq-04", "dental-hq-05"], idStaff: ["dental-staff-01", "dental-staff-02"], name: "Consulta General", description: "Valoración clínica completa, diagnóstico y plan de tratamiento.", category: "Valoración", price: 500, discount_percent: 0, durationMinutes: 30, image: "https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=600&q=80" },
-    { id: "dental-srv-02", idOrganization: MOCK_ORGANIZATION_ID, idHeadquarters: ["dental-hq-01", "dental-hq-02", "dental-hq-03"], idStaff: ["dental-staff-02", "dental-staff-09"], name: "Limpieza Dental Ultrasónica", description: "Profilaxis con ultrasonido, remoción de sarro y pulido.", category: "Prevención", price: 750, discount_percent: 0, durationMinutes: 45, image: "https://images.unsplash.com/photo-1609840114035-3c981b782dfe?auto=format&fit=crop&w=600&q=80" },
-    { id: "dental-srv-03", idOrganization: MOCK_ORGANIZATION_ID, idHeadquarters: ["dental-hq-01", "dental-hq-02", "dental-hq-03", "dental-hq-04"], name: "Radiografía Periapical Digital", description: "Toma radiográfica digital de alta precisión por pieza.", category: "Diagnóstico", price: 250, discount_percent: 0, durationMinutes: 15, image: "https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=600&q=80" },
-    { id: "dental-srv-04", idOrganization: MOCK_ORGANIZATION_ID, idHeadquarters: ["dental-hq-01", "dental-hq-02", "dental-hq-03"], idStaff: ["dental-staff-03"], name: "Control de Ortodoncia", description: "Ajuste mensual de brackets o entrega de alineadores.", category: "Ortodoncia", price: 850, discount_percent: 10, durationMinutes: 40, image: "https://images.unsplash.com/photo-1606811971618-4486d14f3f99?auto=format&fit=crop&w=600&q=80" },
-    { id: "dental-srv-05", idOrganization: MOCK_ORGANIZATION_ID, idHeadquarters: ["dental-hq-01", "dental-hq-02", "dental-hq-03"], idStaff: ["dental-staff-02"], name: "Resina Estética", description: "Restauración dental con resina fotocurable de tono natural.", category: "Restauración", price: 900, discount_percent: 0, durationMinutes: 45, image: "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=600&q=80" },
-    { id: "dental-srv-06", idOrganization: MOCK_ORGANIZATION_ID, idHeadquarters: ["dental-hq-01", "dental-hq-02"], idStaff: ["dental-staff-09"], name: "Blanqueamiento LED", description: "Aclaramiento dental en consultorio con lámpara LED.", category: "Estética", price: 2800, discount_percent: 20, durationMinutes: 60, image: "https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=600&q=80" },
-    { id: "dental-srv-07", idOrganization: MOCK_ORGANIZATION_ID, idHeadquarters: ["dental-hq-02", "dental-hq-03", "dental-hq-04"], idStaff: ["dental-staff-06", "dental-staff-07"], name: "Endodoncia Unirradicular", description: "Tratamiento de conductos con localizador apical.", category: "Endodoncia", price: 3200, discount_percent: 5, durationMinutes: 75 },
-    { id: "dental-srv-08", idOrganization: MOCK_ORGANIZATION_ID, idHeadquarters: ["dental-hq-02", "dental-hq-05"], idStaff: ["dental-staff-05"], name: "Corona de Zirconia CAD/CAM", description: "Prótesis fija libre de metal diseñada digitalmente.", category: "Prótesis", price: 6800, discount_percent: 0, durationMinutes: 60, available: false },
+    { id: "dental-srv-01", idOrganization: MOCK_ORGANIZATION_ID, idHeadquarters: ["dental-hq-01", "dental-hq-02", "dental-hq-03", "dental-hq-04", "dental-hq-05"], idStaff: ["dental-staff-01", "dental-staff-02"], name: "Consulta General", description: "Valoración clínica completa, diagnóstico y plan de tratamiento.", category: "Valoración", price: 500, discountPercent: 0, durationMinutes: 30, image: "https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=600&q=80" },
+    { id: "dental-srv-02", idOrganization: MOCK_ORGANIZATION_ID, idHeadquarters: ["dental-hq-01", "dental-hq-02", "dental-hq-03"], idStaff: ["dental-staff-02", "dental-staff-09"], name: "Limpieza Dental Ultrasónica", description: "Profilaxis con ultrasonido, remoción de sarro y pulido.", category: "Prevención", price: 750, discountPercent: 0, durationMinutes: 45, image: "https://images.unsplash.com/photo-1609840114035-3c981b782dfe?auto=format&fit=crop&w=600&q=80" },
+    { id: "dental-srv-03", idOrganization: MOCK_ORGANIZATION_ID, idHeadquarters: ["dental-hq-01", "dental-hq-02", "dental-hq-03", "dental-hq-04"], name: "Radiografía Periapical Digital", description: "Toma radiográfica digital de alta precisión por pieza.", category: "Diagnóstico", price: 250, discountPercent: 0, durationMinutes: 15, image: "https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=600&q=80" },
+    { id: "dental-srv-04", idOrganization: MOCK_ORGANIZATION_ID, idHeadquarters: ["dental-hq-01", "dental-hq-02", "dental-hq-03"], idStaff: ["dental-staff-03"], name: "Control de Ortodoncia", description: "Ajuste mensual de brackets o entrega de alineadores.", category: "Ortodoncia", price: 850, discountPercent: 10, durationMinutes: 40, image: "https://images.unsplash.com/photo-1606811971618-4486d14f3f99?auto=format&fit=crop&w=600&q=80" },
+    { id: "dental-srv-05", idOrganization: MOCK_ORGANIZATION_ID, idHeadquarters: ["dental-hq-01", "dental-hq-02", "dental-hq-03"], idStaff: ["dental-staff-02"], name: "Resina Estética", description: "Restauración dental con resina fotocurable de tono natural.", category: "Restauración", price: 900, discountPercent: 0, durationMinutes: 45, image: "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=600&q=80" },
+    { id: "dental-srv-06", idOrganization: MOCK_ORGANIZATION_ID, idHeadquarters: ["dental-hq-01", "dental-hq-02"], idStaff: ["dental-staff-09"], name: "Blanqueamiento LED", description: "Aclaramiento dental en consultorio con lámpara LED.", category: "Estética", price: 2800, discountPercent: 20, durationMinutes: 60, image: "https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=600&q=80" },
+    { id: "dental-srv-07", idOrganization: MOCK_ORGANIZATION_ID, idHeadquarters: ["dental-hq-02", "dental-hq-03", "dental-hq-04"], idStaff: ["dental-staff-06", "dental-staff-07"], name: "Endodoncia Unirradicular", description: "Tratamiento de conductos con localizador apical.", category: "Endodoncia", price: 3200, discountPercent: 5, durationMinutes: 75 },
+    { id: "dental-srv-08", idOrganization: MOCK_ORGANIZATION_ID, idHeadquarters: ["dental-hq-02", "dental-hq-05"], idStaff: ["dental-staff-05"], name: "Corona de Zirconia CAD/CAM", description: "Prótesis fija libre de metal diseñada digitalmente.", category: "Prótesis", price: 6800, discountPercent: 0, durationMinutes: 60, available: false },
 
     // --- PELUQUERÍA / ESTÉTICA (8) ---
-    { id: "hair-srv-01", idOrganization: MOCK_ORGANIZATION_ID_2, idHeadquarters: ["hair-hq-01", "hair-hq-02"], idStaff: ["hair-staff-01", "hair-staff-05"], name: "Corte de Cabello Estilizado", description: "Lavado, diagnóstico capilar, corte personalizado y secado.", category: "Corte", price: 450, discount_percent: 0, durationMinutes: 45, image: "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=600&q=80" },
-    { id: "hair-srv-02", idOrganization: MOCK_ORGANIZATION_ID_2, idHeadquarters: ["hair-hq-01", "hair-hq-02"], idStaff: ["hair-staff-02", "hair-staff-07"], name: "Diseño y Perfilado de Barba", description: "Toalla caliente, perfilado con navaja y bálsamo hidratante.", category: "Barbería", price: 280, discount_percent: 0, durationMinutes: 30, image: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=600&q=80" },
-    { id: "hair-srv-03", idOrganization: MOCK_ORGANIZATION_ID_2, idHeadquarters: ["hair-hq-01", "hair-hq-02"], idStaff: ["hair-staff-03"], name: "Balayage & Matiz", description: "Técnica de iluminación personalizada con protección de fibra.", category: "Colorimetría", price: 2600, discount_percent: 15, durationMinutes: 150, image: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=600&q=80" },
-    { id: "hair-srv-04", idOrganization: MOCK_ORGANIZATION_ID_2, idHeadquarters: ["hair-hq-01", "hair-hq-02"], idStaff: ["hair-staff-03"], name: "Retoque de Raíz", description: "Aplicación de tinte profesional en crecimiento y sellado.", category: "Colorimetría", price: 950, discount_percent: 0, durationMinutes: 60 },
-    { id: "hair-srv-05", idOrganization: MOCK_ORGANIZATION_ID_2, idHeadquarters: ["hair-hq-01", "hair-hq-02"], idStaff: ["hair-staff-06"], name: "Hidratación Profunda Capilar", description: "Mascarilla intensiva con vapor de ozono y ampolleta.", category: "Tratamientos", price: 650, discount_percent: 10, durationMinutes: 40 },
-    { id: "hair-srv-06", idOrganization: MOCK_ORGANIZATION_ID_2, idHeadquarters: ["hair-hq-01", "hair-hq-02"], idStaff: ["hair-staff-02", "hair-staff-07"], name: "Limpieza Facial Express", description: "Exfoliación suave, mascarilla purificante e hidratación.", category: "Estética", price: 420, discount_percent: 0, durationMinutes: 30 },
-    { id: "hair-srv-07", idOrganization: MOCK_ORGANIZATION_ID_2, idHeadquarters: ["hair-hq-01", "hair-hq-02"], idStaff: ["hair-staff-01", "hair-staff-05"], name: "Peinado Social / Ondas", description: "Estilizado profesional con termoprotector para eventos.", category: "Styling", price: 550, discount_percent: 0, durationMinutes: 45 },
-    { id: "hair-srv-08", idOrganization: MOCK_ORGANIZATION_ID_2, idHeadquarters: ["hair-hq-01"], idStaff: ["hair-staff-08"], name: "Lifting de Pestañas", description: "Rizado natural con tinte nutritivo de larga duración.", category: "Estética", price: 680, discount_percent: 0, durationMinutes: 50, available: false },
+    { id: "hair-srv-01", idOrganization: MOCK_ORGANIZATION_ID_2, idHeadquarters: ["hair-hq-01", "hair-hq-02"], idStaff: ["hair-staff-01", "hair-staff-05"], name: "Corte de Cabello Estilizado", description: "Lavado, diagnóstico capilar, corte personalizado y secado.", category: "Corte", price: 450, discountPercent: 0, durationMinutes: 45, image: "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=600&q=80" },
+    { id: "hair-srv-02", idOrganization: MOCK_ORGANIZATION_ID_2, idHeadquarters: ["hair-hq-01", "hair-hq-02"], idStaff: ["hair-staff-02", "hair-staff-07"], name: "Diseño y Perfilado de Barba", description: "Toalla caliente, perfilado con navaja y bálsamo hidratante.", category: "Barbería", price: 280, discountPercent: 0, durationMinutes: 30, image: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=600&q=80" },
+    { id: "hair-srv-03", idOrganization: MOCK_ORGANIZATION_ID_2, idHeadquarters: ["hair-hq-01", "hair-hq-02"], idStaff: ["hair-staff-03"], name: "Balayage & Matiz", description: "Técnica de iluminación personalizada con protección de fibra.", category: "Colorimetría", price: 2600, discountPercent: 15, durationMinutes: 150, image: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=600&q=80" },
+    { id: "hair-srv-04", idOrganization: MOCK_ORGANIZATION_ID_2, idHeadquarters: ["hair-hq-01", "hair-hq-02"], idStaff: ["hair-staff-03"], name: "Retoque de Raíz", description: "Aplicación de tinte profesional en crecimiento y sellado.", category: "Colorimetría", price: 950, discountPercent: 0, durationMinutes: 60 },
+    { id: "hair-srv-05", idOrganization: MOCK_ORGANIZATION_ID_2, idHeadquarters: ["hair-hq-01", "hair-hq-02"], idStaff: ["hair-staff-06"], name: "Hidratación Profunda Capilar", description: "Mascarilla intensiva con vapor de ozono y ampolleta.", category: "Tratamientos", price: 650, discountPercent: 10, durationMinutes: 40 },
+    { id: "hair-srv-06", idOrganization: MOCK_ORGANIZATION_ID_2, idHeadquarters: ["hair-hq-01", "hair-hq-02"], idStaff: ["hair-staff-02", "hair-staff-07"], name: "Limpieza Facial Express", description: "Exfoliación suave, mascarilla purificante e hidratación.", category: "Estética", price: 420, discountPercent: 0, durationMinutes: 30 },
+    { id: "hair-srv-07", idOrganization: MOCK_ORGANIZATION_ID_2, idHeadquarters: ["hair-hq-01", "hair-hq-02"], idStaff: ["hair-staff-01", "hair-staff-05"], name: "Peinado Social / Ondas", description: "Estilizado profesional con termoprotector para eventos.", category: "Styling", price: 550, discountPercent: 0, durationMinutes: 45 },
+    { id: "hair-srv-08", idOrganization: MOCK_ORGANIZATION_ID_2, idHeadquarters: ["hair-hq-01"], idStaff: ["hair-staff-08"], name: "Lifting de Pestañas", description: "Rizado natural con tinte nutritivo de larga duración.", category: "Estética", price: 680, discountPercent: 0, durationMinutes: 50, available: false },
 
     // --- TATUAJES (7) ---
-    { id: "tattoo-srv-01", idOrganization: MOCK_ORGANIZATION_ID_3, idHeadquarters: ["tattoo-hq-01", "tattoo-hq-02", "tattoo-hq-03"], idStaff: ["tattoo-staff-02", "tattoo-staff-01"], name: "Tatuaje Minimalista / Fine Line", description: "Pieza delicada hasta 6 cm con aguja fina y tinta negra.", category: "Fine Line", price: 1200, discount_percent: 0, durationMinutes: 60, image: "https://images.unsplash.com/photo-1598371839696-5c5bb00bdc28?auto=format&fit=crop&w=600&q=80" },
-    { id: "tattoo-srv-02", idOrganization: MOCK_ORGANIZATION_ID_3, idHeadquarters: ["tattoo-hq-01", "tattoo-hq-02"], idStaff: ["tattoo-staff-03"], name: "Sesión Blackwork Mediano", description: "Pieza de 10 a 15 cm en tinta sólida y puntillismo.", category: "Blackwork", price: 2800, discount_percent: 10, durationMinutes: 120, image: "https://images.unsplash.com/photo-1562962230-16e4623d36e6?auto=format&fit=crop&w=600&q=80" },
-    { id: "tattoo-srv-03", idOrganization: MOCK_ORGANIZATION_ID_3, idHeadquarters: ["tattoo-hq-02", "tattoo-hq-03"], idStaff: ["tattoo-staff-05"], name: "Sesión Realismo Sombras", description: "Sesión de 3 horas enfocada en volumen y detalle realista.", category: "Realismo", price: 4500, discount_percent: 0, durationMinutes: 180 },
-    { id: "tattoo-srv-04", idOrganization: MOCK_ORGANIZATION_ID_3, idHeadquarters: ["tattoo-hq-01", "tattoo-hq-02", "tattoo-hq-03"], idStaff: ["tattoo-staff-08", "tattoo-staff-01"], name: "Cotización y Diseño Custom", description: "Sesión creativa para definir composición, tamaño y boceto.", category: "Diseño", price: 500, discount_percent: 0, durationMinutes: 30 },
-    { id: "tattoo-srv-05", idOrganization: MOCK_ORGANIZATION_ID_3, idHeadquarters: ["tattoo-hq-01", "tattoo-hq-02"], idStaff: ["tattoo-staff-06"], name: "Piercing Titanio Grado Implante", description: "Perforación estéril con joyería de titanio hipoalergénica.", category: "Piercing", price: 650, discount_percent: 0, durationMinutes: 25 },
-    { id: "tattoo-srv-06", idOrganization: MOCK_ORGANIZATION_ID_3, idHeadquarters: ["tattoo-hq-01", "tattoo-hq-02", "tattoo-hq-03"], idStaff: ["tattoo-staff-01", "tattoo-staff-02", "tattoo-staff-03"], name: "Retoque de Tatuaje", description: "Repaso de líneas o sombras en piezas previamente cicatrizadas.", category: "Mantenimiento", price: 600, discount_percent: 15, durationMinutes: 45 },
-    { id: "tattoo-srv-07", idOrganization: MOCK_ORGANIZATION_ID_3, idHeadquarters: ["tattoo-hq-01", "tattoo-hq-02", "tattoo-hq-03"], name: "Kit de Cuidado Post-Tatuaje", description: "Jabón neutro, bálsamo cicatrizante y parche dermoprotector.", category: "Cuidado", price: 320, discount_percent: 0, durationMinutes: 10 },
+    { id: "tattoo-srv-01", idOrganization: MOCK_ORGANIZATION_ID_3, idHeadquarters: ["tattoo-hq-01", "tattoo-hq-02", "tattoo-hq-03"], idStaff: ["tattoo-staff-02", "tattoo-staff-01"], name: "Tatuaje Minimalista / Fine Line", description: "Pieza delicada hasta 6 cm con aguja fina y tinta negra.", category: "Fine Line", price: 1200, discountPercent: 0, durationMinutes: 60, image: "https://images.unsplash.com/photo-1598371839696-5c5bb00bdc28?auto=format&fit=crop&w=600&q=80" },
+    { id: "tattoo-srv-02", idOrganization: MOCK_ORGANIZATION_ID_3, idHeadquarters: ["tattoo-hq-01", "tattoo-hq-02"], idStaff: ["tattoo-staff-03"], name: "Sesión Blackwork Mediano", description: "Pieza de 10 a 15 cm en tinta sólida y puntillismo.", category: "Blackwork", price: 2800, discountPercent: 10, durationMinutes: 120, image: "https://images.unsplash.com/photo-1562962230-16e4623d36e6?auto=format&fit=crop&w=600&q=80" },
+    { id: "tattoo-srv-03", idOrganization: MOCK_ORGANIZATION_ID_3, idHeadquarters: ["tattoo-hq-02", "tattoo-hq-03"], idStaff: ["tattoo-staff-05"], name: "Sesión Realismo Sombras", description: "Sesión de 3 horas enfocada en volumen y detalle realista.", category: "Realismo", price: 4500, discountPercent: 0, durationMinutes: 180 },
+    { id: "tattoo-srv-04", idOrganization: MOCK_ORGANIZATION_ID_3, idHeadquarters: ["tattoo-hq-01", "tattoo-hq-02", "tattoo-hq-03"], idStaff: ["tattoo-staff-08", "tattoo-staff-01"], name: "Cotización y Diseño Custom", description: "Sesión creativa para definir composición, tamaño y boceto.", category: "Diseño", price: 500, discountPercent: 0, durationMinutes: 30 },
+    { id: "tattoo-srv-05", idOrganization: MOCK_ORGANIZATION_ID_3, idHeadquarters: ["tattoo-hq-01", "tattoo-hq-02"], idStaff: ["tattoo-staff-06"], name: "Piercing Titanio Grado Implante", description: "Perforación estéril con joyería de titanio hipoalergénica.", category: "Piercing", price: 650, discountPercent: 0, durationMinutes: 25 },
+    { id: "tattoo-srv-06", idOrganization: MOCK_ORGANIZATION_ID_3, idHeadquarters: ["tattoo-hq-01", "tattoo-hq-02", "tattoo-hq-03"], idStaff: ["tattoo-staff-01", "tattoo-staff-02", "tattoo-staff-03"], name: "Retoque de Tatuaje", description: "Repaso de líneas o sombras en piezas previamente cicatrizadas.", category: "Mantenimiento", price: 600, discountPercent: 15, durationMinutes: 45 },
+    { id: "tattoo-srv-07", idOrganization: MOCK_ORGANIZATION_ID_3, idHeadquarters: ["tattoo-hq-01", "tattoo-hq-02", "tattoo-hq-03"], name: "Kit de Cuidado Post-Tatuaje", description: "Jabón neutro, bálsamo cicatrizante y parche dermoprotector.", category: "Cuidado", price: 320, discountPercent: 0, durationMinutes: 10 },
 
     // --- ÓPTICA CHICA (6 servicios realistas) ---
-    { id: "optic-srv-01", idOrganization: MOCK_ORGANIZATION_ID_4, idHeadquarters: ["optic-hq-01"], idStaff: ["optic-staff-01"], name: "Examen Visual Computarizado", description: "Evaluación completa de agudeza visual, refracción y graduación.", category: "Optometría", price: 350, discount_percent: 0, durationMinutes: 30, image: "https://images.unsplash.com/photo-1574258495973-f010dfbb5371?auto=format&fit=crop&w=600&q=80" },
-    { id: "optic-srv-02", idOrganization: MOCK_ORGANIZATION_ID_4, idHeadquarters: ["optic-hq-01"], idStaff: ["optic-staff-01"], name: "Adaptación de Lentes de Contacto", description: "Pruebas de curvatura corneal, tolerancia e instrucción de uso.", category: "Contactología", price: 600, discount_percent: 10, durationMinutes: 45 },
-    { id: "optic-srv-03", idOrganization: MOCK_ORGANIZATION_ID_4, idHeadquarters: ["optic-hq-01"], idStaff: ["optic-staff-02"], name: "Ajuste y Mantenimiento de Armazón", description: "Nivelación de varillas, cambio de plaquetas y limpieza ultrasónica.", category: "Taller", price: 150, discount_percent: 0, durationMinutes: 15 },
-    { id: "optic-srv-04", idOrganization: MOCK_ORGANIZATION_ID_4, idHeadquarters: ["optic-hq-01"], idStaff: ["optic-staff-01"], name: "Evaluación Visual Infantil", description: "Tamizaje visual especializado para niños en edad escolar.", category: "Pediatría Visual", price: 450, discount_percent: 0, durationMinutes: 40 },
-    { id: "optic-srv-05", idOrganization: MOCK_ORGANIZATION_ID_4, idHeadquarters: ["optic-hq-01"], idStaff: ["optic-staff-02"], name: "Entrega y Calibración de Lentes", description: "Verificación de graduación, centro óptico y comodidad final.", category: "Entrega", price: 0, discount_percent: 0, durationMinutes: 20 },
-    { id: "optic-srv-06", idOrganization: MOCK_ORGANIZATION_ID_4, idHeadquarters: ["optic-hq-01"], idStaff: ["optic-staff-01"], name: "Paquete Lentes Monofocales + Antirreflejante", description: "Armazón de línea con micas graduadas y tratamiento filtro azul.", category: "Paquetes", price: 1850, discount_percent: 15, durationMinutes: 35 },
+    { id: "optic-srv-01", idOrganization: MOCK_ORGANIZATION_ID_4, idHeadquarters: ["optic-hq-01"], idStaff: ["optic-staff-01"], name: "Examen Visual Computarizado", description: "Evaluación completa de agudeza visual, refracción y graduación.", category: "Optometría", price: 350, discountPercent: 0, durationMinutes: 30, image: "https://images.unsplash.com/photo-1574258495973-f010dfbb5371?auto=format&fit=crop&w=600&q=80" },
+    { id: "optic-srv-02", idOrganization: MOCK_ORGANIZATION_ID_4, idHeadquarters: ["optic-hq-01"], idStaff: ["optic-staff-01"], name: "Adaptación de Lentes de Contacto", description: "Pruebas de curvatura corneal, tolerancia e instrucción de uso.", category: "Contactología", price: 600, discountPercent: 10, durationMinutes: 45 },
+    { id: "optic-srv-03", idOrganization: MOCK_ORGANIZATION_ID_4, idHeadquarters: ["optic-hq-01"], idStaff: ["optic-staff-02"], name: "Ajuste y Mantenimiento de Armazón", description: "Nivelación de varillas, cambio de plaquetas y limpieza ultrasónica.", category: "Taller", price: 150, discountPercent: 0, durationMinutes: 15 },
+    { id: "optic-srv-04", idOrganization: MOCK_ORGANIZATION_ID_4, idHeadquarters: ["optic-hq-01"], idStaff: ["optic-staff-01"], name: "Evaluación Visual Infantil", description: "Tamizaje visual especializado para niños en edad escolar.", category: "Pediatría Visual", price: 450, discountPercent: 0, durationMinutes: 40 },
+    { id: "optic-srv-05", idOrganization: MOCK_ORGANIZATION_ID_4, idHeadquarters: ["optic-hq-01"], idStaff: ["optic-staff-02"], name: "Entrega y Calibración de Lentes", description: "Verificación de graduación, centro óptico y comodidad final.", category: "Entrega", price: 0, discountPercent: 0, durationMinutes: 20 },
+    { id: "optic-srv-06", idOrganization: MOCK_ORGANIZATION_ID_4, idHeadquarters: ["optic-hq-01"], idStaff: ["optic-staff-01"], name: "Paquete Lentes Monofocales + Antirreflejante", description: "Armazón de línea con micas graduadas y tratamiento filtro azul.", category: "Paquetes", price: 1850, discountPercent: 15, durationMinutes: 35 },
 ];
 
-export const mockServices: Service[] = serviceSeeds.map((s) => ({
-    ...s,
-    currency: "MXN",
-    available: s.available ?? true,
-    createdAt: "2026-06-02T10:00:00.000Z",
-    updatedAt: "2026-11-10T10:00:00.000Z",
+export const mockServiceCategories: ServiceCategory[] = Array.from(
+    new Map(
+        serviceSeeds.map((s) => [
+            `${s.idOrganization}::${s.category}`,
+            { idOrganization: s.idOrganization, name: s.category },
+        ])
+    ).values()
+).map((cat, idx) => ({
+    id: `cat-${String(idx + 1).padStart(3, "0")}`,
+    idOrganization: cat.idOrganization,
+    name: cat.name,
+    sortOrder: idx + 1,
 }));
+
+export const mockServices: Service[] = serviceSeeds.map((s) => {
+    const matchedCat = mockServiceCategories.find(
+        (c) => c.idOrganization === s.idOrganization && c.name === s.category
+    );
+    const org = mockOrganizations.find((o) => o.id === s.idOrganization);
+    return {
+        ...s,
+        categoryId: matchedCat?.id ?? null,
+        currency: org?.defaultCurrency || "MXN",
+        available: s.available ?? true,
+        createdAt: "2026-06-02T10:00:00.000Z",
+        updatedAt: "2026-11-10T10:00:00.000Z",
+    };
+});
 
 // ==========================================
 // 4. CLIENTES (clients) — Generador realista de 6 meses por empresa
@@ -600,7 +704,7 @@ const generateOrgClients = (
         list.push({
             id: `${prefix}-cli-${String(i + 1).padStart(2, "0")}`,
             idOrganization,
-            idHeadquarter: hqIds[i % hqIds.length],
+            preferredHeadquarterId: hqIds[i % hqIds.length],
             name,
             lastName,
             email: hasEmail
@@ -741,11 +845,20 @@ const generateOrgAppointments = (
             ...buildRelativeSlot(dayOffset, hour, minute, durationMinutes, omitEndAt),
             durationMinutes,
             price,
-            discount_percent: 0,
+            discountPercent: 0,
             finalPrice,
             currency: "MXN",
             paymentStatus,
-            reminderSent: status === "confirmed" || status === "completed",
+            amountPaid:
+                paymentStatus === "paid"
+                    ? finalPrice
+                    : paymentStatus === "partial"
+                        ? Math.round(finalPrice * 0.4 * 100) / 100
+                        : 0,
+            reminderSentAt:
+                status === "confirmed" || status === "completed"
+                    ? createdDate
+                    : null,
             notes:
                 omitEndAt
                     ? "Hora de término abierta según atención."
@@ -754,6 +867,8 @@ const generateOrgAppointments = (
                         : undefined,
             cancellationReason:
                 status === "cancelled" ? "Cliente solicitó reagendar fecha" : undefined,
+            cancelledAt: status === "cancelled" ? createdDate : null,
+            createdByStaffId: staff.id,
             createdAt: createdDate,
             updatedAt: createdDate,
         });
@@ -905,31 +1020,83 @@ export const mockClientHistory: ClientHistory[] = [
 ];
 
 // ==========================================
-// 7. DISPONIBILIDAD LEGACY (availability)
+// 7. PAGOS Y REEMBOLSOS (payments) — Derivados de mockAppointments
 // ==========================================
-const defaultWeekdaySlots = [
-    { id: "slot-01", startTime: "09:00", endTime: "14:00", isAvailable: true },
-    { id: "slot-02", startTime: "14:00", endTime: "15:00", isAvailable: false },
-    { id: "slot-03", startTime: "15:00", endTime: "19:00", isAvailable: true },
-];
+const PAYMENT_METHODS: PaymentMethod[] = ["card", "cash", "transfer"];
 
-export const mockAvailabilityByDay: Record<string, AvailabilityTime> = {
-    monday: { id: "avail-mon", idHeadquarter: "dental-hq-01", dayOfWeek: "monday", status: "open", timeSlots: defaultWeekdaySlots },
-    tuesday: { id: "avail-tue", idHeadquarter: "dental-hq-01", dayOfWeek: "tuesday", status: "open", timeSlots: defaultWeekdaySlots },
-    wednesday: { id: "avail-wed", idHeadquarter: "dental-hq-01", dayOfWeek: "wednesday", status: "open", timeSlots: defaultWeekdaySlots },
-    thursday: { id: "avail-thu", idHeadquarter: "dental-hq-01", dayOfWeek: "thursday", status: "open", timeSlots: defaultWeekdaySlots },
-    friday: { id: "avail-fri", idHeadquarter: "dental-hq-01", dayOfWeek: "friday", status: "open", timeSlots: defaultWeekdaySlots },
-    saturday: { id: "avail-sat", idHeadquarter: "dental-hq-01", dayOfWeek: "saturday", status: "half-day", timeSlots: [{ id: "slot-04", startTime: "09:00", endTime: "13:00", isAvailable: true }] },
-    sunday: { id: "avail-sun", idHeadquarter: "dental-hq-01", dayOfWeek: "sunday", status: "closed", timeSlots: [] },
-};
+export const mockPayments: Payment[] = mockAppointments.flatMap<Payment>((apt, idx): Payment[] => {
+    if (apt.finalPrice <= 0) return [];
+    const method = PAYMENT_METHODS[idx % PAYMENT_METHODS.length];
 
-export const mockAvailabilitySchedule: AvailabilitySchedule = {
-    idHeadquarter: "dental-hq-01",
-    monday: mockAvailabilityByDay.monday,
-    tuesday: mockAvailabilityByDay.tuesday,
-    wednesday: mockAvailabilityByDay.wednesday,
-    thursday: mockAvailabilityByDay.thursday,
-    friday: mockAvailabilityByDay.friday,
-    saturday: mockAvailabilityByDay.saturday,
-    sunday: mockAvailabilityByDay.sunday,
-};
+    if (apt.paymentStatus === "paid") {
+        return [
+            {
+                id: `pay-${apt.id}-1`,
+                idOrganization: apt.idOrganization,
+                idAppointment: apt.id,
+                kind: "payment",
+                method,
+                amount: apt.finalPrice,
+                currency: apt.currency || "MXN",
+                reference: method !== "cash" ? `REF-${1000 + idx}` : undefined,
+                paidAt: apt.startAt,
+                receivedByStaffId: apt.idStaff,
+                createdAt: apt.startAt,
+            },
+        ];
+    }
+
+    if (apt.paymentStatus === "partial") {
+        const advance = Math.round(apt.finalPrice * 0.4 * 100) / 100;
+        return [
+            {
+                id: `pay-${apt.id}-1`,
+                idOrganization: apt.idOrganization,
+                idAppointment: apt.id,
+                kind: "payment",
+                method,
+                amount: advance > 0 ? advance : apt.finalPrice,
+                currency: apt.currency || "MXN",
+                notes: "Anticipo de reserva",
+                paidAt: apt.createdAt,
+                receivedByStaffId: apt.idStaff,
+                createdAt: apt.createdAt,
+            },
+        ];
+    }
+
+    if (apt.paymentStatus === "refunded") {
+        const deposit = Math.round(apt.finalPrice * 0.5 * 100) / 100;
+        if (deposit <= 0) return [];
+        return [
+            {
+                id: `pay-${apt.id}-1`,
+                idOrganization: apt.idOrganization,
+                idAppointment: apt.id,
+                kind: "payment",
+                method,
+                amount: deposit,
+                currency: apt.currency || "MXN",
+                notes: "Anticipo inicial",
+                paidAt: apt.createdAt,
+                receivedByStaffId: apt.idStaff,
+                createdAt: apt.createdAt,
+            },
+            {
+                id: `pay-${apt.id}-2`,
+                idOrganization: apt.idOrganization,
+                idAppointment: apt.id,
+                kind: "refund",
+                method,
+                amount: deposit,
+                currency: apt.currency || "MXN",
+                notes: "Reembolso por cancelación",
+                paidAt: apt.cancelledAt || apt.updatedAt,
+                receivedByStaffId: apt.idStaff,
+                createdAt: apt.cancelledAt || apt.updatedAt,
+            },
+        ];
+    }
+
+    return [];
+});

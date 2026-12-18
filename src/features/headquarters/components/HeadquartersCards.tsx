@@ -267,7 +267,8 @@ const HeadquartersCards: React.FC = () => {
                                             <div className="mt-3 flex items-start gap-2 text-xs text-gray dark:text-gray-light">
                                                 <MapPin className="size-4 text-brand/70 dark:text-brand-light/70 shrink-0 mt-0.5" />
                                                 <span className="line-clamp-2">
-                                                    {hq.street || "Sin calle"} {hq.number ? `No. ${hq.number}` : ""}
+                                                    {hq.street || "Sin calle"} {hq.extNumber ? `No. ${hq.extNumber}` : ""}{hq.intNumber ? ` Int. ${hq.intNumber}` : ""}
+                                                    {hq.neighborhood ? `, Col. ${hq.neighborhood}` : ""}
                                                     {hq.city ? `, ${hq.city}` : ""}
                                                     {hq.state ? `, ${hq.state}` : ""}
                                                     {hq.zipCode ? ` (C.P. ${hq.zipCode})` : ""}

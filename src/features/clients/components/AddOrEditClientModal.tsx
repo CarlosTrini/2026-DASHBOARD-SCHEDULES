@@ -66,10 +66,8 @@ const AddOrEditClientModal: React.FC<Props> = ({
     const { data: headquartersList = [] } = useQuery({
         queryKey: ["clients-modal-headquarters", userInfo?.idOrganization],
         queryFn: () =>
-            HeadquartersActionService.getAllHqByIdOrg(
-                userInfo?.idOrganization || "org_dental_sonrisas_01"
-            ),
-        enabled: isOpen,
+            HeadquartersActionService.getAllHqByIdOrg(userInfo?.idOrganization || ""),
+        enabled: isOpen && Boolean(userInfo?.idOrganization),
     });
 
     // STATE LOCAL PARA TAGS
@@ -135,8 +133,17 @@ const AddOrEditClientModal: React.FC<Props> = ({
     };
 
     const onSubmit = (data: AddUpdateClientData) => {
-
-        saveClient(data);
+        const payload: AddUpdateClientData = {
+            ...data,
+            id: isEditMode ? data.id : undefined,
+            idOrganization: userInfo?.idOrganization,
+            preferredHeadquarterId: data.preferredHeadquarterId || undefined,
+            email: data.email || undefined,
+            whatsapp: data.whatsapp || undefined,
+            birthDate: data.birthDate || undefined,
+            notes: data.notes || undefined,
+        };
+        saveClient(payload);
     };
 
     const hqOptions = headquartersList.map((hq) => ({
@@ -162,18 +169,15 @@ const AddOrEditClientModal: React.FC<Props> = ({
         if (clientToEdit) {
             reset({
                 id: clientToEdit.id,
-                idOrganization: clientToEdit.idOrganization,
-                idHeadquarter: clientToEdit.idHeadquarter || "",
+                preferredHeadquarterId: clientToEdit.preferredHeadquarterId || "",
                 name: clientToEdit.name,
                 lastName: clientToEdit.lastName,
-                email: clientToEdit.email,
+                email: clientToEdit.email || "",
                 phone: clientToEdit.phone,
                 whatsapp: clientToEdit.whatsapp || "",
                 birthDate: clientToEdit.birthDate || "",
                 tags: clientToEdit.tags || [],
-                noShowCount: clientToEdit.noShowCount ?? 0,
                 notes: clientToEdit.notes || "",
-                image: clientToEdit.image || "",
                 status: clientToEdit.status,
                 createdAt: clientToEdit.createdAt,
                 updatedAt: clientToEdit.updatedAt,
@@ -181,8 +185,7 @@ const AddOrEditClientModal: React.FC<Props> = ({
         } else {
             reset({
                 ...AddUpdateClientDefault,
-                idOrganization: userInfo?.idOrganization || "",
-                idHeadquarter: currentHeadquarter?.id || "",
+                preferredHeadquarterId: currentHeadquarter?.id || "",
             });
         }
         setStep(1)
@@ -352,7 +355,7 @@ const AddOrEditClientModal: React.FC<Props> = ({
                                     id="client-hq"
                                     options={hqOptions}
                                     placeholder="Selecciona una sede"
-                                    {...register("idHeadquarter")}
+                                    {...register("preferredHeadquarterId")}
                                 />
                             </div>
 

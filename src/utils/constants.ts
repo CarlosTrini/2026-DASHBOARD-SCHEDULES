@@ -3,18 +3,31 @@ import type { Days, StatusClient, SystemPermission } from "@/types/systemTypes";
 export const PREFIX_PATH_ADMIN = "/admin";
 export const PREFIX_PATH_AUTH = "/auth";
 
-// ============================================== CONSTANTES QUE SIRVE PARA TYPES
+// ============================================== CONSTANTES QUE SIRVEN PARA TYPES
+export const ORGANIZATION_STATUS = [
+    "trial",       // Periodo de prueba
+    "active",      // Suscripción activa
+    "suspended",   // Suspendida
+    "cancelled",   // Cancelada
+] as const;
+
+// Estado contractual / laboral del colaborador (tabla staff.status)
 export const STATUS_STAFF = [
+    "pending",     // Pendiente de alta / Onboarding
     "active",      // Activo / Laborando
     "inactive",    // Inactivo temporalmente
+    "suspended",   // Suspendido
+    "terminated",  // Baja definitiva
+] as const;
+
+// Ausencias temporales con rango de fechas (tabla staff_time_off.type)
+export const TIME_OFF_TYPE = [
     "vacation",    // Vacaciones
     "sick",        // Incapacidad médica
     "leave",       // Permiso / Licencia
-    "day_off",      // Día libre / Descanso
+    "day_off",     // Día libre / Descanso
     "training",    // En capacitación
-    "pending",     // Pendiente de alta / Onboarding
-    "suspended",   // Suspendido
-    "terminated",  // Baja definitiva
+    "other",       // Otro motivo
 ] as const;
 
 export const STATUS_HEADQUARTER = [
@@ -52,6 +65,18 @@ export const PAYMENT_STATUS_APPOINTMENT = [
     "paid",
     "partial",
     "refunded",
+] as const;
+
+export const PAYMENT_KIND = [
+    "payment",
+    "refund",
+] as const;
+
+export const PAYMENT_METHOD = [
+    "cash",
+    "card",
+    "transfer",
+    "other",
 ] as const;
 
 export const ROLE_SYSTEM = [
@@ -155,7 +180,6 @@ export const ROUTES_LINKS = {
     clients_route: `${PREFIX_PATH_ADMIN}/clients`,
     client_detail_route: (id: string | number) => `${PREFIX_PATH_ADMIN}/clients/${id}`,
     appointments_route: `${PREFIX_PATH_ADMIN}/appointments`,
-    opending_hours_route: `${PREFIX_PATH_ADMIN}/opening_hours`,  // PENDIENTE DE DEFINIR PERMANENCIA
     staff_route: `${PREFIX_PATH_ADMIN}/staff`,
     staff_edit_route: (id: string | number) => `${PREFIX_PATH_ADMIN}/staff/${id}`,
     staff_new_route: `${PREFIX_PATH_ADMIN}/staff/new`,

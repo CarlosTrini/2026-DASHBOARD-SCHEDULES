@@ -1,93 +1,124 @@
-import type { DashboardPeriodPreset, RoleSystem, SystemPermission } from "@/types/systemTypes";
-import { ALL_WEEK_DAYS, PERMISSIONS_ADMIN, PERMISSIONS_EMPLOYEE, PERMISSIONS_RECEPTIONIST, STATUS_CLIENT, STATUS_HEADQUARTER, STATUS_STAFF, TRANSLATE_DAYS } from "./constants";
+import type {
+    DashboardPeriodPreset,
+    EffectiveStaffStatus,
+    PaymentKind,
+    PaymentMethod,
+    RoleSystem,
+    StatusStaff,
+    SystemPermission,
+    TimeOffType,
+} from "@/types/systemTypes";
+import {
+    ALL_WEEK_DAYS,
+    PERMISSIONS_ADMIN,
+    PERMISSIONS_EMPLOYEE,
+    PERMISSIONS_RECEPTIONIST,
+    STATUS_CLIENT,
+    STATUS_HEADQUARTER,
+    STATUS_STAFF,
+    TIME_OFF_TYPE,
+    TRANSLATE_DAYS,
+} from "./constants";
 import { Option } from "@/components/form/select/Select";
 
 // PERMISOS
 export const translatePermissionsCatalog = (permission: SystemPermission): string => {
     const translateSection = {
-        dashboard: 'Dashboard',
-        clients: 'Clientes',
-        appointments: 'Citas',
-        staff: 'Personal',
-        headquarters: 'Sedes',
-        services: 'Servicios',
+        dashboard: "Dashboard",
+        clients: "Clientes",
+        appointments: "Citas",
+        staff: "Personal",
+        headquarters: "Sedes",
+        services: "Servicios",
     };
 
     const translateAction = {
-        create: 'Crear',
-        update: 'Actualizar datos de',
-        read: 'Ver información',
-        delete: 'Eliminar',
+        create: "Crear",
+        update: "Actualizar datos de",
+        read: "Ver información",
+        delete: "Eliminar",
     };
 
-    const [section, action] = permission.split(':');
+    const [section, action] = permission.split(":");
     return `${translateAction[action as keyof typeof translateAction]} ${translateSection[section as keyof typeof translateSection]}`;
-}
+};
 
 export const getPermissionsCatalog = (
-    type: RoleSystem | 'custom' | 'current' | '',
+    type: RoleSystem | "custom" | "current" | "",
     currentPermissions?: SystemPermission[]
 ): { value: SystemPermission; label: string }[] => {
-    if (!type || (type === 'current' && !currentPermissions)) {
-        // type current requiere el catálogo de permisos actuales del usuario a editar
+    if (!type || (type === "current" && !currentPermissions)) {
         return [];
     }
 
-    const catalogs: Record<RoleSystem | 'custom' | 'current', SystemPermission[]> = {
-        'administrator': [...PERMISSIONS_ADMIN],
-        'employee': [...PERMISSIONS_EMPLOYEE],
-        'receptionist': [...PERMISSIONS_RECEPTIONIST],
-        'custom': [...PERMISSIONS_ADMIN],
-        'current': currentPermissions ? [...currentPermissions] : []
+    const catalogs: Record<RoleSystem | "custom" | "current", SystemPermission[]> = {
+        administrator: [...PERMISSIONS_ADMIN],
+        employee: [...PERMISSIONS_EMPLOYEE],
+        receptionist: [...PERMISSIONS_RECEPTIONIST],
+        custom: [...PERMISSIONS_ADMIN],
+        current: currentPermissions ? [...currentPermissions] : [],
     };
 
-    return catalogs[type].map(p => ({
+    return catalogs[type].map((p) => ({
         value: p,
-        label: translatePermissionsCatalog(p)
+        label: translatePermissionsCatalog(p),
     }));
 };
 
-// DIAS DE HORARIOS
-
+// DÍAS DE HORARIOS
 export const getScheduleDaysCatalog = (): Option[] => {
-    const catalog = ALL_WEEK_DAYS.map(d => ({
+    return ALL_WEEK_DAYS.map((d) => ({
         label: TRANSLATE_DAYS[d],
-        value: d
+        value: d,
     }));
-
-    return catalog;
-}
+};
 
 // ESTATUS HEADQUARTERS
 export const translageStatusHeadquarters = {
-    "active": 'Activo',      // Operando normalmente
-    "inactive": 'Inactivo',    // Cerrada / Inactiva
-    "maintenance": 'Matenimiento',
-}
-export const getStatusHeadquartersCatalog = (): Option[] => STATUS_HEADQUARTER.map(s => ({ value: s, label: translageStatusHeadquarters[s] }))
-
-// ESTATUS STAFF
-export const translateStatusStaff = {
-    "active": 'Activo',
-    "inactive": 'Inactivo temporalmente',
-    "vacation": 'Vacaciones',
-    "sick": 'Incapacidad médica',
-    "leave": 'Permiso / Licencia',
-    "day_off": 'Día libre / Descanso',
-    "training": 'En capacitación',
-    "pending": 'Pendiente de alta / Onboarding',
-    "suspended": 'Suspendido',
-    "terminated": 'Baja definitiva',
+    active: "Activo",
+    inactive: "Inactivo",
+    maintenance: "Mantenimiento",
 };
-export const getStatusStaffCatalog = (): Option[] => STATUS_STAFF.map(s => ({ value: s, label: translateStatusStaff[s] }))
+export const getStatusHeadquartersCatalog = (): Option[] =>
+    STATUS_HEADQUARTER.map((s) => ({ value: s, label: translageStatusHeadquarters[s] }));
+
+// ESTATUS CONTRACTUAL STAFF (tabla staff.status)
+export const translateStatusStaff: Record<StatusStaff, string> = {
+    pending: "Pendiente de alta / Onboarding",
+    active: "Activo",
+    inactive: "Inactivo temporalmente",
+    suspended: "Suspendido",
+    terminated: "Baja definitiva",
+};
+export const getStatusStaffCatalog = (): Option[] =>
+    STATUS_STAFF.map((s) => ({ value: s, label: translateStatusStaff[s] }));
+
+// AUSENCIAS TEMPORALES STAFF (tabla staff_time_off.type)
+export const translateTimeOffType: Record<TimeOffType, string> = {
+    vacation: "Vacaciones",
+    sick: "Incapacidad médica",
+    leave: "Permiso / Licencia",
+    day_off: "Día libre / Descanso",
+    training: "En capacitación",
+    other: "Otra ausencia",
+};
+export const getTimeOffTypeCatalog = (): Option[] =>
+    TIME_OFF_TYPE.map((t) => ({ value: t, label: translateTimeOffType[t] }));
+
+// ESTATUS EFECTIVO STAFF (vista v_staff_current_status = estado laboral o ausencia vigente)
+export const translateEffectiveStaffStatus: Record<EffectiveStaffStatus, string> = {
+    ...translateStatusStaff,
+    ...translateTimeOffType,
+};
 
 // ESTATUS CLIENTES
 export const translateStatusClient = {
-    "active": 'Activo',
-    "inactive": 'Inactivo',
-    "blocked": 'Bloqueado',
+    active: "Activo",
+    inactive: "Inactivo",
+    blocked: "Bloqueado",
 };
-export const getStatusClientCatalog = (): Option[] => STATUS_CLIENT.map(s => ({ value: s, label: translateStatusClient[s] }));
+export const getStatusClientCatalog = (): Option[] =>
+    STATUS_CLIENT.map((s) => ({ value: s, label: translateStatusClient[s] }));
 
 // ESTATUS Y CATÁLOGOS DE CITAS (APPOINTMENTS)
 export const translateStatusAppointment = {
@@ -115,6 +146,17 @@ export const translatePaymentStatus = {
     refunded: "Reembolsado",
 } as const;
 
+export const translatePaymentKind: Record<PaymentKind, string> = {
+    payment: "Pago",
+    refund: "Reembolso",
+};
+
+export const translatePaymentMethod: Record<PaymentMethod, string> = {
+    cash: "Efectivo",
+    card: "Tarjeta",
+    transfer: "Transferencia",
+    other: "Otro",
+};
 
 // ============================================== CATÁLOGOS PARA SELECTS
 export const ROLE_CATALOG: Option[] = [
@@ -123,7 +165,10 @@ export const ROLE_CATALOG: Option[] = [
     { value: "receptionist", label: "Recepcionista" },
 ];
 
-export const STATUS_CATALOG: Option[] = [...STATUS_STAFF].map(s => ({ value: s, label: s }));
+export const STATUS_CATALOG: Option[] = [...STATUS_STAFF].map((s) => ({
+    value: s,
+    label: translateStatusStaff[s],
+}));
 
 export const STATUS_HEADQUARTER_CATALOG: Option[] = [
     { value: "active", label: "Activa" },
@@ -160,6 +205,32 @@ export const PAYMENT_STATUS_CATALOG: Option[] = [
     { value: "paid", label: "Pagado" },
     { value: "partial", label: "Anticipo / Parcial" },
     { value: "refunded", label: "Reembolsado" },
+];
+
+export const PAYMENT_KIND_CATALOG: Option[] = [
+    { value: "payment", label: "Cobro / Anticipo" },
+    { value: "refund", label: "Reembolso" },
+];
+
+export const PAYMENT_METHOD_CATALOG: Option[] = [
+    { value: "cash", label: "Efectivo" },
+    { value: "card", label: "Tarjeta" },
+    { value: "transfer", label: "Transferencia" },
+    { value: "other", label: "Otro" },
+];
+
+// PAÍSES ISO-3166-1 alpha-2
+export const COUNTRY_CODE_CATALOG: Option[] = [
+    { value: "MX", label: "México (MX)" },
+    { value: "CO", label: "Colombia (CO)" },
+    { value: "AR", label: "Argentina (AR)" },
+    { value: "CL", label: "Chile (CL)" },
+    { value: "PE", label: "Perú (PE)" },
+    { value: "ES", label: "España (ES)" },
+    { value: "US", label: "Estados Unidos (US)" },
+    { value: "GT", label: "Guatemala (GT)" },
+    { value: "CR", label: "Costa Rica (CR)" },
+    { value: "PA", label: "Panamá (PA)" },
 ];
 
 // ZONAS HORARIAS (IANA)

@@ -22,10 +22,41 @@ export interface ClientMetrics {
     activePercentage: number;
 }
 
-export type ClientPayload = Omit<Client, "id" | "createdAt" | "updatedAt"> & {
+export type ClientPayload = Omit<
+    Client,
+    "id" | "idOrganization" | "noShowCount" | "lastVisitAt" | "completedCount" | "nextAppointmentAt" | "createdAt" | "updatedAt"
+> & {
     id?: string;
+    idOrganization?: string;
     createdAt?: string;
     updatedAt?: string;
+};
+
+// Deriva estadísticas de solo lectura desde mockAppointments (espejo de vista v_client_stats)
+const enrichClientWithStats = (client: Client): Client => {
+    const clientApts = mockAppointments.filter((a) => a.idClient === client.id);
+    const completed = clientApts.filter((a) => a.status === "completed");
+    const noShowCount = clientApts.filter((a) => a.status === "no_show").length;
+    const lastVisitAt = completed
+        .map((a) => a.startAt)
+        .sort((a, b) => new Date(b).getTime() - new Date(a).getTime())[0];
+    const now = Date.now();
+    const nextAppointmentAt = clientApts
+        .filter(
+            (a) =>
+                (a.status === "pending" || a.status === "confirmed") &&
+                new Date(a.startAt).getTime() > now
+        )
+        .map((a) => a.startAt)
+        .sort((a, b) => new Date(a).getTime() - new Date(b).getTime())[0];
+
+    return {
+        ...client,
+        noShowCount,
+        completedCount: completed.length,
+        lastVisitAt: lastVisitAt || client.lastVisitAt,
+        nextAppointmentAt,
+    };
 };
 
 export interface ClientHistoryEnriched extends ClientHistory {
@@ -65,10 +96,12 @@ export const ClientsActionService = {
         await mockDelay();
         try {
             // Los clientes pertenecen a la organización (compartidos entre sedes)
-            const clientsFiltered = mockClients.filter((client) => {
-                const matchesOrg = idOrg ? client.idOrganization === idOrg : true;
-                return matchesOrg;
-            });
+            const clientsFiltered = mockClients
+                .filter((client) => {
+                    const matchesOrg = idOrg ? client.idOrganization === idOrg : true;
+                    return matchesOrg;
+                })
+                .map(enrichClientWithStats);
 
             return makePagination<Client>({
                 items: clientsFiltered,
@@ -91,7 +124,7 @@ export const ClientsActionService = {
 
             if (!clientFound) throw new Error("No se ha encontrado este cliente");
 
-            return clientFound;
+            return enrichClientWithStats(clientFound);
         } catch (error) {
             console.error("getClientById =>", error);
             throw error;
@@ -102,9 +135,10 @@ export const ClientsActionService = {
         try {
             await mockDelay();
 
-            const clientsFiltered = idOrg
+            const clientsFiltered = (idOrg
                 ? mockClients.filter((c) => c.idOrganization === idOrg)
-                : mockClients;
+                : mockClients
+            ).map(enrichClientWithStats);
 
             const total = clientsFiltered.length;
             const active = clientsFiltered.filter((c) => c.status === "active").length;
@@ -198,13 +232,13 @@ export const ClientsActionService = {
             const newClient: Client = {
                 ...clientData,
                 id: crypto.randomUUID(),
-                noShowCount: clientData.noShowCount ?? 0,
+                idOrganization: clientData.idOrganization || "",
                 createdAt: now,
                 updatedAt: now,
             };
 
             mockClients.unshift(newClient);
-            return newClient;
+            return enrichClientWithStats(newClient);
         } catch (error) {
             console.error("createClient =>", error);
             throw error;
@@ -237,7 +271,7 @@ export const ClientsActionService = {
             }
 
             if (!result) throw new Error("No se encontró el cliente a actualizar");
-            return result;
+            return enrichClientWithStats(result);
         } catch (error) {
             console.error("updateClient =>", error);
             throw error;

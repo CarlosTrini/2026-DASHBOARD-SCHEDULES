@@ -120,7 +120,7 @@ const MultiHeadquartersSummary = () => {
                                         <span className="system-text-theme-muted block">Citas</span>
                                         <span className="font-bold text-gray-dark dark:text-light-accent inline-flex items-center gap-1">
                                             <Calendar className="size-3 text-brand" />
-                                            {hq.totalSchedules} ({hq.todaySchedules} hoy)
+                                            {hq.totalAppointments} ({hq.todayAppointments} hoy)
                                         </span>
                                     </div>
 

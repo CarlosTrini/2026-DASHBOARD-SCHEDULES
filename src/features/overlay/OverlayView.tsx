@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 // ZUSTAND
 import { useHeadquarterStore } from "@/store/useHeadquarterStore";
 import { useUserStore } from "@/store/useUserStore";
+import { useOrganizationStore } from "@/store/useOrganizationStore";
 
 // TANSTACK QUERY
 import { useQuery } from '@tanstack/react-query';
@@ -44,6 +45,7 @@ export default function OverlayView() {
     // ZUSTAND STORES
     const { allHeadquarters, setCurrentHeadquarter, currentHeadquarter, clearHeadquarter } = useHeadquarterStore();
     const { userInfo, userRole, clearAllSession } = useUserStore();
+    const { clearOrganization } = useOrganizationStore();
 
     // LOCAL STATE
     const [selectedHqId, setSelectedHqId] = useState<string | null>(null);
@@ -92,6 +94,7 @@ export default function OverlayView() {
     const handleLogout = () => {
         clearAllSession();
         clearHeadquarter();
+        clearOrganization();
         deleteCookieToken();
         Navigate.push(ROUTES_LINKS.signin_route);
     };
@@ -260,7 +263,7 @@ export default function OverlayView() {
                                                     <div className="flex items-start gap-1.5">
                                                         <MapPin className="w-3.5 h-3.5 text-brand/70 dark:text-brand-light/70 shrink-0 mt-0.5" />
                                                         <span className="line-clamp-2">
-                                                            {headquarter.street} {headquarter.number || ''}, {headquarter.city || ''} {headquarter.state ? `(${headquarter.state})` : ''}
+                                                            {headquarter.street} {headquarter.extNumber || ''}{headquarter.intNumber ? ` Int. ${headquarter.intNumber}` : ''}, {headquarter.city || ''} {headquarter.state ? `(${headquarter.state})` : ''}
                                                         </span>
                                                     </div>
 

@@ -10,6 +10,7 @@ import { DropdownItem } from "../ui/dropdown/DropdownItem";
 import Badge from "../ui/badge/Badge";
 import { useUserStore } from "@/store/useUserStore";
 import { useHeadquarterStore } from "@/store/useHeadquarterStore";
+import { useOrganizationStore } from "@/store/useOrganizationStore";
 import { deleteCookieToken } from "@/utils/cookieActionsToken";
 import { ROUTES_LINKS } from "@/utils/constants";
 import AvatarSystem from "../shared/AvatarSystem";
@@ -25,6 +26,7 @@ export default function UserDropdown() {
   // ZUSTAN - STORE
   const { clearAllSession, userInfo, userRole } = useUserStore();
   const { clearHeadquarter } = useHeadquarterStore();
+  const { clearOrganization } = useOrganizationStore();
 
   // FUNCTIONS
 
@@ -43,6 +45,7 @@ export default function UserDropdown() {
   const closeSession = () => {
     clearAllSession();
     clearHeadquarter();
+    clearOrganization();
     deleteCookieToken();
     Navigate.push(ROUTES_LINKS.signin_route);
   };
@@ -121,7 +124,7 @@ export default function UserDropdown() {
               <span>Mi Perfil</span>
             </DropdownItem>
           </li>
-          <li>
+          {/* <li>
             <DropdownItem
               onItemClick={closeDropdown}
               tag="a"
@@ -131,7 +134,7 @@ export default function UserDropdown() {
               <Settings className="h-4 w-4 text-gray dark:text-gray-light" />
               <span>Configuración</span>
             </DropdownItem>
-          </li>
+          </li> */}
         </ul>
 
         {/* Cerrar Sesión */}

@@ -31,9 +31,10 @@ import { StaffActionService } from "../../staff/services";
 import AddOrEditClientModal from "../../clients/components/AddOrEditClientModal";
 import { useUserStore } from "@/store/useUserStore";
 import { useHeadquarterStore } from "@/store/useHeadquarterStore";
+import { useOrganizationStore } from "@/store/useOrganizationStore";
 import {
-    PAYMENT_STATUS_CATALOG,
     APPOINTMENT_SOURCE_CATALOG,
+    PAYMENT_METHOD_CATALOG,
     STATUS_APPOINTMENT_CATALOG,
 } from "@/utils/systemCatalogs";
 
@@ -75,8 +76,8 @@ const buildCartItem = (service: Service, quantity: number = 1): AppointmentServi
     quantity,
     durationMinutes: service.durationMinutes,
     price: service.price,
-    discount_percent: service.discount_percent ?? 0,
-    finalPrice: calcLineFinalPrice(service.price, service.discount_percent ?? 0, quantity),
+    discountPercent: service.discountPercent ?? 0,
+    finalPrice: calcLineFinalPrice(service.price, service.discountPercent ?? 0, quantity),
 });
 
 const AddOrEditAppointmentsModal: React.FC<Props> = ({
@@ -91,6 +92,8 @@ const AddOrEditAppointmentsModal: React.FC<Props> = ({
     const isEditMode = Boolean(appointmentToEdit?.id);
     const { userInfo } = useUserStore();
     const { currentHeadquarter } = useHeadquarterStore();
+    const { currentOrganization } = useOrganizationStore();
+    const orgCurrency = currentOrganization?.defaultCurrency || "MXN";
     const queryClient = useQueryClient();
 
     const [isQuickClientOpen, setIsQuickClientOpen] = useState(false);
@@ -183,11 +186,11 @@ const AddOrEditAppointmentsModal: React.FC<Props> = ({
             basePrice,
             finalPrice,
             totalItems,
-            currency: appointmentToEdit?.currency || "MXN",
+            currency: appointmentToEdit?.currency || orgCurrency,
             hasEndTime: Boolean(selectedEndTime),
             endTimeLabel: selectedEndTime || "xx:xx",
         };
-    }, [selectedServices, appointmentToEdit, selectedDate, selectedStartTime, selectedEndTime]);
+    }, [selectedServices, appointmentToEdit, orgCurrency, selectedDate, selectedStartTime, selectedEndTime]);
 
     // Handlers del carrito interno de servicios
     const handleAddServiceToCart = (idService: string) => {
@@ -205,7 +208,7 @@ const AddOrEditAppointmentsModal: React.FC<Props> = ({
                 return {
                     ...item,
                     quantity: nextQty,
-                    finalPrice: calcLineFinalPrice(item.price, item.discount_percent, nextQty),
+                    finalPrice: calcLineFinalPrice(item.price, item.discountPercent, nextQty),
                 };
             });
         } else {
@@ -225,7 +228,7 @@ const AddOrEditAppointmentsModal: React.FC<Props> = ({
                 return {
                     ...item,
                     quantity: nextQty,
-                    finalPrice: calcLineFinalPrice(item.price, item.discount_percent, nextQty),
+                    finalPrice: calcLineFinalPrice(item.price, item.discountPercent, nextQty),
                 };
             })
             .filter(Boolean) as AppointmentServiceItem[];
@@ -255,7 +258,6 @@ const AddOrEditAppointmentsModal: React.FC<Props> = ({
                 endTime: endObj ? format(endObj, "HH:mm") : "",
                 status: appointmentToEdit.status,
                 source: appointmentToEdit.source || "admin",
-                paymentStatus: appointmentToEdit.paymentStatus || "pending",
                 notes: appointmentToEdit.notes || "",
             });
         } else {
@@ -279,9 +281,9 @@ const AddOrEditAppointmentsModal: React.FC<Props> = ({
                 : undefined;
 
             const payload = {
-                id: data.id || undefined,
-                idOrganization: userInfo?.idOrganization || "org_dental_sonrisas_01",
-                idHeadquarter: currentHeadquarter?.id || "11111111-1111-4111-8111-111111111101",
+                id: isEditMode ? data.id : undefined,
+                idOrganization: userInfo?.idOrganization || "",
+                idHeadquarter: currentHeadquarter?.id || "",
                 idClient: data.idClient,
                 idStaff: data.idStaff,
                 services: data.services,
@@ -289,14 +291,13 @@ const AddOrEditAppointmentsModal: React.FC<Props> = ({
                 source: data.source,
                 startAt: start.toISOString(),
                 endAt,
-                durationMinutes: computedPreview.duration,
-                price: computedPreview.basePrice,
-                discount_percent: 0,
-                finalPrice: computedPreview.finalPrice,
+                discountPercent: 0,
                 currency: computedPreview.currency,
-                paymentStatus: data.paymentStatus,
-                reminderSent: appointmentToEdit?.reminderSent ?? false,
-                notes: data.notes || undefined,
+                reminderSentAt: appointmentToEdit?.reminderSentAt ?? null,
+                createdByStaffId: userInfo?.id || null,
+                initialPaymentAmount: !isEditMode ? data.initialPaymentAmount : undefined,
+                initialPaymentMethod: !isEditMode ? data.initialPaymentMethod : undefined,
+                notes: data.notes?.trim() || undefined,
             };
 
             if (isEditMode) {
@@ -308,6 +309,8 @@ const AddOrEditAppointmentsModal: React.FC<Props> = ({
             queryClient.invalidateQueries({ queryKey: ["appointments-calendar"] });
             queryClient.invalidateQueries({ queryKey: ["appointments-table"] });
             queryClient.invalidateQueries({ queryKey: ["appointments-metrics"] });
+            queryClient.invalidateQueries({ queryKey: ["dashboard-kpis"] });
+            queryClient.invalidateQueries({ queryKey: ["dashboard-income-summary"] });
             onSuccessFeedback?.(
                 isEditMode
                     ? "Cita actualizada correctamente"
@@ -453,9 +456,9 @@ const AddOrEditAppointmentsModal: React.FC<Props> = ({
                                                 <span>{item.durationMinutes * item.quantity} min</span>
                                                 <span>•</span>
                                                 <span>{formatPrice(item.price, computedPreview.currency)} c/u</span>
-                                                {item.discount_percent > 0 ? (
+                                                {item.discountPercent > 0 ? (
                                                     <span className="text-warning font-medium">
-                                                        (-{item.discount_percent}%)
+                                                        (-{item.discountPercent}%)
                                                     </span>
                                                 ) : null}
                                             </div>
@@ -567,23 +570,14 @@ const AddOrEditAppointmentsModal: React.FC<Props> = ({
                         </div>
                     )}
 
-                    {/* Estatus, Pago y Canal */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    {/* Estatus y Canal */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <Label htmlFor="appointment-status">Estatus</Label>
                             <Select
                                 id="appointment-status"
                                 options={STATUS_APPOINTMENT_CATALOG}
                                 {...register("status")}
-                            />
-                        </div>
-
-                        <div>
-                            <Label htmlFor="appointment-payment">Estado de pago</Label>
-                            <Select
-                                id="appointment-payment"
-                                options={PAYMENT_STATUS_CATALOG}
-                                {...register("paymentStatus")}
                             />
                         </div>
 
@@ -596,6 +590,39 @@ const AddOrEditAppointmentsModal: React.FC<Props> = ({
                             />
                         </div>
                     </div>
+
+                    {/* Anticipo / Pago inicial opcional al crear (los cobros viven en payments) */}
+                    {!isEditMode && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-3 rounded-xl border border-gray/15 dark:border-white/10 bg-gray/3 dark:bg-white/2">
+                            <div>
+                                <Label htmlFor="appointment-initial-payment">
+                                    Anticipo / Pago inicial (opcional)
+                                </Label>
+                                <Input
+                                    id="appointment-initial-payment"
+                                    type="number"
+                                    min={0}
+                                    step={10}
+                                    placeholder="0"
+                                    {...register("initialPaymentAmount", {
+                                        setValueAs: (v) =>
+                                            v === "" || v === null || Number.isNaN(Number(v))
+                                                ? 0
+                                                : Number(v),
+                                    })}
+                                />
+                            </div>
+
+                            <div>
+                                <Label htmlFor="appointment-payment-method">Método de pago</Label>
+                                <Select
+                                    id="appointment-payment-method"
+                                    options={PAYMENT_METHOD_CATALOG}
+                                    {...register("initialPaymentMethod")}
+                                />
+                            </div>
+                        </div>
+                    )}
 
                     {/* Notas */}
                     <div>

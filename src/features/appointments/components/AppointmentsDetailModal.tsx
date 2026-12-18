@@ -26,13 +26,23 @@ import {
 
 import { AppointmentsActionService, type AppointmentEnriched } from "../services";
 import { ServicesActionService } from "../../services/services";
-import type { AppointmentServiceItem, Service, StatusAppointment } from "@/types/systemTypes";
+import type {
+    AppointmentServiceItem,
+    PaymentKind,
+    PaymentMethod,
+    Service,
+    StatusAppointment,
+} from "@/types/systemTypes";
 import { useHeadquarterStore } from "@/store/useHeadquarterStore";
 import { useUserStore } from "@/store/useUserStore";
 import { ROUTES_LINKS } from "@/utils/constants";
 import {
-    translatePaymentStatus,
+    PAYMENT_KIND_CATALOG,
+    PAYMENT_METHOD_CATALOG,
     translateAppointmentSource,
+    translatePaymentKind,
+    translatePaymentMethod,
+    translatePaymentStatus,
     translateStatusAppointment,
 } from "@/utils/systemCatalogs";
 import { getDateInfo } from "@/utils/dates";
@@ -93,11 +103,20 @@ const AppointmentsDetailModal: React.FC<Props> = ({
     const [cancelReason, setCancelReason] = useState("");
     const [showAddExtraService, setShowAddExtraService] = useState(false);
     const [extraServiceId, setExtraServiceId] = useState("");
+    const [showPaymentForm, setShowPaymentForm] = useState(false);
+    const [paymentForm, setPaymentForm] = useState<{
+        kind: PaymentKind;
+        method: PaymentMethod;
+        amount: string;
+        reference: string;
+    }>({ kind: "payment", method: "cash", amount: "", reference: "" });
 
     useEffect(() => {
         setCurrentAppointment(appointment);
         setShowAddExtraService(false);
         setExtraServiceId("");
+        setShowPaymentForm(false);
+        setPaymentForm({ kind: "payment", method: "cash", amount: "", reference: "" });
     }, [appointment]);
 
     // Catálogo de servicios para agregar servicios extra en curso
@@ -118,7 +137,44 @@ const AppointmentsDetailModal: React.FC<Props> = ({
         queryClient.invalidateQueries({ queryKey: ["appointments-table"] });
         queryClient.invalidateQueries({ queryKey: ["appointments-metrics"] });
         queryClient.invalidateQueries({ queryKey: ["clients-table"] });
+        queryClient.invalidateQueries({ queryKey: ["dashboard-kpis"] });
+        queryClient.invalidateQueries({ queryKey: ["dashboard-income-summary"] });
+        queryClient.invalidateQueries({ queryKey: ["dashboard-headquarters-summary"] });
     };
+
+    const { mutate: registerPayment, isPending: isSavingPayment } = useMutation({
+        mutationKey: ["add-appointment-payment"],
+        mutationFn: async () => {
+            if (!currentAppointment) return;
+            const amountNum = Number(paymentForm.amount);
+            return AppointmentsActionService.addAppointmentPayment({
+                idAppointment: currentAppointment.id,
+                idOrganization: currentAppointment.idOrganization,
+                kind: paymentForm.kind,
+                method: paymentForm.method,
+                amount: amountNum,
+                currency: currentAppointment.currency,
+                reference: paymentForm.reference || undefined,
+                receivedByStaffId: userInfo?.id || null,
+            });
+        },
+        onSuccess: (updated) => {
+            if (updated) {
+                setCurrentAppointment(updated);
+            }
+            invalidateAll();
+            setShowPaymentForm(false);
+            setPaymentForm({ kind: "payment", method: "cash", amount: "", reference: "" });
+            onSuccessFeedback?.(
+                paymentForm.kind === "refund"
+                    ? "Reembolso registrado correctamente"
+                    : "Pago registrado correctamente"
+            );
+        },
+        onError: (err: Error) => {
+            onErrorFeedback?.(err.message || "No se pudo registrar el movimiento");
+        },
+    });
 
     const { mutate: changeStatus, isPending: isUpdatingStatus } = useMutation({
         mutationKey: ["update-appointment-status"],
@@ -210,7 +266,7 @@ const AppointmentsDetailModal: React.FC<Props> = ({
                 return {
                     ...item,
                     quantity: nextQty,
-                    finalPrice: calcLineFinalPrice(item.price, item.discount_percent, nextQty),
+                    finalPrice: calcLineFinalPrice(item.price, item.discountPercent, nextQty),
                 };
             });
         } else {
@@ -222,8 +278,8 @@ const AppointmentsDetailModal: React.FC<Props> = ({
                     quantity: 1,
                     durationMinutes: found.durationMinutes,
                     price: found.price,
-                    discount_percent: found.discount_percent ?? 0,
-                    finalPrice: calcLineFinalPrice(found.price, found.discount_percent ?? 0, 1),
+                    discountPercent: found.discountPercent ?? 0,
+                    finalPrice: calcLineFinalPrice(found.price, found.discountPercent ?? 0, 1),
                 },
             ];
         }
@@ -240,7 +296,7 @@ const AppointmentsDetailModal: React.FC<Props> = ({
                 return {
                     ...item,
                     quantity: nextQty,
-                    finalPrice: calcLineFinalPrice(item.price, item.discount_percent, nextQty),
+                    finalPrice: calcLineFinalPrice(item.price, item.discountPercent, nextQty),
                 };
             })
             .filter(Boolean) as AppointmentServiceItem[];
@@ -447,6 +503,132 @@ const AppointmentsDetailModal: React.FC<Props> = ({
                             {translateAppointmentSource[currentAppointment.source || "admin"]}
                         </span>
                     </div>
+                </div>
+
+                {/* Pagos y reembolsos reales (tabla payments -> v_appointment_summaries) */}
+                <div className="p-3.5 rounded-xl bg-gray/5 dark:bg-white/4 border border-gray/10 dark:border-white/10 space-y-2.5 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] uppercase tracking-wider font-semibold text-gray/70 dark:text-gray-light/60 inline-flex items-center gap-1.5">
+                            <CreditCard className="size-3.5 text-brand" />
+                            Pagos ({formatPrice(currentAppointment.amountPaid || 0, currentAppointment.currency)} /{" "}
+                            {formatPrice(currentAppointment.finalPrice, currentAppointment.currency)})
+                        </span>
+
+                        <button
+                            type="button"
+                            onClick={() => {
+                                const pending = Math.max(
+                                    0,
+                                    Math.round((currentAppointment.finalPrice - (currentAppointment.amountPaid || 0)) * 100) / 100
+                                );
+                                setPaymentForm((prev) => ({
+                                    ...prev,
+                                    amount: prev.amount || (pending > 0 ? String(pending) : ""),
+                                }));
+                                setShowPaymentForm((v) => !v);
+                            }}
+                            className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:text-brand-dark dark:text-brand-light cursor-pointer"
+                        >
+                            <Plus className="size-3.5" />
+                            Registrar pago / reembolso
+                        </button>
+                    </div>
+
+                    {showPaymentForm && (
+                        <div className="p-3 rounded-xl border border-gray/15 dark:border-white/10 bg-light-accent dark:bg-black-light space-y-2.5">
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                <Select
+                                    options={PAYMENT_KIND_CATALOG}
+                                    value={paymentForm.kind}
+                                    onChange={(e) =>
+                                        setPaymentForm((prev) => ({
+                                            ...prev,
+                                            kind: e.target.value as PaymentKind,
+                                        }))
+                                    }
+                                />
+                                <Select
+                                    options={PAYMENT_METHOD_CATALOG}
+                                    value={paymentForm.method}
+                                    onChange={(e) =>
+                                        setPaymentForm((prev) => ({
+                                            ...prev,
+                                            method: e.target.value as PaymentMethod,
+                                        }))
+                                    }
+                                />
+                                <Input
+                                    type="number"
+                                    min={1}
+                                    step={10}
+                                    placeholder="Monto"
+                                    value={paymentForm.amount}
+                                    onChange={(e) =>
+                                        setPaymentForm((prev) => ({
+                                            ...prev,
+                                            amount: e.target.value,
+                                        }))
+                                    }
+                                />
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <Input
+                                    type="text"
+                                    placeholder="Folio o referencia (opcional)"
+                                    value={paymentForm.reference}
+                                    onChange={(e) =>
+                                        setPaymentForm((prev) => ({
+                                            ...prev,
+                                            reference: e.target.value,
+                                        }))
+                                    }
+                                />
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    disabled={isSavingPayment || !paymentForm.amount || Number(paymentForm.amount) <= 0}
+                                    onClick={() => registerPayment()}
+                                    className="shrink-0"
+                                >
+                                    {isSavingPayment ? <Loader2 className="size-3.5 animate-spin" /> : "Guardar"}
+                                </Button>
+                            </div>
+                        </div>
+                    )}
+
+                    {currentAppointment.payments && currentAppointment.payments.length > 0 ? (
+                        <div className="divide-y divide-gray/10 dark:divide-white/10">
+                            {currentAppointment.payments.map((pm) => (
+                                <div
+                                    key={pm.id}
+                                    className="flex items-center justify-between gap-2 py-1.5 first:pt-0 last:pb-0"
+                                >
+                                    <div className="min-w-0">
+                                        <span className="font-semibold text-gray-dark dark:text-light-accent">
+                                            {translatePaymentKind[pm.kind]} • {translatePaymentMethod[pm.method]}
+                                        </span>
+                                        <span className="ml-2 text-[11px] system-text-theme-muted">
+                                            {getDateInfo(pm.paidAt).dateShort}
+                                            {pm.reference ? ` • ${pm.reference}` : ""}
+                                        </span>
+                                    </div>
+                                    <span
+                                        className={`font-bold shrink-0 ${
+                                            pm.kind === "refund" ? "text-error" : "text-success"
+                                        }`}
+                                    >
+                                        {pm.kind === "refund" ? "-" : "+"}
+                                        {formatPrice(pm.amount, pm.currency)}
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <p className="text-[11px] italic system-text-theme-muted">
+                            Sin pagos registrados aún. Saldo pendiente:{" "}
+                            {formatPrice(currentAppointment.finalPrice, currentAppointment.currency)}
+                        </p>
+                    )}
                 </div>
 
                 {currentAppointment.notes && (

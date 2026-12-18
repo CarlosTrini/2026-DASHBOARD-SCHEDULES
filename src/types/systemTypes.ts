@@ -1,121 +1,147 @@
-import { ROLE_SYSTEM, STATUS_STAFF, SYSTEM_PERMISSIONS } from "@/utils/constants";
+import {
+    ORGANIZATION_STATUS,
+    PAYMENT_KIND,
+    PAYMENT_METHOD,
+    ROLE_SYSTEM,
+    STATUS_STAFF,
+    SYSTEM_PERMISSIONS,
+    TIME_OFF_TYPE,
+} from "@/utils/constants";
 
-// systemTypes.ts
+// ============================================== TIPOS BASE Y ENUMS
 export type Days = "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday";
-export type StatusAppointment = 'pending' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled' | 'no_show' | 'rescheduled';
-export type AppointmentSource = 'admin' | 'web' | 'whatsapp' | 'phone' | 'walk_in';
-export type StatusDay = 'open' | 'closed' | 'half-day';
+export type OrganizationStatus = (typeof ORGANIZATION_STATUS)[number];
+export type StatusAppointment = "pending" | "confirmed" | "in_progress" | "completed" | "cancelled" | "no_show" | "rescheduled";
+export type AppointmentSource = "admin" | "web" | "whatsapp" | "phone" | "walk_in";
 export type RoleSystem = (typeof ROLE_SYSTEM)[number];
 export type StatusStaff = (typeof STATUS_STAFF)[number];
+export type TimeOffType = (typeof TIME_OFF_TYPE)[number];
+export type EffectiveStaffStatus = StatusStaff | TimeOffType;
+export type StatusClient = "active" | "inactive" | "blocked";
+export type PaymentStatusAppointment = "pending" | "paid" | "partial" | "refunded";
+export type PaymentKind = (typeof PAYMENT_KIND)[number];
+export type PaymentMethod = (typeof PAYMENT_METHOD)[number];
+
 // Catálogo de permisos básicos del sistema (módulo:acción)
 export type SystemPermission = (typeof SYSTEM_PERMISSIONS)[number];
-// Tipo derivado de los permisos del sistema
+
+// Presets de filtro de fechas en Dashboard
 export type DashboardPeriodPreset = "today" | "week" | "month" | "year" | "custom";
 
-
-
-// Bloque horario (tabla availability_slots)
-export interface TimeSlot {
+// ============================================== ORGANIZACIÓN (TENANT RAÍZ)
+// Tabla: organizations (vive en useOrganizationStore, desacoplada de usuario y sede)
+export interface Organization {
     id: string;
-    startTime: string; // HH:mm
-    endTime: string;   // HH:mm
-    isAvailable: boolean; // false = bloque cerrado
+    name: string;
+    slug: string;
+    legalName?: string;
+    taxId?: string;
+    email?: string;
+    phone?: string;
+    logoUrl?: string;
+    defaultCurrency: string;   // Moneda ISO-4217 (ej. "MXN", "USD")
+    defaultTimezone: string;   // Zona horaria IANA (ej. "America/Mexico_City")
+    countryCode: string;       // País ISO-3166-1 alpha-2 (ej. "MX")
+    status: OrganizationStatus;
+    createdAt: string;
+    updatedAt: string;
 }
 
-// Horario de un día para una sede (tabla availability)
-export interface AvailabilityTime {
-    id: string;
-    idHeadquarter: string;
-    dayOfWeek: Days;
-    status: StatusDay;
-    timeSlots: TimeSlot[];
-}
-
-// Vista agregada de los 7 días de una sede. No es tabla: se arma con availability + availability_slots
-export interface AvailabilitySchedule {
-    idHeadquarter: string;
-    monday: AvailabilityTime;
-    tuesday: AvailabilityTime;
-    wednesday: AvailabilityTime;
-    thursday: AvailabilityTime;
-    friday: AvailabilityTime;
-    saturday: AvailabilityTime;
-    sunday: AvailabilityTime;
-}
-
-// horarios interface compatible con horarios de personal y sedes
+// ============================================== HORARIOS (COMPATIBLE CON SEDES Y PERSONAL)
+// Representación UI de headquarter_business_hours / staff_working_hours
 export interface DaySchedule {
     dayOfWeek: Days;          // 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday'
-    isActive: boolean;        // true = abierta, false = cerrada
+    isActive: boolean;        // true = abierta / labora, false = cerrada / descanso
     startTime: string;        // formato HH:mm (ej. "09:00")
     endTime: string;          // formato HH:mm (ej. "18:00")
-    breakStartTime?: string;  // formato HH:mm (opcional si cierra a mediodía)
-    breakEndTime?: string;    // formato HH:mm (opcional si cierra a mediodía)
+    breakStartTime?: string;  // formato HH:mm (opcional si cierra a mediodía -> 2 bloques en BD)
+    breakEndTime?: string;    // formato HH:mm (opcional si cierra a mediodía -> 2 bloques en BD)
 }
 
-// Usuario del sistema. No tiene tabla en la base de datos (ver pendientes de la documentación) se genera de data del staff...
+// ============================================== SESIÓN DE USUARIO (JWT + staff)
+// Proyección del colaborador autenticado (se guarda en useUserStore; organizationId viaja en el JWT)
 export interface UserSystem {
-    id: string;
-    idOrganization: string; // Tenant al que pertenece el usuario
-    idHeadquarters: string[];
+    id: string;                 // Staff.id (fuente única de identidad y perfil)
+    idOrganization: string;     // Tenant en el JWT (aislamiento multi-tenant)
+    idHeadquarters: string[];   // Sedes asignadas (tabla staff_headquarters)
     name: string;
     lastName?: string;
     email: string;
-    emailVerified: boolean;
+    emailVerified: boolean;     // Derivado de staff.email_verified_at !== null
     role: RoleSystem;
-    permissions: SystemPermission[];
+    permissions: SystemPermission[]; // Permisos efectivos (v_staff_effective_permissions)
     image?: string;
     status: StatusStaff;
     token: string;
 }
 
-// Personal (tabla staff). Un solo rol y un solo estatus a la vez
+// ============================================== AUSENCIAS DE PERSONAL (tabla staff_time_off)
+export interface StaffTimeOff {
+    id: string;
+    idOrganization: string;
+    idStaff: string;
+    type: TimeOffType;
+    startsAt: string;           // ISO 8601 (UTC)
+    endsAt: string;             // ISO 8601 (UTC)
+    reason?: string;
+    approvedByStaffId?: string | null;
+    createdAt: string;
+    updatedAt: string;
+}
+
+// ============================================== PERSONAL (tabla staff + vista v_staff_current_status)
 export interface Staff {
     id: string;
-    idOrganization: string; // Tenant al que pertenece el personal
-    idHeadquarters: string[];
+    idOrganization: string;         // Tenant (viaja por JWT en backend)
+    idHeadquarters: string[];       // Relación N:M -> staff_headquarters
     name: string;
     lastName: string;
     email: string;
-    emailVerified: boolean;
-    password: string;
+    emailVerified: boolean;         // Derivado de staff.email_verified_at
+    password?: string;              // Solo se envía en alta/invitación; nunca se retorna en GET
     role: RoleSystem;
-    permissions: SystemPermission[];
+    permissions: SystemPermission[]; // Permisos efectivos (v_staff_effective_permissions)
     jobPosition: string;
     image?: string;
-    status: StatusStaff;
+    status: StatusStaff;            // Estado contractual (pending, active, inactive, suspended, terminated)
+    effectiveStatus?: EffectiveStaffStatus; // Derivado (v_staff_current_status: status o ausencia vigente)
+    currentTimeOff?: StaffTimeOff | null;   // Ausencia activa hoy, si aplica
     phone: string;
-    emergencyContact?: string;
+    emergencyContactName?: string;  // 1FN: nombre contacto de emergencia
+    emergencyContactPhone?: string; // 1FN: teléfono contacto de emergencia
     street: string;
     city: string;
     state: string;
     zipCode: string;
-    country: string;
-    schedules: DaySchedule[]; // Horarios de trabajo del colaborador por sede
+    countryCode: string;            // ISO-2 (ej. "MX", "CO", "US")
+    schedules: DaySchedule[];       // Horarios de trabajo (staff_working_hours)
     updatedAt: string;
     createdAt: string;
 }
 
-// heardquartes (sedes)
+// Re-export de Sedes
 export type { Headquarters } from "./headquarters";
 
+// ============================================== CATEGORÍAS Y SERVICIOS (service_categories + services)
+export interface ServiceCategory {
+    id: string;
+    idOrganization: string;
+    name: string;
+    sortOrder: number;
+}
 
-// Relación personal-sede (migrada directamente a Staff.idHeadquarter[])
-export type StatusClient = "active" | "inactive" | "blocked";
-export type PaymentStatusAppointment = "pending" | "paid" | "partial" | "refunded";
-
-// Servicios (tabla services)
 export interface Service {
     id: string;
-    idOrganization: string;      // Tenant al que pertenece el servicio
-    idHeadquarters: string[];    // Sedes donde se ofrece este servicio (sin tabla pivote)
-    idStaff?: string[];          // Colaboradores habilitados para dar este servicio (opcional)
+    idOrganization: string;         // Tenant (viaja por JWT en backend)
+    idHeadquarters: string[];       // Relación N:M -> service_headquarters
+    idStaff?: string[];             // Relación N:M -> service_staff
+    categoryId?: string | null;     // FK -> service_categories.id
+    category?: string;              // Nombre legible resuelto de service_categories
     name: string;
     description?: string;
-    category?: string;           // Categoría para agrupar/filtrar (ej. "Ortodoncia", "Limpieza")
     price: number;
-    discount_percent: number;    // 0 a 100 en porcentaje (0 = sin descuento)
-    currency?: string;           // Moneda ISO (ej. "MXN", "USD")
+    discountPercent: number;        // 0 a 100 en porcentaje (0 = sin descuento)
+    currency?: string;              // Heredada de Organization.defaultCurrency (solo lectura)
     durationMinutes: number;
     image?: string;
     available: boolean;
@@ -123,91 +149,117 @@ export interface Service {
     updatedAt: string;
 }
 
-// Clientes / Pacientes (tabla clients)
+// ============================================== CLIENTES / PACIENTES (tabla clients + vista v_client_stats)
 export interface Client {
     id: string;
-    idOrganization: string;      // Tenant al que pertenece el cliente (compartido entre sedes de la org)
-    idHeadquarter?: string;      // Sede de registro o sede preferida del cliente
+    idOrganization: string;             // Tenant (compartido entre sedes de la org)
+    preferredHeadquarterId?: string;    // FK -> headquarters.id (sede preferida o de registro)
     name: string;
     lastName: string;
-    userName?: string;           // Opcional (si el cliente tiene cuenta/portal)
     email?: string;
-    phone: string;               // Clave para confirmaciones y recordatorios
+    phone: string;                      // Clave para confirmaciones y recordatorios
     whatsapp?: string;
-    birthDate?: string;          // YYYY-MM-DD (opcional)
-    tags?: string[];             // Etiquetas rápidas (ej. "VIP", "Primera vez", "Alérgico")
-    noShowCount?: number;        // Contador de inasistencias acumuladas
-    lastVisitAt?: string;        // Fecha de última visita completada (ISO 8601, útil para el listado)
-    notes?: string;              // Alergias, preferencias, observaciones
-    image?: string;
+    birthDate?: string;                 // YYYY-MM-DD (opcional)
+    tags?: string[];                    // Etiquetas resueltas de client_tags + tags
+    // Campos derivados de solo lectura (vista v_client_stats; no enviar en POST/PUT)
+    noShowCount?: number;
+    lastVisitAt?: string;
+    completedCount?: number;
+    nextAppointmentAt?: string;
+    notes?: string;                     // Preferencias u observaciones generales
     status: StatusClient;
     createdAt: string;
     updatedAt: string;
 }
 
-// Historial / Expediente de atención del cliente (tabla client_history — relación 1:N por idClient)
+// ============================================== EXPEDIENTE / HISTORIAL (client_history + client_history_attachments)
+export interface ClientHistoryAttachment {
+    id: string;
+    fileUrl: string;                    // URL en storage (S3 / R2 / Cloudinary)
+    mimeType?: string;
+    caption?: string;
+    sortOrder: number;
+}
+
 export interface ClientHistory {
     id: string;
-    idOrganization: string;           // Tenant propietario
-    idHeadquarter: string;            // FK -> Headquarters.id (sede donde ocurrió la atención)
-    idClient: string;                 // FK -> Client.id (cliente al que pertenece el registro)
-    idAppointment?: string;           // FK -> Appointments.id (opcional: si proviene de una cita agendada)
-    idStaff: string;                  // FK -> Staff.id (colaborador que atendió / registró)
-    idService?: string;               // FK -> Service.id (servicio realizado; opcional si es nota libre)
-    title: string;                    // Resumen corto (ej. "Limpieza Dental Ultrasónica", "Seguimiento")
-    description: string;              // Qué se hizo en la sesión / observaciones principales
-    notes?: string;                   // Notas internas adicionales
-    images?: string[];                // URLs de fotos de evidencia (antes/después, radiografías, resultados)
-    nextVisitRecommendation?: string; // Recomendación para siguiente visita (ej. "Control en 6 meses")
-    performedAt: string;              // Fecha/hora real de la atención (ISO 8601)
+    idOrganization: string;
+    idHeadquarter: string;              // FK -> headquarters.id
+    idClient: string;                   // FK -> clients.id
+    idAppointment?: string;             // FK -> appointments.id (opcional)
+    idStaff: string;                    // FK -> staff.id
+    idService?: string;                 // FK -> services.id (opcional si es nota libre)
+    title: string;
+    description: string;
+    notes?: string;
+    images?: string[];                  // URLs de evidencia (derivadas de client_history_attachments)
+    attachments?: ClientHistoryAttachment[];
+    nextVisitRecommendation?: string;   // Fecha YYYY-MM-DD (DATE en MySQL)
+    performedAt: string;                // ISO 8601 (UTC)
     createdAt: string;
     updatedAt: string;
 }
 
-// Ítem de servicio dentro de una cita (carrito interno con snapshot de precios y cantidad)
+// ============================================== CITAS Y PAGOS (appointments + appointment_services + payments)
 export interface AppointmentServiceItem {
-    idService: string;           // FK -> Service.id
-    name: string;                // Snapshot del nombre del servicio al momento de agendar
-    quantity: number;            // Cantidad solicitada (ej. 1, 2, 3)
-    durationMinutes: number;     // Snapshot de duración unitaria en minutos
-    price: number;               // Snapshot del precio unitario base
-    discount_percent: number;    // Snapshot del descuento unitario (0 a 100; 0 = sin descuento)
-    finalPrice: number;          // Subtotal de la línea ya con descuento y cantidad
+    idService: string;                  // FK -> services.id
+    name: string;                       // Snapshot histórico del nombre del servicio
+    quantity: number;                   // Cantidad solicitada (1..100)
+    durationMinutes: number;            // Snapshot histórico de duración unitaria
+    price: number;                      // Snapshot histórico de precio unitario
+    discountPercent: number;            // Snapshot histórico del descuento unitario (0..100)
+    finalPrice: number;                 // Subtotal calculado (line_total en MySQL)
 }
 
-// Citas (tabla appointments)
+export interface Payment {
+    id: string;
+    idOrganization: string;
+    idAppointment: string;
+    kind: PaymentKind;                  // "payment" | "refund"
+    method: PaymentMethod;              // "cash" | "card" | "transfer" | "other"
+    amount: number;                     // Siempre > 0; kind define el signo contable
+    currency: string;
+    reference?: string;                 // Folio de terminal bancaria / transferencia
+    notes?: string;
+    paidAt: string;                     // ISO 8601 (UTC)
+    receivedByStaffId?: string | null;
+    createdAt: string;
+}
+
 export interface Appointments {
     id: string;
-    idOrganization: string;          // Tenant al que pertenece la cita
-    idHeadquarter: string;           // Sede donde se realiza la cita
-    idClient: string;                // Cliente que agenda
-    idStaff: string;                 // Colaborador que atiende la cita
-    services: AppointmentServiceItem[]; // Servicios incluidos en la cita (1 o más, con cantidades)
+    idOrganization: string;
+    idHeadquarter: string;
+    idClient: string;
+    idStaff: string;
+    services: AppointmentServiceItem[]; // Carrito multi-servicio (appointment_services)
     status: StatusAppointment;
-    source?: AppointmentSource;      // Canal por el que se agendó la cita
-    startAt: string;                 // ISO 8601 con timezone
-    endAt?: string;                  // ISO 8601 con timezone (opcional si no se especifica hora de fin)
-    durationMinutes: number;         // Duración total acumulada de todos los servicios
-    price: number;                   // Subtotal base acumulado antes de descuentos
-    discount_percent?: number;       // Descuento global opcional (0 a 100; 0 = sin descuento)
-    finalPrice: number;              // Total final a cobrar ya con descuentos y cantidades
-    currency?: string;               // Moneda ISO (ej. "MXN")
-    paymentStatus?: PaymentStatusAppointment;
-    reminderSent?: boolean;          // Indica si ya se envió recordatorio al cliente
+    source?: AppointmentSource;
+    startAt: string;                    // ISO 8601 (UTC)
+    endAt?: string;                     // ISO 8601 (UTC) — opcional (NULL = hora abierta)
+    // Campos derivados desde v_appointment_summaries (calculados en backend)
+    durationMinutes: number;
+    price: number;                      // Subtotal base
+    discountPercent?: number;           // Descuento global (0..100)
+    finalPrice: number;                 // Total final a cobrar
+    amountPaid?: number;                // Neto pagado (pagos - reembolsos)
+    currency?: string;                  // Snapshot ISO-4217
+    paymentStatus?: PaymentStatusAppointment; // Derivado desde payments
+    reminderSentAt?: string | null;     // Fecha/hora del último recordatorio enviado
     notes?: string;
-    cancellationReason?: string;     // Motivo si status === "cancelled"
+    cancellationReason?: string;
+    cancelledAt?: string | null;
+    rescheduledFromId?: string | null;
+    createdByStaffId?: string | null;
     createdAt: string;
     updatedAt: string;
 }
 
+// ============================================== AUXILIARES UI
+export interface BussinessHours {
+    daysOfWeek: number[];
+    startTime: string;
+    endTime: string;
+}
 
-
-// LOGIN - REGISTER
-// authLoginData; esta interface se crea en zod viene del schema de signin...
-// authRegisterData; esta interface se crea en zod viene del schema de signup...
-
-// CALENDARIO DIAS DISPONIBLES
-export interface BussinessHours { daysOfWeek: number[], startTime: string, endTime: string };
-
-// FEEDBACK EN MODALES DE CITAS
 export type Feedback = { variant: "success" | "error"; message: string } | null;

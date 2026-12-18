@@ -1,6 +1,6 @@
 // import { apiClient } from "@/lib/axios";
-import type { Service } from "@/types/systemTypes";
-import { mockDelay, mockServices } from "@/utils/fakeData";
+import type { Service, ServiceCategory } from "@/types/systemTypes";
+import { mockDelay, mockOrganizations, mockServiceCategories, mockServices } from "@/utils/fakeData";
 import { makePagination } from "@/lib/api/paginationApi";
 import type { ResponseDataPaginated } from "@/types/apiTypes";
 import { getDateInfo } from "@/utils/dates";
@@ -14,8 +14,9 @@ export interface ServiceMetrics {
     availablePercentage: number;
 }
 
-export type ServicePayload = Omit<Service, "id" | "createdAt" | "updatedAt"> & {
+export type ServicePayload = Omit<Service, "id" | "idOrganization" | "createdAt" | "updatedAt"> & {
     id?: string;
+    idOrganization?: string;
     createdAt?: string;
     updatedAt?: string;
 };
@@ -65,6 +66,13 @@ export const ServicesActionService = {
         }
     },
 
+    getServiceCategories: async function (idOrg?: string): Promise<ServiceCategory[]> {
+        await mockDelay(200);
+        return mockServiceCategories
+            .filter((c) => (idOrg ? c.idOrganization === idOrg : true))
+            .sort((a, b) => a.sortOrder - b.sortOrder);
+    },
+
     getServiceMetrics: async function (idHq: string): Promise<ServiceMetrics> {
         try {
             await mockDelay();
@@ -77,7 +85,7 @@ export const ServicesActionService = {
             const available = servicesFiltered.filter((s) => s.available).length;
             const unavailable = total - available;
             const withDiscount = servicesFiltered.filter(
-                (s) => s.discount_percent > 0
+                (s) => s.discountPercent > 0
             ).length;
             const averagePrice =
                 total > 0
@@ -108,13 +116,23 @@ export const ServicesActionService = {
             if (!serviceData) throw new Error("No se recibió la información del servicio");
 
             const now = getDateInfo().iso;
+            const idOrg = serviceData.idOrganization || "";
+            const org = mockOrganizations.find((o) => o.id === idOrg);
+            const matchedCat = serviceData.categoryId
+                ? mockServiceCategories.find((c) => c.id === serviceData.categoryId)
+                : undefined;
             const newService: Service = {
                 ...serviceData,
                 id: crypto.randomUUID(),
+                idOrganization: idOrg,
+                categoryId: matchedCat?.id ?? serviceData.categoryId ?? null,
+                category: matchedCat?.name || serviceData.category,
+                currency: org?.defaultCurrency || serviceData.currency || "MXN",
                 createdAt: now,
                 updatedAt: now,
             };
 
+            mockServices.unshift(newService);
             return newService;
         } catch (error) {
             console.error("createService =>", error);

@@ -115,7 +115,7 @@ const IncomeSummaryTable = () => {
                                         {row.label}
                                     </TableCell>
                                     <TableCell className="py-2.5 px-3 text-center system-text-theme-light-gray">
-                                        {row.schedulesCount}
+                                        {row.appointmentsCount}
                                     </TableCell>
                                     <TableCell className="py-2.5 px-3 text-right font-bold text-success">
                                         {formatCurrency(row.paidRevenue)}

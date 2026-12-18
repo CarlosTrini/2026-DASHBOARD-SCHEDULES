@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useSidebar } from "../context/SidebarContext";
 import { useUserStore } from "@/store/useUserStore";
 import { useHeadquarterStore } from "@/store/useHeadquarterStore";
+import { useOrganizationStore } from "@/store/useOrganizationStore";
 import {
   LayoutDashboard,
   Layers,
@@ -61,12 +62,6 @@ const navigationSections: NavigationSection[] = [
         icon: <Calendar className="h-5 w-5" />,
         path: ROUTES_LINKS.appointments_route
       },
-      // {
-      //   key: "opening-hours",
-      //   label: "Horarios de atención",
-      //   icon: <Clock className="h-5 w-5" />,
-      //   path: ROUTES_LINKS.opending_hours_route,
-      // },
       {
         key: "headquarters",
         label: "Sedes",
@@ -127,6 +122,7 @@ const AppSidebar: React.FC = () => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered, toggleMobileSidebar } = useSidebar();
   const { clearAllSession, userInfo } = useUserStore();
   const { clearHeadquarter } = useHeadquarterStore();
+  const { clearOrganization, currentOrganization } = useOrganizationStore();
 
 
 
@@ -154,6 +150,7 @@ const AppSidebar: React.FC = () => {
   const closeSession = () => {
     clearAllSession();
     clearHeadquarter();
+    clearOrganization();
     deleteCookieToken();
     Navigate.push(ROUTES_LINKS.signin_route);
   };
@@ -224,10 +221,10 @@ const AppSidebar: React.FC = () => {
 
           {isSidebarVisibleExpanded && (
             <div className="flex flex-col overflow-hidden animate-in fade-in duration-200">
-              <span className="text-sm font-bold text-gray-dark dark:text-light leading-tight">
-                Dashboard
+              <span className="text-sm font-bold text-gray-dark dark:text-light leading-tight truncate">
+                {currentOrganization?.name || "Dashboard"}
               </span>
-              <span className="text-[13px] font-semibold system-text-theme-light-gray italic">
+              <span className="text-[13px] font-semibold system-text-theme-light-gray italic truncate">
                 Administración de Citas
               </span>
             </div>

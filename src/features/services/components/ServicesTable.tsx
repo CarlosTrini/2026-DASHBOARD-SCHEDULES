@@ -281,9 +281,9 @@ const ServicesTable: React.FC = () => {
                                         <TableBody className="divide-y divide-gray/10 dark:divide-gray/20">
                                             {
                                                 filteredServices.map((service) => {
-                                                    const hasDiscount = service.discount_percent > 0;
+                                                    const hasDiscount = service.discountPercent > 0;
                                                     const finalPrice = hasDiscount
-                                                        ? service.price * (1 - service.discount_percent / 100)
+                                                        ? service.price * (1 - service.discountPercent / 100)
                                                         : service.price;
 
                                                     return (
@@ -343,7 +343,7 @@ const ServicesTable: React.FC = () => {
                                                                                 {formatPrice(service.price, service.currency)}
                                                                             </span>
                                                                             <Badge color="warning" variant="light" size="xs" dot={false}>
-                                                                                -{service.discount_percent}%
+                                                                                -{service.discountPercent}%
                                                                             </Badge>
                                                                         </div>
                                                                     )}
@@ -409,9 +409,9 @@ const ServicesTable: React.FC = () => {
                             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
                                 {
                                     filteredServices.map((service) => {
-                                        const hasDiscount = service.discount_percent > 0;
+                                        const hasDiscount = service.discountPercent > 0;
                                         const finalPrice = hasDiscount
-                                            ? service.price * (1 - service.discount_percent / 100)
+                                            ? service.price * (1 - service.discountPercent / 100)
                                             : service.price;
 
                                         return (
@@ -453,7 +453,7 @@ const ServicesTable: React.FC = () => {
                                                                 dot={false}
                                                                 startIcon={<Percent className="size-2.5" />}
                                                             >
-                                                                -{service.discount_percent}%
+                                                                -{service.discountPercent}%
                                                             </Badge>
                                                         )}
                                                     </div>

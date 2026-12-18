@@ -30,6 +30,7 @@ import { useMutation } from "@tanstack/react-query";
 // STORES
 import { useUserStore } from "@/store/useUserStore";
 import { useHeadquarterStore } from "@/store/useHeadquarterStore";
+import { useOrganizationStore } from "@/store/useOrganizationStore";
 
 // SERVICES
 import { AuthActionService } from "../services/index";
@@ -46,6 +47,7 @@ export default function SignInView() {
     // ZUSTAND
     const { setToken, setUserInfo, setIsAuthenticated, setPermissions, setUserRole } = useUserStore();
     const { setCurrentHeadquarter, setAllHeadquarters } = useHeadquarterStore();
+    const { setCurrentOrganization } = useOrganizationStore();
 
     // HOOK-FORM
     const { register, reset, formState: { errors }, handleSubmit, setValue } = useForm<authLoginData>({
@@ -71,7 +73,7 @@ export default function SignInView() {
         mutationKey: ['login-form'],
         mutationFn: (data: authLoginData) => AuthActionService.authLogin(data),
         onSuccess: (res) => {
-            const dataUser = res;
+            const dataUser = res.user;
 
             if (dataUser) {
                 saveCookieToken(dataUser.token);
@@ -80,6 +82,9 @@ export default function SignInView() {
                 setUserRole(dataUser.role);
                 setIsAuthenticated(true);
                 setPermissions(dataUser.permissions);
+                if (res.organization) {
+                    setCurrentOrganization(res.organization);
+                }
                 reset();
 
                 // Revisar a cuántas sedes pertenece este usuario

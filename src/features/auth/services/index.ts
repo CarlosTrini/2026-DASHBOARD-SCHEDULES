@@ -1,35 +1,44 @@
 import type { authLoginData } from "../signin/schemas/authLoginSchema";
 // FAKE DATA
-import { mockStaff } from "@/utils/fakeData";
-import { UserSystem } from "@/types/systemTypes";
+import { mockOrganizations, mockStaff } from "@/utils/fakeData";
+import type { Organization, UserSystem } from "@/types/systemTypes";
+
+export interface AuthLoginResponse {
+    user: UserSystem;
+    organization: Organization | null;
+}
 
 export const AuthActionService = {
 
-    authLogin: async (data: authLoginData): Promise<UserSystem> => {
+    authLogin: async (data: authLoginData): Promise<AuthLoginResponse> => {
 
         try {
-            const user = mockStaff.find(user => user.email.toLocaleLowerCase().trim() === data.email.toLocaleLowerCase().trim());
+            const staffMember = mockStaff.find(
+                (item) => item.email.toLocaleLowerCase().trim() === data.email.toLocaleLowerCase().trim()
+            );
 
             // por mock se evalua solo el email, ya con back se evaluan haya
-            if (!user) throw new Error('Credenciales inválidas.');
+            if (!staffMember) throw new Error('Credenciales inválidas.');
 
-            // evaluar status cuando venga del back... y lanzar throw
-            // evaluar que venga token del back.... lanzar throw si no...
+            const organization =
+                mockOrganizations.find((org) => org.id === staffMember.idOrganization) || null;
 
-            // status ok
             return {
-                id: user?.id,
-                idOrganization: user?.idOrganization,
-                token: 'soy-un-token-fake',
-                idHeadquarters: user?.idHeadquarters,
-                name: user?.name,
-                lastName: user?.lastName,
-                email: user?.email,
-                emailVerified: user?.emailVerified ?? false,
-                role: user?.role,
-                permissions: user?.permissions ?? [],
-                image: user?.image,
-                status: user?.status,
+                user: {
+                    id: staffMember.id,
+                    idOrganization: staffMember.idOrganization,
+                    token: 'soy-un-token-fake',
+                    idHeadquarters: staffMember.idHeadquarters,
+                    name: staffMember.name,
+                    lastName: staffMember.lastName,
+                    email: staffMember.email,
+                    emailVerified: staffMember.emailVerified ?? false,
+                    role: staffMember.role,
+                    permissions: staffMember.permissions ?? [],
+                    image: staffMember.image,
+                    status: staffMember.status,
+                },
+                organization,
             };
         } catch (error: unknown) {
             console.error('AUTH-LOGIN ==>', error);
