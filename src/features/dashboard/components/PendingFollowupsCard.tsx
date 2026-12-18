@@ -4,22 +4,22 @@ import { useState } from "react";
 import Link from "next/link";
 import { format, parseISO } from "date-fns";
 import { BellRing, CalendarClock, ExternalLink } from "lucide-react";
-import type { ScheduleEnriched } from "@/features/schedules/services";
+import type { AppointmentEnriched } from "@/features/appointments/services";
 import type { UpcomingFollowup } from "../services";
 import { ROUTES_LINKS } from "@/utils/constants";
 import { getDateInfo } from "@/utils/dates";
 import Badge from "@/components/ui/badge/Badge";
 
 interface Props {
-    pendingToConfirm: ScheduleEnriched[];
+    pendingToConfirm: AppointmentEnriched[];
     upcomingFollowups: UpcomingFollowup[];
-    onSelectSchedule: (schedule: ScheduleEnriched) => void;
+    onSelectAppointment: (appointment: AppointmentEnriched) => void;
 }
 
 const PendingFollowupsCard = ({
     pendingToConfirm,
     upcomingFollowups,
-    onSelectSchedule,
+    onSelectAppointment,
 }: Props) => {
     const [activeTab, setActiveTab] = useState<"pending" | "followups">("pending");
 
@@ -31,11 +31,10 @@ const PendingFollowupsCard = ({
                     <button
                         type="button"
                         onClick={() => setActiveTab("pending")}
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                            activeTab === "pending"
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${activeTab === "pending"
                                 ? "bg-brand text-light-accent shadow-xs"
                                 : "system-text-theme-light-gray hover:text-gray-dark dark:hover:text-light-accent"
-                        }`}
+                            }`}
                     >
                         <BellRing className="size-3.5" />
                         Por confirmar ({pendingToConfirm.length})
@@ -44,11 +43,10 @@ const PendingFollowupsCard = ({
                     <button
                         type="button"
                         onClick={() => setActiveTab("followups")}
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                            activeTab === "followups"
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${activeTab === "followups"
                                 ? "bg-brand text-light-accent shadow-xs"
                                 : "system-text-theme-light-gray hover:text-gray-dark dark:hover:text-light-accent"
-                        }`}
+                            }`}
                     >
                         <CalendarClock className="size-3.5" />
                         Seguimientos ({upcomingFollowups.length})
@@ -64,23 +62,23 @@ const PendingFollowupsCard = ({
                     </div>
                 ) : (
                     <div className="space-y-2.5">
-                        {pendingToConfirm.map((schedule) => (
+                        {pendingToConfirm.map((appointment) => (
                             <button
-                                key={schedule.id}
+                                key={appointment.id}
                                 type="button"
-                                onClick={() => onSelectSchedule(schedule)}
+                                onClick={() => onSelectAppointment(appointment)}
                                 className="w-full text-left p-3 rounded-xl border border-gray/15 dark:border-white/10 hover:border-warning transition flex items-start justify-between gap-2 cursor-pointer"
                             >
                                 <div className="min-w-0 space-y-0.5">
                                     <p className="text-xs font-bold text-gray-dark dark:text-light-accent truncate">
-                                        {schedule.clientName}
+                                        {appointment.clientName}
                                     </p>
                                     <p className="text-[11px] system-text-theme-light-gray truncate">
-                                        {schedule.serviceName}
+                                        {appointment.serviceName}
                                     </p>
                                     <p className="text-[11px] system-text-theme-muted">
-                                        {getDateInfo(schedule.startAt).dateShort} •{" "}
-                                        {format(parseISO(schedule.startAt), "HH:mm")}
+                                        {getDateInfo(appointment.startAt).dateShort} •{" "}
+                                        {format(parseISO(appointment.startAt), "HH:mm")}
                                     </p>
                                 </div>
                                 <Badge color="warning" variant="light" size="xs" dot={false}>

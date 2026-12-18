@@ -15,17 +15,17 @@ import "@fullcalendar/react/themes/monarch/palettes/blue.css";
 
 import { addMinutes, format, parseISO } from "date-fns";
 import EmptyDataFilters from "@/components/common/EmptyDataFilters";
-import type { BussinessHours, StatusSchedule } from "@/types/systemTypes";
+import type { BussinessHours, StatusAppointment } from "@/types/systemTypes";
 import { useMemo } from "react";
 import Fallback from "@/components/fallbackQuery/Fallback";
 import Skeleton from "@/components/skeleton/Skeleton";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { type ScheduleEnriched, SchedulesActionService } from "../services";
+import { type AppointmentEnriched, AppointmentsActionService } from "../services";
 import { useHeadquarterStore } from "@/store/useHeadquarterStore";
 import { useUserStore } from "@/store/useUserStore";
 
 const STATUS_EVENT_COLORS: Record<
-    StatusSchedule,
+    StatusAppointment,
     { bg: string; border: string; text: string }
 > = {
     pending: { bg: "#fef3c7", border: "#f59e0b", text: "#92400e" },
@@ -38,11 +38,11 @@ const STATUS_EVENT_COLORS: Record<
 };
 
 interface Props {
-    applyFilters: (items: ScheduleEnriched[]) => ScheduleEnriched[];
+    applyFilters: (items: AppointmentEnriched[]) => AppointmentEnriched[];
     staffFilter: string;
     setFeedback: (feedback: { variant: "success" | "error"; message: string } | null) => void;
     handleOpenCreate: (date?: string, startTime?: string) => void;
-    setSelectedSchedule: (schedule: ScheduleEnriched | null) => void;
+    setSelectedAppointment: (appointment: AppointmentEnriched | null) => void;
 }
 
 
@@ -50,7 +50,7 @@ const CalendarView = ({
     applyFilters,
     staffFilter,
     setFeedback,
-    setSelectedSchedule,
+    setSelectedAppointment,
     handleOpenCreate,
 }: Props) => {
 
@@ -69,20 +69,20 @@ const CalendarView = ({
 
     // QUERY 2: CITAS PARA CALENDARIO
     const {
-        data: calendarSchedules = [],
+        data: calendarAppointments = [],
         isLoading: isLoadingCalendar,
         isError: isErrorCalendar,
         error: errorCalendar,
         refetch: refetchCalendar,
-    } = useQuery<ScheduleEnriched[]>({
+    } = useQuery<AppointmentEnriched[]>({
         queryKey: [
-            "schedules-calendar",
+            "appointments-calendar",
             currentHeadquarter?.id,
             userInfo?.idOrganization,
             staffFilter,
         ],
         queryFn: () =>
-            SchedulesActionService.getSchedulesCalendar(
+            AppointmentsActionService.getAppointmentsCalendar(
                 currentHeadquarter?.id,
                 userInfo?.idOrganization,
                 staffFilter || undefined
@@ -92,8 +92,8 @@ const CalendarView = ({
 
 
     const filteredCalendar = useMemo(
-        () => applyFilters(calendarSchedules),
-        [calendarSchedules, applyFilters]
+        () => applyFilters(calendarAppointments),
+        [calendarAppointments, applyFilters]
     );
 
     const bussinesHours = useMemo(() => {
@@ -121,17 +121,17 @@ const CalendarView = ({
     // EVENTOS PARA FULLCALENDAR
     const calendarEvents = useMemo(
         () =>
-            filteredCalendar.map((s) => {
-                const palette = STATUS_EVENT_COLORS[s.status];
+            filteredCalendar.map((a) => {
+                const palette = STATUS_EVENT_COLORS[a.status];
                 return {
-                    id: s.id,
-                    title: `${s.clientName} — ${s.serviceName}`,
-                    start: s.startAt,
-                    end: s.endAt || addMinutes(parseISO(s.startAt), s.durationMinutes || 30).toISOString(),
+                    id: a.id,
+                    title: `${a.clientName} — ${a.serviceName}`,
+                    start: a.startAt,
+                    end: a.endAt || addMinutes(parseISO(a.startAt), a.durationMinutes || 30).toISOString(),
                     backgroundColor: palette.bg,
                     borderColor: palette.border,
                     textColor: palette.text,
-                    extendedProps: { schedule: s },
+                    extendedProps: { appointment: a },
                 };
             }),
         [filteredCalendar]
@@ -139,28 +139,28 @@ const CalendarView = ({
 
     // MUTATION DRAG & DROP REAGENDAR
     const { mutate: rescheduleOnDrop } = useMutation({
-        mutationKey: ["update-schedule"],
+        mutationKey: ["update-appointment"],
         mutationFn: async ({
-            schedule,
+            appointment,
             newStart,
             newEnd,
         }: {
-            schedule: ScheduleEnriched;
+            appointment: AppointmentEnriched;
             newStart: string;
             newEnd?: string;
             revert: () => void;
         }) => {
-            return SchedulesActionService.updateSchedule({
-                ...schedule,
+            return AppointmentsActionService.updateAppointment({
+                ...appointment,
                 startAt: newStart,
                 endAt: newEnd,
-                status: schedule.status === "pending" ? "rescheduled" : schedule.status,
+                status: appointment.status === "pending" ? "rescheduled" : appointment.status,
             });
         },
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["schedules-calendar"] });
-            queryClient.invalidateQueries({ queryKey: ["schedules-table"] });
-            queryClient.invalidateQueries({ queryKey: ["schedules-metrics"] });
+            queryClient.invalidateQueries({ queryKey: ["appointments-calendar"] });
+            queryClient.invalidateQueries({ queryKey: ["appointments-table"] });
+            queryClient.invalidateQueries({ queryKey: ["appointments-metrics"] });
             setFeedback({ variant: "success", message: "Cita reagendada correctamente" });
         },
         onError: (err: Error, vars) => {
@@ -194,14 +194,14 @@ const CalendarView = ({
     };
 
     const handleEventClick = (info: EventClickInfo) => {
-        const found = info.event.extendedProps?.schedule as ScheduleEnriched | undefined;
+        const found = info.event.extendedProps?.appointment as AppointmentEnriched | undefined;
         if (found) {
-            setSelectedSchedule(found);
+            setSelectedAppointment(found);
         }
     };
 
     const handleEventDrop = (info: EventDropInfo) => {
-        const found = info.event.extendedProps?.schedule as ScheduleEnriched | undefined;
+        const found = info.event.extendedProps?.appointment as AppointmentEnriched | undefined;
         if (!found || !info.event.start) {
             info.revert();
             return;
@@ -211,7 +211,7 @@ const CalendarView = ({
             ? (info.event.end || addMinutes(newStart, found.durationMinutes)).toISOString()
             : undefined;
         rescheduleOnDrop({
-            schedule: found,
+            appointment: found,
             newStart: newStart.toISOString(),
             newEnd,
             revert: info.revert,
@@ -235,8 +235,8 @@ const CalendarView = ({
     return (
         <>
             <Fallback
-                id="schedules-calendar-fallback"
-                data={calendarSchedules}
+                id="appointments-calendar-fallback"
+                data={calendarAppointments}
                 isLoading={isLoadingCalendar}
                 isError={isErrorCalendar}
                 errorMsg={errorCalendar?.message}

@@ -8,8 +8,8 @@ import { ROUTES_LINKS } from "@/utils/constants";
 import { getDateInfo } from "@/utils/dates";
 import Button from "@/components/ui/button/Button";
 import { useState } from "react";
-import type { ScheduleEnriched } from "@/features/schedules/services";
-import AddOrEditScheduleModal from "@/features/schedules/components/AddOrEditScheduleModal";
+import type { AppointmentEnriched } from "@/features/appointments/services";
+import AddOrEditAppointmentsModal from "@/features/appointments/components/AddOrEditAppointmentsModal";
 import AddOrEditClientModal from "@/features/clients/components/AddOrEditClientModal";
 import type { Feedback } from "@/types/systemTypes";
 
@@ -28,12 +28,12 @@ const DashboardHeader = ({ refreshDashboardQueries, setFeedback }: Props) => {//
 
     // STATES
     const [isClientModalOpen, setIsClientModalOpen] = useState(false);
-    const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
-    const [scheduleToEdit, setScheduleToEdit] = useState<ScheduleEnriched | null>(null);
+    const [isAppointmentModalOpen, setIsAppointmentModalOpen] = useState(false);
+    const [appointmentToEdit, setAppointmentToEdit] = useState<AppointmentEnriched | null>(null);
 
-    const handleOpenNewSchedule = () => {
-        setScheduleToEdit(null);
-        setIsScheduleModalOpen(true);
+    const handleOpenNewAppointment = () => {
+        setAppointmentToEdit(null);
+        setIsAppointmentModalOpen(true);
     };
 
     return (
@@ -54,8 +54,8 @@ const DashboardHeader = ({ refreshDashboardQueries, setFeedback }: Props) => {//
                 </div>
 
                 {/* Accesos rápidos */}
-                <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    <Button type="button" size="sm" onClick={handleOpenNewSchedule}>
+                <div className="flex flex-wrap justify-around sm:justify-end items-center gap-2 shrink-0">
+                    <Button type="button" size="sm" onClick={handleOpenNewAppointment}>
                         <CalendarPlus className="size-4" />
                         Nueva cita
                     </Button>
@@ -66,7 +66,7 @@ const DashboardHeader = ({ refreshDashboardQueries, setFeedback }: Props) => {//
                     </Button>
 
                     <Link
-                        href={ROUTES_LINKS.schedules_route}
+                        href={ROUTES_LINKS.appointments_route}
                         className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-gray/20 dark:border-white/15 text-gray-dark dark:text-light-accent hover:border-brand hover:text-brand dark:hover:text-brand-light transition"
                     >
                         <CalendarDays className="size-4" />
@@ -76,10 +76,10 @@ const DashboardHeader = ({ refreshDashboardQueries, setFeedback }: Props) => {//
             </section>
 
             {/* MODAL NUEVA / EDITAR CITA */}
-            <AddOrEditScheduleModal
-                isOpen={isScheduleModalOpen}
-                onClose={() => setIsScheduleModalOpen(false)}
-                scheduleToEdit={scheduleToEdit}
+            <AddOrEditAppointmentsModal
+                isOpen={isAppointmentModalOpen}
+                onClose={() => setIsAppointmentModalOpen(false)}
+                appointmentToEdit={appointmentToEdit}
                 onSuccessFeedback={(message) => {
                     refreshDashboardQueries();
                     setFeedback({ variant: "success", message });

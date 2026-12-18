@@ -98,7 +98,7 @@ export default function NotFound() {
 
           <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
             <Link
-              href={ROUTES_LINKS.schedules_route}
+              href={ROUTES_LINKS.appointments_route}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-light dark:bg-white/4 border border-gray/15 dark:border-white/10 text-gray-dark dark:text-light-accent hover:border-brand hover:text-brand transition-colors"
             >
               <Calendar className="w-3.5 h-3.5 text-brand" />

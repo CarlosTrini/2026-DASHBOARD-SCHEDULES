@@ -1,18 +1,18 @@
 // import { apiClient } from "@/lib/axios";
 import { addMinutes, areIntervalsOverlapping, isToday, parseISO } from "date-fns";
-import type { Schedule, ScheduleServiceItem, StatusSchedule } from "@/types/systemTypes";
+import type { Appointments, AppointmentServiceItem, StatusAppointment } from "@/types/systemTypes";
 import {
     mockClients,
     mockDelay,
     mockHeadquarters,
-    mockSchedules,
+    mockAppointments,
     mockStaff,
 } from "@/utils/fakeData";
 import { makePagination } from "@/lib/api/paginationApi";
 import type { ResponseDataPaginated } from "@/types/apiTypes";
 import { getDateInfo } from "@/utils/dates";
 
-export interface ScheduleEnriched extends Schedule {
+export interface AppointmentEnriched extends Appointments {
     clientName: string;
     clientPhone: string;
     staffName: string;
@@ -20,7 +20,7 @@ export interface ScheduleEnriched extends Schedule {
     headquarterName: string;
 }
 
-export interface ScheduleMetrics {
+export interface AppointmentMetrics {
     total: number;
     today: number;
     confirmed: number;
@@ -31,30 +31,30 @@ export interface ScheduleMetrics {
     completionRate: number;
 }
 
-export type SchedulePayload = Omit<Schedule, "id" | "createdAt" | "updatedAt"> & {
+export type AppointmentPayload = Omit<Appointments, "id" | "createdAt" | "updatedAt"> & {
     id?: string;
     createdAt?: string;
     updatedAt?: string;
 };
 
-const formatServicesSummary = (items: ScheduleServiceItem[]): string => {
+const formatServicesSummary = (items: AppointmentServiceItem[]): string => {
     if (!items || items.length === 0) return "Sin servicios";
     return items
         .map((item) => (item.quantity > 1 ? `${item.name} (x${item.quantity})` : item.name))
         .join(" + ");
 };
 
-const enrichSchedule = (schedule: Schedule): ScheduleEnriched => {
-    const client = mockClients.find((c) => c.id === schedule.idClient);
-    const staff = mockStaff.find((s) => s.id === schedule.idStaff);
-    const hq = mockHeadquarters.find((h) => h.id === schedule.idHeadquarter);
+const enrichAppointment = (appointment: Appointments): AppointmentEnriched => {
+    const client = mockClients.find((c) => c.id === appointment.idClient);
+    const staff = mockStaff.find((s) => s.id === appointment.idStaff);
+    const hq = mockHeadquarters.find((h) => h.id === appointment.idHeadquarter);
 
     return {
-        ...schedule,
+        ...appointment,
         clientName: client ? `${client.name} ${client.lastName}` : "Cliente no encontrado",
         clientPhone: client?.phone || "",
         staffName: staff ? `${staff.name} ${staff.lastName}` : "Sin asignar",
-        serviceName: formatServicesSummary(schedule.services),
+        serviceName: formatServicesSummary(appointment.services),
         headquarterName: hq?.name || "Sede",
     };
 };
@@ -64,21 +64,21 @@ const hasStaffOverlap = (
     startAt: string,
     endAt?: string,
     durationMinutes: number = 30,
-    excludeScheduleId?: string
+    excludeAppointmentId?: string
 ): boolean => {
     const newStart = parseISO(startAt);
     const newEnd = endAt ? parseISO(endAt) : addMinutes(newStart, durationMinutes || 30);
 
-    return mockSchedules.some((s) => {
-        if (s.id === excludeScheduleId) return false;
-        if (s.idStaff !== idStaff) return false;
-        if (s.status === "cancelled" || s.status === "no_show") return false;
+    return mockAppointments.some((a) => {
+        if (a.id === excludeAppointmentId) return false;
+        if (a.idStaff !== idStaff) return false;
+        if (a.status === "cancelled" || a.status === "no_show") return false;
 
         try {
-            const existingStart = parseISO(s.startAt);
-            const existingEnd = s.endAt
-                ? parseISO(s.endAt)
-                : addMinutes(existingStart, s.durationMinutes || 30);
+            const existingStart = parseISO(a.startAt);
+            const existingEnd = a.endAt
+                ? parseISO(a.endAt)
+                : addMinutes(existingStart, a.durationMinutes || 30);
             return areIntervalsOverlapping(
                 { start: newStart, end: newEnd },
                 { start: existingStart, end: existingEnd },
@@ -90,92 +90,92 @@ const hasStaffOverlap = (
     });
 };
 
-export const SchedulesActionService = {
-    getAllSchedules: async function (
+export const AppointmentsActionService = {
+    getAllAppointments: async function (
         page: number = 1,
         limit: number = 10,
         idHq?: string,
         idOrg?: string
-    ): Promise<ResponseDataPaginated<ScheduleEnriched>> {
+    ): Promise<ResponseDataPaginated<AppointmentEnriched>> {
         await mockDelay(400);
         try {
-            const filtered = mockSchedules
-                .filter((s) => {
-                    const matchesHq = idHq ? s.idHeadquarter === idHq : true;
-                    const matchesOrg = idOrg ? s.idOrganization === idOrg : true;
+            const filtered = mockAppointments
+                .filter((a) => {
+                    const matchesHq = idHq ? a.idHeadquarter === idHq : true;
+                    const matchesOrg = idOrg ? a.idOrganization === idOrg : true;
                     return matchesHq && matchesOrg;
                 })
                 .sort(
                     (a, b) =>
                         new Date(b.startAt).getTime() - new Date(a.startAt).getTime()
                 )
-                .map(enrichSchedule);
+                .map(enrichAppointment);
 
-            return makePagination<ScheduleEnriched>({
+            return makePagination<AppointmentEnriched>({
                 items: filtered,
                 page,
                 limit,
             });
         } catch (error) {
-            console.error("getAllSchedules =>", error);
+            console.error("getAllAppointments =>", error);
             throw error;
         }
     },
 
-    getSchedulesCalendar: async function (
+    getAppointmentsCalendar: async function (
         idHq?: string,
         idOrg?: string,
         idStaff?: string
-    ): Promise<ScheduleEnriched[]> {
+    ): Promise<AppointmentEnriched[]> {
         await mockDelay(350);
         try {
-            return mockSchedules
-                .filter((s) => {
-                    const matchesHq = idHq ? s.idHeadquarter === idHq : true;
-                    const matchesOrg = idOrg ? s.idOrganization === idOrg : true;
-                    const matchesStaff = idStaff ? s.idStaff === idStaff : true;
+            return mockAppointments
+                .filter((a) => {
+                    const matchesHq = idHq ? a.idHeadquarter === idHq : true;
+                    const matchesOrg = idOrg ? a.idOrganization === idOrg : true;
+                    const matchesStaff = idStaff ? a.idStaff === idStaff : true;
                     return matchesHq && matchesOrg && matchesStaff;
                 })
-                .map(enrichSchedule);
+                .map(enrichAppointment);
         } catch (error) {
-            console.error("getSchedulesCalendar =>", error);
+            console.error("getAppointmentsCalendar =>", error);
             throw error;
         }
     },
 
-    getScheduleMetrics: async function (
+    getAppointmentMetrics: async function (
         idHq?: string,
         idOrg?: string
-    ): Promise<ScheduleMetrics> {
+    ): Promise<AppointmentMetrics> {
         await mockDelay(350);
         try {
-            const filtered = mockSchedules.filter((s) => {
-                const matchesHq = idHq ? s.idHeadquarter === idHq : true;
-                const matchesOrg = idOrg ? s.idOrganization === idOrg : true;
+            const filtered = mockAppointments.filter((a) => {
+                const matchesHq = idHq ? a.idHeadquarter === idHq : true;
+                const matchesOrg = idOrg ? a.idOrganization === idOrg : true;
                 return matchesHq && matchesOrg;
             });
 
             const total = filtered.length;
-            const today = filtered.filter((s) => {
+            const today = filtered.filter((a) => {
                 try {
-                    return isToday(parseISO(s.startAt));
+                    return isToday(parseISO(a.startAt));
                 } catch {
                     return false;
                 }
             }).length;
 
             const confirmed = filtered.filter(
-                (s) => s.status === "confirmed" || s.status === "in_progress"
+                (a) => a.status === "confirmed" || a.status === "in_progress"
             ).length;
-            const pending = filtered.filter((s) => s.status === "pending").length;
-            const completed = filtered.filter((s) => s.status === "completed").length;
+            const pending = filtered.filter((a) => a.status === "pending").length;
+            const completed = filtered.filter((a) => a.status === "completed").length;
             const cancelled = filtered.filter(
-                (s) => s.status === "cancelled" || s.status === "no_show"
+                (a) => a.status === "cancelled" || a.status === "no_show"
             ).length;
 
             const estimatedRevenue = filtered
-                .filter((s) => s.status !== "cancelled" && s.status !== "no_show")
-                .reduce((acc, s) => acc + s.finalPrice, 0);
+                .filter((a) => a.status !== "cancelled" && a.status !== "no_show")
+                .reduce((acc, a) => acc + a.finalPrice, 0);
 
             const activePool = total - cancelled;
             const completionRate =
@@ -192,14 +192,14 @@ export const SchedulesActionService = {
                 completionRate,
             };
         } catch (error) {
-            console.error("getScheduleMetrics =>", error);
+            console.error("getAppointmentMetrics =>", error);
             throw error;
         }
     },
 
-    createSchedule: async function (
-        payload: SchedulePayload
-    ): Promise<ScheduleEnriched> {
+    createAppointment: async function (
+        payload: AppointmentPayload
+    ): Promise<AppointmentEnriched> {
         await mockDelay(450);
         try {
             if (!payload) throw new Error("No se recibió la información de la cita");
@@ -211,24 +211,24 @@ export const SchedulesActionService = {
             }
 
             const now = getDateInfo().iso;
-            const newSchedule: Schedule = {
+            const newAppointment: Appointments = {
                 ...payload,
                 id: crypto.randomUUID(),
                 createdAt: now,
                 updatedAt: now,
             };
 
-            mockSchedules.unshift(newSchedule);
-            return enrichSchedule(newSchedule);
+            mockAppointments.unshift(newAppointment);
+            return enrichAppointment(newAppointment);
         } catch (error) {
-            console.error("createSchedule =>", error);
+            console.error("createAppointment =>", error);
             throw error;
         }
     },
 
-    updateSchedule: async function (
-        payload: SchedulePayload
-    ): Promise<ScheduleEnriched> {
+    updateAppointment: async function (
+        payload: AppointmentPayload
+    ): Promise<AppointmentEnriched> {
         await mockDelay(400);
         try {
             if (!payload?.id) throw new Error("El id de la cita es requerido");
@@ -248,56 +248,56 @@ export const SchedulesActionService = {
             }
 
             const now = getDateInfo().iso;
-            const idx = mockSchedules.findIndex((s) => s.id === payload.id);
+            const idx = mockAppointments.findIndex((a) => a.id === payload.id);
             if (idx === -1) throw new Error("No se encontró la cita a actualizar");
 
-            mockSchedules[idx] = {
-                ...mockSchedules[idx],
+            mockAppointments[idx] = {
+                ...mockAppointments[idx],
                 ...payload,
-                id: mockSchedules[idx].id,
-                createdAt: mockSchedules[idx].createdAt,
+                id: mockAppointments[idx].id,
+                createdAt: mockAppointments[idx].createdAt,
                 updatedAt: now,
             };
 
-            return enrichSchedule(mockSchedules[idx]);
+            return enrichAppointment(mockAppointments[idx]);
         } catch (error) {
-            console.error("updateSchedule =>", error);
+            console.error("updateAppointment =>", error);
             throw error;
         }
     },
 
-    updateScheduleStatus: async function (
-        idSchedule: string,
-        status: StatusSchedule,
+    updateAppointmentStatus: async function (
+        idAppointment: string,
+        status: StatusAppointment,
         cancellationReason?: string
-    ): Promise<ScheduleEnriched> {
+    ): Promise<AppointmentEnriched> {
         await mockDelay(300);
         try {
-            const idx = mockSchedules.findIndex((s) => s.id === idSchedule);
+            const idx = mockAppointments.findIndex((a) => a.id === idAppointment);
             if (idx === -1) throw new Error("No se encontró la cita");
 
-            const prevStatus = mockSchedules[idx].status;
+            const prevStatus = mockAppointments[idx].status;
             const now = getDateInfo().iso;
 
-            mockSchedules[idx] = {
-                ...mockSchedules[idx],
+            mockAppointments[idx] = {
+                ...mockAppointments[idx],
                 status,
                 cancellationReason:
                     status === "cancelled"
-                        ? cancellationReason || mockSchedules[idx].cancellationReason
-                        : mockSchedules[idx].cancellationReason,
+                        ? cancellationReason || mockAppointments[idx].cancellationReason
+                        : mockAppointments[idx].cancellationReason,
                 updatedAt: now,
             };
 
             // Sincronización automática con el cliente (lastVisitAt / noShowCount)
             const clientIdx = mockClients.findIndex(
-                (c) => c.id === mockSchedules[idx].idClient
+                (c) => c.id === mockAppointments[idx].idClient
             );
             if (clientIdx !== -1) {
                 if (status === "completed") {
                     mockClients[clientIdx] = {
                         ...mockClients[clientIdx],
-                        lastVisitAt: mockSchedules[idx].endAt || mockSchedules[idx].startAt,
+                        lastVisitAt: mockAppointments[idx].endAt || mockAppointments[idx].startAt,
                         updatedAt: now,
                     };
                 } else if (status === "no_show" && prevStatus !== "no_show") {
@@ -309,25 +309,25 @@ export const SchedulesActionService = {
                 }
             }
 
-            return enrichSchedule(mockSchedules[idx]);
+            return enrichAppointment(mockAppointments[idx]);
         } catch (error) {
-            console.error("updateScheduleStatus =>", error);
+            console.error("updateAppointmentStatus =>", error);
             throw error;
         }
     },
 
-    updateScheduleServices: async function (
-        idSchedule: string,
-        services: ScheduleServiceItem[]
-    ): Promise<ScheduleEnriched> {
+    updateAppointmentServices: async function (
+        idAppointment: string,
+        services: AppointmentServiceItem[]
+    ): Promise<AppointmentEnriched> {
         await mockDelay(300);
         try {
-            if (!idSchedule) throw new Error("El id de la cita es requerido");
+            if (!idAppointment) throw new Error("El id de la cita es requerido");
             if (!services || services.length === 0) {
                 throw new Error("La cita debe incluir al menos un servicio");
             }
 
-            const idx = mockSchedules.findIndex((s) => s.id === idSchedule);
+            const idx = mockAppointments.findIndex((a) => a.id === idAppointment);
             if (idx === -1) throw new Error("No se encontró la cita");
 
             const totalDuration = services.reduce(
@@ -343,15 +343,15 @@ export const SchedulesActionService = {
                     services.reduce((acc, item) => acc + item.finalPrice, 0) * 100
                 ) / 100;
 
-            const newEndAt = mockSchedules[idx].endAt
+            const newEndAt = mockAppointments[idx].endAt
                 ? addMinutes(
-                      parseISO(mockSchedules[idx].startAt),
+                      parseISO(mockAppointments[idx].startAt),
                       totalDuration
                   ).toISOString()
                 : undefined;
 
-            mockSchedules[idx] = {
-                ...mockSchedules[idx],
+            mockAppointments[idx] = {
+                ...mockAppointments[idx],
                 services,
                 durationMinutes: totalDuration,
                 endAt: newEndAt,
@@ -360,23 +360,23 @@ export const SchedulesActionService = {
                 updatedAt: getDateInfo().iso,
             };
 
-            return enrichSchedule(mockSchedules[idx]);
+            return enrichAppointment(mockAppointments[idx]);
         } catch (error) {
-            console.error("updateScheduleServices =>", error);
+            console.error("updateAppointmentServices =>", error);
             throw error;
         }
     },
 
-    deleteSchedule: async function (idSchedule: string): Promise<void> {
+    deleteAppointment: async function (idAppointment: string): Promise<void> {
         await mockDelay(350);
         try {
-            if (!idSchedule) throw new Error("No se recibió el id de la cita");
-            const idx = mockSchedules.findIndex((s) => s.id === idSchedule);
+            if (!idAppointment) throw new Error("No se recibió el id de la cita");
+            const idx = mockAppointments.findIndex((a) => a.id === idAppointment);
             if (idx !== -1) {
-                mockSchedules.splice(idx, 1);
+                mockAppointments.splice(idx, 1);
             }
         } catch (error) {
-            console.error("deleteSchedule =>", error);
+            console.error("deleteAppointment =>", error);
             throw error;
         }
     },

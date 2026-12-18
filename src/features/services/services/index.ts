@@ -77,7 +77,7 @@ export const ServicesActionService = {
             const available = servicesFiltered.filter((s) => s.available).length;
             const unavailable = total - available;
             const withDiscount = servicesFiltered.filter(
-                (s) => s.discount !== null && s.discount > 0
+                (s) => s.discount_percent > 0
             ).length;
             const averagePrice =
                 total > 0

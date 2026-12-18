@@ -1,11 +1,11 @@
 // import { apiClient } from "@/lib/axios";
-import type { Client, ClientHistory, Schedule } from "@/types/systemTypes";
+import type { Client, ClientHistory, Appointments } from "@/types/systemTypes";
 import {
     mockClients,
     mockClientHistory,
     mockDelay,
     mockHeadquarters,
-    mockSchedules,
+    mockAppointments,
     mockServices,
     mockStaff,
 } from "@/utils/fakeData";
@@ -34,7 +34,7 @@ export interface ClientHistoryEnriched extends ClientHistory {
     headquarterName: string;
 }
 
-export interface ScheduleDetailEnriched extends Schedule {
+export interface AppointmentDetailEnriched extends Appointments {
     staffName: string;
     serviceName: string;
     headquarterName: string;
@@ -160,30 +160,30 @@ export const ClientsActionService = {
         }
     },
 
-    getScheduleDetailById: async function (
-        idSchedule: string
-    ): Promise<ScheduleDetailEnriched> {
+    getAppointmentDetailById: async function (
+        idAppointment: string
+    ): Promise<AppointmentDetailEnriched> {
         try {
             await mockDelay(350);
 
-            if (!idSchedule) throw new Error("El id de la cita es necesario");
+            if (!idAppointment) throw new Error("El id de la cita es necesario");
 
-            const scheduleFound = mockSchedules.find((s) => s.id === idSchedule);
-            if (!scheduleFound) throw new Error("No se encontró la cita vinculada");
+            const appointmentFound = mockAppointments.find((a) => a.id === idAppointment);
+            if (!appointmentFound) throw new Error("No se encontró la cita vinculada");
 
             const servicesSummary =
-                scheduleFound.services
+                appointmentFound.services
                     ?.map((s) => (s.quantity > 1 ? `${s.name} (x${s.quantity})` : s.name))
                     .join(" + ") || "Servicio";
 
             return {
-                ...scheduleFound,
-                staffName: resolveStaffName(scheduleFound.idStaff),
+                ...appointmentFound,
+                staffName: resolveStaffName(appointmentFound.idStaff),
                 serviceName: servicesSummary,
-                headquarterName: resolveHeadquarterName(scheduleFound.idHeadquarter),
+                headquarterName: resolveHeadquarterName(appointmentFound.idHeadquarter),
             };
         } catch (error) {
-            console.error("getScheduleDetailById =>", error);
+            console.error("getAppointmentDetailById =>", error);
             throw error;
         }
     },

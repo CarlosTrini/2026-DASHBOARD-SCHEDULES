@@ -11,21 +11,21 @@ import {
     startOfWeek,
     startOfYear,
 } from "date-fns";
-import type { Days, ScheduleSource, StatusSchedule } from "@/types/systemTypes";
+import type { Days, AppointmentSource, StatusAppointment } from "@/types/systemTypes";
 import type { StatusHeadquarter } from "@/types/headquarters";
-import type { ScheduleEnriched } from "@/features/schedules/services";
+import type { AppointmentEnriched } from "@/features/appointments/services";
 import {
     mockClientHistory,
     mockClients,
     mockDelay,
     mockHeadquarters,
-    mockSchedules,
+    mockAppointments,
     mockStaff,
 } from "@/utils/fakeData";
 import { getDateInfo } from "@/utils/dates";
 import {
-    translateScheduleSource,
-    translateStatusSchedule,
+    translateAppointmentSource,
+    translateStatusAppointment,
 } from "@/utils/systemCatalogs";
 
 export interface DateRangeFilter {
@@ -64,8 +64,8 @@ export interface UpcomingFollowup {
 }
 
 export interface DashboardOperationsData {
-    todaySchedules: ScheduleEnriched[];
-    pendingToConfirm: ScheduleEnriched[];
+    todayAppointments: AppointmentEnriched[];
+    pendingToConfirm: AppointmentEnriched[];
     upcomingFollowups: UpcomingFollowup[];
 }
 
@@ -73,7 +73,7 @@ export interface DashboardChartsData {
     statusDistribution: {
         labels: string[];
         series: number[];
-        statuses: StatusSchedule[];
+        statuses: StatusAppointment[];
     };
     topServices: {
         labels: string[];
@@ -98,19 +98,19 @@ export interface HeadquarterSummaryItem {
 }
 
 // Enriquece una cita con nombres legibles de cliente, colaborador, sede y resumen de servicios
-const enrichScheduleItem = (schedule: (typeof mockSchedules)[number]): ScheduleEnriched => {
-    const client = mockClients.find((c) => c.id === schedule.idClient);
-    const staff = mockStaff.find((s) => s.id === schedule.idStaff);
-    const hq = mockHeadquarters.find((h) => h.id === schedule.idHeadquarter);
+const enrichAppointmentItem = (appointment: (typeof mockAppointments)[number]): AppointmentEnriched => {
+    const client = mockClients.find((c) => c.id === appointment.idClient);
+    const staff = mockStaff.find((s) => s.id === appointment.idStaff);
+    const hq = mockHeadquarters.find((h) => h.id === appointment.idHeadquarter);
     const serviceName =
-        schedule.services
+        appointment.services
             .map((item) =>
                 item.quantity > 1 ? `${item.name} (x${item.quantity})` : item.name
             )
             .join(" + ") || "Sin servicios";
 
     return {
-        ...schedule,
+        ...appointment,
         clientName: client ? `${client.name} ${client.lastName}` : "Cliente",
         clientPhone: client?.phone || "",
         staffName: staff ? `${staff.name} ${staff.lastName}` : "Sin asignar",
@@ -120,7 +120,7 @@ const enrichScheduleItem = (schedule: (typeof mockSchedules)[number]): ScheduleE
 };
 
 // Filtra las citas que pertenecen a la organización, sede activa y (opcionalmente) rango de fechas
-const filterBranchSchedules = (
+const filterBranchAppointments = (
     idHq?: string,
     idOrg?: string,
     range?: DateRangeFilter
@@ -128,14 +128,14 @@ const filterBranchSchedules = (
     const start = range ? parseISO(range.startDate) : null;
     const end = range ? parseISO(range.endDate) : null;
 
-    return mockSchedules.filter((s) => {
-        const matchesOrg = idOrg ? s.idOrganization === idOrg : true;
-        const matchesHq = idHq ? s.idHeadquarter === idHq : true;
+    return mockAppointments.filter((a) => {
+        const matchesOrg = idOrg ? a.idOrganization === idOrg : true;
+        const matchesHq = idHq ? a.idHeadquarter === idHq : true;
         if (!matchesOrg || !matchesHq) return false;
 
         if (start && end) {
             try {
-                return isWithinInterval(parseISO(s.startAt), { start, end });
+                return isWithinInterval(parseISO(a.startAt), { start, end });
             } catch {
                 return false;
             }
@@ -152,35 +152,35 @@ export const DashboardActionService = {
     ): Promise<DashboardKpisData> {
         await mockDelay(300);
 
-        const branchSchedules = filterBranchSchedules(idHq, idOrg, range);
+        const branchAppointments = filterBranchAppointments(idHq, idOrg, range);
 
         // 1. Citas del periodo seleccionado
-        const periodConfirmed = branchSchedules.filter((s) => s.status === "confirmed").length;
-        const periodInProgress = branchSchedules.filter((s) => s.status === "in_progress").length;
-        const periodPending = branchSchedules.filter((s) => s.status === "pending").length;
+        const periodConfirmed = branchAppointments.filter((a) => a.status === "confirmed").length;
+        const periodInProgress = branchAppointments.filter((a) => a.status === "in_progress").length;
+        const periodPending = branchAppointments.filter((a) => a.status === "pending").length;
 
         // 2. Ingresos cobrados vs pendientes de cobro (excluyendo canceladas/no_show)
-        const paidRevenue = branchSchedules
-            .filter((s) => s.paymentStatus === "paid")
-            .reduce((acc, s) => acc + s.finalPrice, 0);
+        const paidRevenue = branchAppointments
+            .filter((a) => a.paymentStatus === "paid")
+            .reduce((acc, a) => acc + a.finalPrice, 0);
 
-        const pendingRevenue = branchSchedules
+        const pendingRevenue = branchAppointments
             .filter(
-                (s) =>
-                    s.status !== "cancelled" &&
-                    s.status !== "no_show" &&
-                    (s.paymentStatus === "pending" || s.paymentStatus === "partial")
+                (a) =>
+                    a.status !== "cancelled" &&
+                    a.status !== "no_show" &&
+                    (a.paymentStatus === "pending" || a.paymentStatus === "partial")
             )
-            .reduce((acc, s) => acc + s.finalPrice, 0);
+            .reduce((acc, a) => acc + a.finalPrice, 0);
 
         // 3. Tasa de asistencia efectiva frente a cancelaciones e inasistencias
-        const noShowAndCancelled = branchSchedules.filter(
-            (s) => s.status === "cancelled" || s.status === "no_show"
+        const noShowAndCancelled = branchAppointments.filter(
+            (a) => a.status === "cancelled" || a.status === "no_show"
         ).length;
-        const effectiveCount = branchSchedules.length - noShowAndCancelled;
+        const effectiveCount = branchAppointments.length - noShowAndCancelled;
         const attendanceRate =
-            branchSchedules.length > 0
-                ? Math.round((effectiveCount / branchSchedules.length) * 100)
+            branchAppointments.length > 0
+                ? Math.round((effectiveCount / branchAppointments.length) * 100)
                 : 100;
 
         // 4. Personal activo que labora hoy según su horario semanal
@@ -197,7 +197,7 @@ export const DashboardActionService = {
         }).length;
 
         return {
-            periodTotal: branchSchedules.length,
+            periodTotal: branchAppointments.length,
             periodConfirmed,
             periodInProgress,
             periodPending,
@@ -224,23 +224,23 @@ export const DashboardActionService = {
             start: Date;
             end: Date;
         }> = [
-            { key: "today", label: "Hoy", start: startOfDay(now), end: endOfDay(now) },
-            {
-                key: "week",
-                label: "Semana actual",
-                start: startOfWeek(now, { weekStartsOn: 1 }),
-                end: endOfWeek(now, { weekStartsOn: 1 }),
-            },
-            { key: "month", label: "Mes actual", start: startOfMonth(now), end: endOfMonth(now) },
-            { key: "year", label: "Año actual", start: startOfYear(now), end: endOfYear(now) },
-        ];
+                { key: "today", label: "Hoy", start: startOfDay(now), end: endOfDay(now) },
+                {
+                    key: "week",
+                    label: "Semana actual",
+                    start: startOfWeek(now, { weekStartsOn: 1 }),
+                    end: endOfWeek(now, { weekStartsOn: 1 }),
+                },
+                { key: "month", label: "Mes actual", start: startOfMonth(now), end: endOfMonth(now) },
+                { key: "year", label: "Año actual", start: startOfYear(now), end: endOfYear(now) },
+            ];
 
-        const allBranchSchedules = filterBranchSchedules(idHq, idOrg);
+        const allBranchAppointments = filterBranchAppointments(idHq, idOrg);
 
         return periods.map((p) => {
-            const items = allBranchSchedules.filter((s) => {
+            const items = allBranchAppointments.filter((a) => {
                 try {
-                    return isWithinInterval(parseISO(s.startAt), {
+                    return isWithinInterval(parseISO(a.startAt), {
                         start: p.start,
                         end: p.end,
                     });
@@ -250,17 +250,17 @@ export const DashboardActionService = {
             });
 
             const paidRevenue = items
-                .filter((s) => s.paymentStatus === "paid")
-                .reduce((acc, s) => acc + s.finalPrice, 0);
+                .filter((a) => a.paymentStatus === "paid")
+                .reduce((acc, a) => acc + a.finalPrice, 0);
 
             const pendingRevenue = items
                 .filter(
-                    (s) =>
-                        s.status !== "cancelled" &&
-                        s.status !== "no_show" &&
-                        (s.paymentStatus === "pending" || s.paymentStatus === "partial")
+                    (a) =>
+                        a.status !== "cancelled" &&
+                        a.status !== "no_show" &&
+                        (a.paymentStatus === "pending" || a.paymentStatus === "partial")
                 )
-                .reduce((acc, s) => acc + s.finalPrice, 0);
+                .reduce((acc, a) => acc + a.finalPrice, 0);
 
             return {
                 key: p.key,
@@ -278,13 +278,13 @@ export const DashboardActionService = {
     ): Promise<DashboardOperationsData> {
         await mockDelay(350);
 
-        const branchSchedules = filterBranchSchedules(idHq, idOrg);
+        const branchAppointments = filterBranchAppointments(idHq, idOrg);
 
         // Agenda de hoy ordenada cronológicamente por hora de inicio
-        const todaySchedules = branchSchedules
-            .filter((s) => {
+        const todayAppointments = branchAppointments
+            .filter((a) => {
                 try {
-                    return isToday(parseISO(s.startAt));
+                    return isToday(parseISO(a.startAt));
                 } catch {
                     return false;
                 }
@@ -293,17 +293,17 @@ export const DashboardActionService = {
                 (a, b) =>
                     new Date(a.startAt).getTime() - new Date(b.startAt).getTime()
             )
-            .map(enrichScheduleItem);
+            .map(enrichAppointmentItem);
 
         // Citas pendientes de confirmación ordenadas de la más próxima a la más lejana
-        const pendingToConfirm = branchSchedules
-            .filter((s) => s.status === "pending")
+        const pendingToConfirm = branchAppointments
+            .filter((a) => a.status === "pending")
             .sort(
                 (a, b) =>
                     new Date(a.startAt).getTime() - new Date(b.startAt).getTime()
             )
             .slice(0, 5)
-            .map(enrichScheduleItem);
+            .map(enrichAppointmentItem);
 
         // Próximos seguimientos recomendados en el expediente del cliente (ClientHistory)
         const upcomingFollowups: UpcomingFollowup[] = mockClientHistory
@@ -333,7 +333,7 @@ export const DashboardActionService = {
             });
 
         return {
-            todaySchedules,
+            todayAppointments,
             pendingToConfirm,
             upcomingFollowups,
         };
@@ -346,10 +346,10 @@ export const DashboardActionService = {
     ): Promise<DashboardChartsData> {
         await mockDelay(350);
 
-        const branchSchedules = filterBranchSchedules(idHq, idOrg, range);
+        const branchAppointments = filterBranchAppointments(idHq, idOrg, range);
 
         // 1. Distribución de citas por estatus (solo estatus con > 0 registros)
-        const statusOrder: StatusSchedule[] = [
+        const statusOrder: StatusAppointment[] = [
             "confirmed",
             "completed",
             "in_progress",
@@ -361,17 +361,17 @@ export const DashboardActionService = {
         const statusEntries = statusOrder
             .map((status) => ({
                 status,
-                label: translateStatusSchedule[status],
-                count: branchSchedules.filter((s) => s.status === status).length,
+                label: translateStatusAppointment[status],
+                count: branchAppointments.filter((a) => a.status === status).length,
             }))
             .filter((item) => item.count > 0);
 
         // 2. Top 5 servicios más agendados acumulando la cantidad del carrito interno
         const serviceCountMap = new Map<string, number>();
-        branchSchedules
-            .filter((s) => s.status !== "cancelled")
-            .forEach((schedule) => {
-                schedule.services.forEach((item) => {
+        branchAppointments
+            .filter((a) => a.status !== "cancelled")
+            .forEach((appointment) => {
+                appointment.services.forEach((item) => {
                     const prev = serviceCountMap.get(item.name) || 0;
                     serviceCountMap.set(item.name, prev + item.quantity);
                 });
@@ -382,7 +382,7 @@ export const DashboardActionService = {
             .slice(0, 5);
 
         // 3. Citas por canal de reserva
-        const sourceOrder: ScheduleSource[] = [
+        const sourceOrder: AppointmentSource[] = [
             "whatsapp",
             "web",
             "admin",
@@ -391,8 +391,8 @@ export const DashboardActionService = {
         ];
         const sourceEntries = sourceOrder
             .map((source) => ({
-                label: translateScheduleSource[source],
-                count: branchSchedules.filter((s) => (s.source || "admin") === source)
+                label: translateAppointmentSource[source],
+                count: branchAppointments.filter((a) => (a.source || "admin") === source)
                     .length,
             }))
             .filter((item) => item.count > 0);
@@ -425,20 +425,20 @@ export const DashboardActionService = {
 
         // Consolida citas, ingresos cobrados y personal activo por cada sede de la organización
         return orgHeadquarters.map((hq) => {
-            const hqSchedules = mockSchedules.filter(
-                (s) => s.idHeadquarter === hq.id
+            const hqAppointments = mockAppointments.filter(
+                (a) => a.idHeadquarter === hq.id
             );
-            const todaySchedules = hqSchedules.filter((s) => {
+            const todaySchedules = hqAppointments.filter((a) => {
                 try {
-                    return isToday(parseISO(s.startAt));
+                    return isToday(parseISO(a.startAt));
                 } catch {
                     return false;
                 }
             }).length;
 
-            const paidRevenue = hqSchedules
-                .filter((s) => s.paymentStatus === "paid")
-                .reduce((acc, s) => acc + s.finalPrice, 0);
+            const paidRevenue = hqAppointments
+                .filter((a) => a.paymentStatus === "paid")
+                .reduce((acc, a) => acc + a.finalPrice, 0);
 
             const activeStaff = mockStaff.filter(
                 (st) => st.status === "active" && st.idHeadquarters.includes(hq.id)
@@ -450,7 +450,7 @@ export const DashboardActionService = {
                 city: hq.city,
                 status: hq.status,
                 isMain: hq.isMain,
-                totalSchedules: hqSchedules.length,
+                totalSchedules: hqAppointments.length,
                 todaySchedules,
                 paidRevenue,
                 activeStaff,

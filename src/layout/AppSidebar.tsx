@@ -56,10 +56,10 @@ const navigationSections: NavigationSection[] = [
         path: ROUTES_LINKS.clients_route,
       },
       {
-        key: "schedules",
+        key: "appointments",
         label: "Citas",
         icon: <Calendar className="h-5 w-5" />,
-        path: ROUTES_LINKS.schedules_route
+        path: ROUTES_LINKS.appointments_route
       },
       // {
       //   key: "opening-hours",

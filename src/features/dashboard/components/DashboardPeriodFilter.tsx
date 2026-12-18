@@ -94,10 +94,12 @@ const DashboardPeriodFilter = ({
         }
     };
 
-    // const startLabel = format(parseISO(range.startDate), "yyyy-MM-dd");
-    // const endLabel = format(parseISO(range.endDate), "yyyy-MM-dd");
-    const startLabel = getDateInfo(range.startDate).dateShort;
-    const endLabel = getDateInfo(range.endDate).dateShort;
+    const startLabel = format(parseISO(range.startDate), "yyyy-MM-dd");
+    const endLabel = format(parseISO(range.endDate), "yyyy-MM-dd");
+    // const startLabel = getDateInfo(range.startDate).dateShort;
+    // const endLabel = getDateInfo(range.endDate).dateShort;
+
+
 
     return (
         <div className="space-y-2.5">
@@ -130,8 +132,8 @@ const DashboardPeriodFilter = ({
                 aria-label="Filtro de periodo del dashboard"
                 className="rounded-xl border border-dashed border-brand/50 dark:border-brand/45 bg-brand/5 dark:bg-brand/15 px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
             >
-                <div className="flex items-center gap-1.5  font-semibold italic text-brand dark:text-brand-light shrink-0">
-                    <SlidersHorizontal className="size-3.5 shrink-0" />
+                <div className="flex items-center text-lg gap-1.5  font-semibold italic text-brand dark:text-brand-light shrink-0">
+                    <SlidersHorizontal className="size-5 shrink-0" />
                     <span>Filtrar métricas</span>
                 </div>
 

@@ -1,16 +1,16 @@
 import LayoutDashboard from "@/layout/LayoutMainDashboard";
 import Metrics from "./components/Metrics";
-import SchedulesTable from "./components/SchedulesTable";
+import AppointmentsTable from "./components/AppointmentsTable";
 
-const SchedulesView = () => {
+const AppointmentsView = () => {
     return (
         <LayoutDashboard
             pageTitle="Administración de citas"
             headerPage={<Metrics />}
         >
-            <SchedulesTable />
+            <AppointmentsTable />
         </LayoutDashboard>
     );
 };
 
-export default SchedulesView;
+export default AppointmentsView;

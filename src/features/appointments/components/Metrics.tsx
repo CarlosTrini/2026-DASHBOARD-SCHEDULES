@@ -3,7 +3,7 @@
 import { Activity, CalendarDays } from 'lucide-react';
 import { memo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { SchedulesActionService } from '../services';
+import { AppointmentsActionService } from '../services';
 import Fallback from '@/components/fallbackQuery/Fallback';
 import { useHeadquarterStore } from '@/store/useHeadquarterStore';
 import { useUserStore } from '@/store/useUserStore';
@@ -14,10 +14,10 @@ function Metrics() {
     const { currentHeadquarter } = useHeadquarterStore();
     const { userInfo } = useUserStore();
 
-    const { data: scheduleMetrics, isLoading, isError } = useQuery({
-        queryKey: ['schedules-metrics', currentHeadquarter?.id, userInfo?.idOrganization],
+    const { data: appointmentMetrics, isLoading, isError } = useQuery({
+        queryKey: ['appointments-metrics', currentHeadquarter?.id, userInfo?.idOrganization],
         queryFn: () =>
-            SchedulesActionService.getScheduleMetrics(
+            AppointmentsActionService.getAppointmentMetrics(
                 currentHeadquarter?.id,
                 userInfo?.idOrganization
             ),
@@ -26,10 +26,10 @@ function Metrics() {
 
     return (
         <Fallback
-            id="schedules-metrics-fallback"
+            id="appointments-metrics-fallback"
             isLoading={isLoading}
             isError={isError}
-            data={scheduleMetrics}
+            data={appointmentMetrics}
             customLoader={<LoaderMetrics />}
             errorPlaceholder={
                 <div className="flex justify-center">
@@ -62,10 +62,10 @@ function Metrics() {
 
                     <div className="flex flex-col items-end shrink-0 pl-4 border-l border-gray/15 dark:border-gray/30">
                         <span className="text-title-sm font-bold text-gray-dark dark:text-light-accent">
-                            {scheduleMetrics?.today}
+                            {appointmentMetrics?.today}
                         </span>
                         <span className="text-theme-xs font-medium text-gray/70 dark:text-gray-light/60">
-                            Hoy • Total: {scheduleMetrics?.total}
+                            Hoy • Total: {appointmentMetrics?.total}
                         </span>
                     </div>
                 </article>
@@ -88,20 +88,20 @@ function Metrics() {
                     <div className="shrink-0">
                         <div className="flex flex-wrap gap-2 justify-evenly">
                             <Badge variant="light" color="info">
-                                Confirmadas: {scheduleMetrics?.confirmed}
+                                Confirmadas: {appointmentMetrics?.confirmed}
                             </Badge>
                             <Badge variant="light" color="warning">
-                                Pendientes: {scheduleMetrics?.pending}
+                                Pendientes: {appointmentMetrics?.pending}
                             </Badge>
                             <Badge variant="light" color="success">
-                                Completadas: {scheduleMetrics?.completed}
+                                Completadas: {appointmentMetrics?.completed}
                             </Badge>
                         </div>
                     </div>
 
                     <div className="w-full h-2.5 rounded-full bg-gray-light dark:bg-gray/60 overflow-hidden flex">
                         <div
-                            style={{ width: `${scheduleMetrics?.completionRate || 0}%` }}
+                            style={{ width: `${appointmentMetrics?.completionRate || 0}%` }}
                             className="h-full bg-success transition-all duration-500 rounded-full"
                         />
                     </div>

@@ -2,8 +2,8 @@ import { ROLE_SYSTEM, STATUS_STAFF, SYSTEM_PERMISSIONS } from "@/utils/constants
 
 // systemTypes.ts
 export type Days = "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday";
-export type StatusSchedule = 'pending' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled' | 'no_show' | 'rescheduled';
-export type ScheduleSource = 'admin' | 'web' | 'whatsapp' | 'phone' | 'walk_in';
+export type StatusAppointment = 'pending' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled' | 'no_show' | 'rescheduled';
+export type AppointmentSource = 'admin' | 'web' | 'whatsapp' | 'phone' | 'walk_in';
 export type StatusDay = 'open' | 'closed' | 'half-day';
 export type RoleSystem = (typeof ROLE_SYSTEM)[number];
 export type StatusStaff = (typeof STATUS_STAFF)[number];
@@ -102,7 +102,7 @@ export type { Headquarters } from "./headquarters";
 
 // Relación personal-sede (migrada directamente a Staff.idHeadquarter[])
 export type StatusClient = "active" | "inactive" | "blocked";
-export type PaymentStatusSchedule = "pending" | "paid" | "partial" | "refunded";
+export type PaymentStatusAppointment = "pending" | "paid" | "partial" | "refunded";
 
 // Servicios (tabla services)
 export interface Service {
@@ -114,7 +114,7 @@ export interface Service {
     description?: string;
     category?: string;           // Categoría para agrupar/filtrar (ej. "Ortodoncia", "Limpieza")
     price: number;
-    discount: number | null;     // 0 a 100 en porcentaje. null = sin descuento
+    discount_percent: number;    // 0 a 100 en porcentaje (0 = sin descuento)
     currency?: string;           // Moneda ISO (ej. "MXN", "USD")
     durationMinutes: number;
     image?: string;
@@ -151,7 +151,7 @@ export interface ClientHistory {
     idOrganization: string;           // Tenant propietario
     idHeadquarter: string;            // FK -> Headquarters.id (sede donde ocurrió la atención)
     idClient: string;                 // FK -> Client.id (cliente al que pertenece el registro)
-    idSchedule?: string;              // FK -> Schedule.id (opcional: si proviene de una cita agendada)
+    idAppointment?: string;           // FK -> Appointments.id (opcional: si proviene de una cita agendada)
     idStaff: string;                  // FK -> Staff.id (colaborador que atendió / registró)
     idService?: string;               // FK -> Service.id (servicio realizado; opcional si es nota libre)
     title: string;                    // Resumen corto (ej. "Limpieza Dental Ultrasónica", "Seguimiento")
@@ -165,37 +165,37 @@ export interface ClientHistory {
 }
 
 // Ítem de servicio dentro de una cita (carrito interno con snapshot de precios y cantidad)
-export interface ScheduleServiceItem {
+export interface AppointmentServiceItem {
     idService: string;           // FK -> Service.id
     name: string;                // Snapshot del nombre del servicio al momento de agendar
     quantity: number;            // Cantidad solicitada (ej. 1, 2, 3)
     durationMinutes: number;     // Snapshot de duración unitaria en minutos
     price: number;               // Snapshot del precio unitario base
-    discount?: number | null;    // Snapshot del descuento unitario (0 a 100)
+    discount_percent: number;    // Snapshot del descuento unitario (0 a 100; 0 = sin descuento)
     finalPrice: number;          // Subtotal de la línea ya con descuento y cantidad
 }
 
-// Citas (tabla schedules)
-export interface Schedule {
+// Citas (tabla appointments)
+export interface Appointments {
     id: string;
-    idOrganization: string;        // Tenant al que pertenece la cita
-    idHeadquarter: string;         // Sede donde se realiza la cita
-    idClient: string;              // Cliente que agenda
-    idStaff: string;               // Colaborador que atiende la cita
-    services: ScheduleServiceItem[]; // Servicios incluidos en la cita (1 o más, con cantidades)
-    status: StatusSchedule;
-    source?: ScheduleSource;       // Canal por el que se agendó la cita
-    startAt: string;               // ISO 8601 con timezone
-    endAt?: string;                // ISO 8601 con timezone (opcional si no se especifica hora de fin)
-    durationMinutes: number;       // Duración total acumulada de todos los servicios
-    price: number;                 // Subtotal base acumulado antes de descuentos
-    discount?: number | null;      // Descuento global opcional (0 a 100)
-    finalPrice: number;            // Total final a cobrar ya con descuentos y cantidades
-    currency?: string;             // Moneda ISO (ej. "MXN")
-    paymentStatus?: PaymentStatusSchedule;
-    reminderSent?: boolean;        // Indica si ya se envió recordatorio al cliente
+    idOrganization: string;          // Tenant al que pertenece la cita
+    idHeadquarter: string;           // Sede donde se realiza la cita
+    idClient: string;                // Cliente que agenda
+    idStaff: string;                 // Colaborador que atiende la cita
+    services: AppointmentServiceItem[]; // Servicios incluidos en la cita (1 o más, con cantidades)
+    status: StatusAppointment;
+    source?: AppointmentSource;      // Canal por el que se agendó la cita
+    startAt: string;                 // ISO 8601 con timezone
+    endAt?: string;                  // ISO 8601 con timezone (opcional si no se especifica hora de fin)
+    durationMinutes: number;         // Duración total acumulada de todos los servicios
+    price: number;                   // Subtotal base acumulado antes de descuentos
+    discount_percent?: number;       // Descuento global opcional (0 a 100; 0 = sin descuento)
+    finalPrice: number;              // Total final a cobrar ya con descuentos y cantidades
+    currency?: string;               // Moneda ISO (ej. "MXN")
+    paymentStatus?: PaymentStatusAppointment;
+    reminderSent?: boolean;          // Indica si ya se envió recordatorio al cliente
     notes?: string;
-    cancellationReason?: string;   // Motivo si status === "cancelled"
+    cancellationReason?: string;     // Motivo si status === "cancelled"
     createdAt: string;
     updatedAt: string;
 }

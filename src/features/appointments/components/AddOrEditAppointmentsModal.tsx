@@ -18,13 +18,13 @@ import {
     UserPlus,
 } from "lucide-react";
 
-import { SchedulesActionService, type ScheduleEnriched } from "../services";
+import { AppointmentsActionService, type AppointmentEnriched } from "../services";
 import {
-    AddUpdateScheduleData,
-    AddUpdateScheduleDefault,
-    AddUpdateScheduleSchema,
-} from "../schemas/AddUpdateScheduleSchema";
-import type { ScheduleServiceItem, Service } from "@/types/systemTypes";
+    AddUpdateAppointmentData,
+    AddUpdateAppointmentDefault,
+    AddUpdateAppointmentSchema,
+} from "../schemas/AddUpdateAppointmentsSchema";
+import type { AppointmentServiceItem, Service } from "@/types/systemTypes";
 import { ClientsActionService } from "../../clients/services";
 import { ServicesActionService } from "../../services/services";
 import { StaffActionService } from "../../staff/services";
@@ -33,8 +33,8 @@ import { useUserStore } from "@/store/useUserStore";
 import { useHeadquarterStore } from "@/store/useHeadquarterStore";
 import {
     PAYMENT_STATUS_CATALOG,
-    SCHEDULE_SOURCE_CATALOG,
-    STATUS_SCHEDULE_CATALOG,
+    APPOINTMENT_SOURCE_CATALOG,
+    STATUS_APPOINTMENT_CATALOG,
 } from "@/utils/systemCatalogs";
 
 import { Modal } from "@/components/ui/modal";
@@ -49,7 +49,7 @@ import Badge from "@/components/ui/badge/Badge";
 interface Props {
     isOpen: boolean;
     onClose: () => void;
-    scheduleToEdit?: ScheduleEnriched | null;
+    appointmentToEdit?: AppointmentEnriched | null;
     initialDate?: string; // YYYY-MM-DD
     initialStartTime?: string; // HH:mm
     onSuccessFeedback?: (message: string) => void;
@@ -64,31 +64,31 @@ const formatPrice = (price: number, currency: string = "MXN") =>
         maximumFractionDigits: 2,
     }).format(price);
 
-const calcLineFinalPrice = (price: number, discount: number | null | undefined, quantity: number) => {
-    const unit = discount && discount > 0 ? price * (1 - discount / 100) : price;
+const calcLineFinalPrice = (price: number, discountPercent: number, quantity: number) => {
+    const unit = discountPercent > 0 ? price * (1 - discountPercent / 100) : price;
     return Math.round(unit * quantity * 100) / 100;
 };
 
-const buildCartItem = (service: Service, quantity: number = 1): ScheduleServiceItem => ({
+const buildCartItem = (service: Service, quantity: number = 1): AppointmentServiceItem => ({
     idService: service.id,
     name: service.name,
     quantity,
     durationMinutes: service.durationMinutes,
     price: service.price,
-    discount: service.discount ?? null,
-    finalPrice: calcLineFinalPrice(service.price, service.discount, quantity),
+    discount_percent: service.discount_percent ?? 0,
+    finalPrice: calcLineFinalPrice(service.price, service.discount_percent ?? 0, quantity),
 });
 
-const AddOrEditScheduleModal: React.FC<Props> = ({
+const AddOrEditAppointmentsModal: React.FC<Props> = ({
     isOpen,
     onClose,
-    scheduleToEdit = null,
+    appointmentToEdit = null,
     initialDate,
     initialStartTime,
     onSuccessFeedback,
     onErrorFeedback,
 }) => {
-    const isEditMode = Boolean(scheduleToEdit?.id);
+    const isEditMode = Boolean(appointmentToEdit?.id);
     const { userInfo } = useUserStore();
     const { currentHeadquarter } = useHeadquarterStore();
     const queryClient = useQueryClient();
@@ -100,7 +100,7 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
     const [clientsQuery, servicesQuery, staffQuery] = useQueries({
         queries: [
             {
-                queryKey: ["schedules-modal-clients", userInfo?.idOrganization],
+                queryKey: ["appointments-modal-clients", userInfo?.idOrganization],
                 queryFn: () =>
                     ClientsActionService.getAllClients(1, 200, userInfo?.idOrganization).then(
                         (r) => r.docs
@@ -108,7 +108,7 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
                 enabled: isOpen,
             },
             {
-                queryKey: ["schedules-modal-services", currentHeadquarter?.id],
+                queryKey: ["appointments-modal-services", currentHeadquarter?.id],
                 queryFn: () =>
                     ServicesActionService.getAllServices(
                         1,
@@ -119,7 +119,7 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
                 enabled: isOpen,
             },
             {
-                queryKey: ["schedules-modal-staff", currentHeadquarter?.id],
+                queryKey: ["appointments-modal-staff", currentHeadquarter?.id],
                 queryFn: () =>
                     StaffActionService.getAllStaff(1, 200, currentHeadquarter?.id || "").then(
                         (r) => r.docs.filter((st) => st.status === "active")
@@ -140,9 +140,9 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
         watch,
         setValue,
         formState: { errors },
-    } = useForm<AddUpdateScheduleData>({
-        resolver: zodResolver(AddUpdateScheduleSchema),
-        defaultValues: AddUpdateScheduleDefault,
+    } = useForm<AddUpdateAppointmentData>({
+        resolver: zodResolver(AddUpdateAppointmentSchema),
+        defaultValues: AddUpdateAppointmentDefault,
     });
 
     const selectedServices = watch("services") || [];
@@ -183,11 +183,11 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
             basePrice,
             finalPrice,
             totalItems,
-            currency: scheduleToEdit?.currency || "MXN",
+            currency: appointmentToEdit?.currency || "MXN",
             hasEndTime: Boolean(selectedEndTime),
             endTimeLabel: selectedEndTime || "xx:xx",
         };
-    }, [selectedServices, scheduleToEdit, selectedDate, selectedStartTime, selectedEndTime]);
+    }, [selectedServices, appointmentToEdit, selectedDate, selectedStartTime, selectedEndTime]);
 
     // Handlers del carrito interno de servicios
     const handleAddServiceToCart = (idService: string) => {
@@ -196,7 +196,7 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
         if (!found) return;
 
         const existingIndex = selectedServices.findIndex((i) => i.idService === idService);
-        let updated: ScheduleServiceItem[];
+        let updated: AppointmentServiceItem[];
 
         if (existingIndex !== -1) {
             updated = selectedServices.map((item, idx) => {
@@ -205,7 +205,7 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
                 return {
                     ...item,
                     quantity: nextQty,
-                    finalPrice: calcLineFinalPrice(item.price, item.discount, nextQty),
+                    finalPrice: calcLineFinalPrice(item.price, item.discount_percent, nextQty),
                 };
             });
         } else {
@@ -225,10 +225,10 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
                 return {
                     ...item,
                     quantity: nextQty,
-                    finalPrice: calcLineFinalPrice(item.price, item.discount, nextQty),
+                    finalPrice: calcLineFinalPrice(item.price, item.discount_percent, nextQty),
                 };
             })
-            .filter(Boolean) as ScheduleServiceItem[];
+            .filter(Boolean) as AppointmentServiceItem[];
 
         setValue("services", updated, { shouldValidate: true, shouldDirty: true });
     };
@@ -242,37 +242,37 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
     useEffect(() => {
         if (!isOpen) return;
 
-        if (scheduleToEdit) {
-            const startObj = parseISO(scheduleToEdit.startAt);
-            const endObj = scheduleToEdit.endAt ? parseISO(scheduleToEdit.endAt) : null;
+        if (appointmentToEdit) {
+            const startObj = parseISO(appointmentToEdit.startAt);
+            const endObj = appointmentToEdit.endAt ? parseISO(appointmentToEdit.endAt) : null;
             reset({
-                id: scheduleToEdit.id,
-                idClient: scheduleToEdit.idClient,
-                services: scheduleToEdit.services || [],
-                idStaff: scheduleToEdit.idStaff,
+                id: appointmentToEdit.id,
+                idClient: appointmentToEdit.idClient,
+                services: appointmentToEdit.services || [],
+                idStaff: appointmentToEdit.idStaff,
                 date: format(startObj, "yyyy-MM-dd"),
                 startTime: format(startObj, "HH:mm"),
                 endTime: endObj ? format(endObj, "HH:mm") : "",
-                status: scheduleToEdit.status,
-                source: scheduleToEdit.source || "admin",
-                paymentStatus: scheduleToEdit.paymentStatus || "pending",
-                notes: scheduleToEdit.notes || "",
+                status: appointmentToEdit.status,
+                source: appointmentToEdit.source || "admin",
+                paymentStatus: appointmentToEdit.paymentStatus || "pending",
+                notes: appointmentToEdit.notes || "",
             });
         } else {
             reset({
-                ...AddUpdateScheduleDefault,
+                ...AddUpdateAppointmentDefault,
                 date: initialDate || format(new Date(), "yyyy-MM-dd"),
                 startTime: initialStartTime || "10:00",
                 endTime: "",
             });
         }
         setServicePickerId("");
-    }, [isOpen, scheduleToEdit, initialDate, initialStartTime, reset]);
+    }, [isOpen, appointmentToEdit, initialDate, initialStartTime, reset]);
 
     // MUTATION
-    const { mutate: saveSchedule, isPending: isSaving } = useMutation({
-        mutationKey: [isEditMode ? "update-schedule" : "create-schedule"],
-        mutationFn: async (data: AddUpdateScheduleData) => {
+    const { mutate: saveAppointment, isPending: isSaving } = useMutation({
+        mutationKey: [isEditMode ? "update-appointment" : "create-appointment"],
+        mutationFn: async (data: AddUpdateAppointmentData) => {
             const start = new Date(`${data.date}T${data.startTime}:00`);
             const endAt = data.endTime
                 ? new Date(`${data.date}T${data.endTime}:00`).toISOString()
@@ -291,23 +291,23 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
                 endAt,
                 durationMinutes: computedPreview.duration,
                 price: computedPreview.basePrice,
-                discount: null,
+                discount_percent: 0,
                 finalPrice: computedPreview.finalPrice,
                 currency: computedPreview.currency,
                 paymentStatus: data.paymentStatus,
-                reminderSent: scheduleToEdit?.reminderSent ?? false,
+                reminderSent: appointmentToEdit?.reminderSent ?? false,
                 notes: data.notes || undefined,
             };
 
             if (isEditMode) {
-                return SchedulesActionService.updateSchedule(payload);
+                return AppointmentsActionService.updateAppointment(payload);
             }
-            return SchedulesActionService.createSchedule(payload);
+            return AppointmentsActionService.createAppointment(payload);
         },
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["schedules-calendar"] });
-            queryClient.invalidateQueries({ queryKey: ["schedules-table"] });
-            queryClient.invalidateQueries({ queryKey: ["schedules-metrics"] });
+            queryClient.invalidateQueries({ queryKey: ["appointments-calendar"] });
+            queryClient.invalidateQueries({ queryKey: ["appointments-table"] });
+            queryClient.invalidateQueries({ queryKey: ["appointments-metrics"] });
             onSuccessFeedback?.(
                 isEditMode
                     ? "Cita actualizada correctamente"
@@ -358,7 +358,7 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
                 }
             >
                 <form
-                    onSubmit={handleSubmit((data) => saveSchedule(data))}
+                    onSubmit={handleSubmit((data) => saveAppointment(data))}
                     className="space-y-4"
                 >
                     {/* Cliente + Colaborador */}
@@ -453,9 +453,9 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
                                                 <span>{item.durationMinutes * item.quantity} min</span>
                                                 <span>•</span>
                                                 <span>{formatPrice(item.price, computedPreview.currency)} c/u</span>
-                                                {item.discount ? (
+                                                {item.discount_percent > 0 ? (
                                                     <span className="text-warning font-medium">
-                                                        (-{item.discount}%)
+                                                        (-{item.discount_percent}%)
                                                     </span>
                                                 ) : null}
                                             </div>
@@ -570,28 +570,28 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
                     {/* Estatus, Pago y Canal */}
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
-                            <Label htmlFor="schedule-status">Estatus</Label>
+                            <Label htmlFor="appointment-status">Estatus</Label>
                             <Select
-                                id="schedule-status"
-                                options={STATUS_SCHEDULE_CATALOG}
+                                id="appointment-status"
+                                options={STATUS_APPOINTMENT_CATALOG}
                                 {...register("status")}
                             />
                         </div>
 
                         <div>
-                            <Label htmlFor="schedule-payment">Estado de pago</Label>
+                            <Label htmlFor="appointment-payment">Estado de pago</Label>
                             <Select
-                                id="schedule-payment"
+                                id="appointment-payment"
                                 options={PAYMENT_STATUS_CATALOG}
                                 {...register("paymentStatus")}
                             />
                         </div>
 
                         <div>
-                            <Label htmlFor="schedule-source">Canal</Label>
+                            <Label htmlFor="appointment-source">Canal</Label>
                             <Select
-                                id="schedule-source"
-                                options={SCHEDULE_SOURCE_CATALOG}
+                                id="appointment-source"
+                                options={APPOINTMENT_SOURCE_CATALOG}
                                 {...register("source")}
                             />
                         </div>
@@ -635,7 +635,7 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
                 isOpen={isQuickClientOpen}
                 onClose={() => setIsQuickClientOpen(false)}
                 onSuccessFeedback={(msg) => {
-                    queryClient.invalidateQueries({ queryKey: ["schedules-modal-clients"] });
+                    queryClient.invalidateQueries({ queryKey: ["appointments-modal-clients"] });
                     onSuccessFeedback?.(msg);
                 }}
                 onErrorFeedback={onErrorFeedback}
@@ -644,4 +644,4 @@ const AddOrEditScheduleModal: React.FC<Props> = ({
     );
 };
 
-export default AddOrEditScheduleModal;
+export default AddOrEditAppointmentsModal;

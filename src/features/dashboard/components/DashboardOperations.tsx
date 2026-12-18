@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { DashboardActionService } from "../services";
-import type { ScheduleEnriched } from "@/features/schedules/services";
+import type { AppointmentEnriched } from "@/features/appointments/services";
 import { useHeadquarterStore } from "@/store/useHeadquarterStore";
 import { useUserStore } from "@/store/useUserStore";
 import Fallback from "@/components/fallbackQuery/Fallback";
@@ -10,11 +10,11 @@ import Skeleton from "@/components/skeleton/Skeleton";
 import TodayAgendaCard from "./TodayAgendaCard";
 import PendingFollowupsCard from "./PendingFollowupsCard";
 import { Feedback } from "@/types/systemTypes";
-import ScheduleDetailModal from "@/features/schedules/components/ScheduleDetailModal";
+import AppointmentsDetailModal from "@/features/appointments/components/AppointmentsDetailModal";
+import AddOrEditAppointmentsModal from "@/features/appointments/components/AddOrEditAppointmentsModal";
 import { useState } from "react";
 
 interface Props {
-    // onSelectSchedule: (schedule: ScheduleEnriched) => void;
     refreshDashboardQueries: () => void;
     setFeedback: (v: Feedback) => void;
 }
@@ -25,17 +25,17 @@ const DashboardOperations = ({ refreshDashboardQueries, setFeedback }: Props) =>
     const { currentHeadquarter } = useHeadquarterStore();
     const { userInfo } = useUserStore();
 
-    //STATES
-    const [selectedSchedule, setSelectedSchedule] = useState<ScheduleEnriched | null>(null);
-    const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
-    const [scheduleToEdit, setScheduleToEdit] = useState<ScheduleEnriched | null>(null);
+    // STATES
+    const [selectedAppointment, setSelectedAppointment] = useState<AppointmentEnriched | null>(null);
+    const [isAppointmentModalOpen, setIsAppointmentModalOpen] = useState(false);
+    const [appointmentToEdit, setAppointmentToEdit] = useState<AppointmentEnriched | null>(null);
 
-    const handleOpenEditSchedule = (schedule: ScheduleEnriched) => {
-        setScheduleToEdit(schedule);
-        setIsScheduleModalOpen(true);
+    const handleOpenEditAppointment = (appointment: AppointmentEnriched) => {
+        setAppointmentToEdit(appointment);
+        setIsAppointmentModalOpen(true);
     };
 
-    const onSelectSchedule = (schedule: ScheduleEnriched) => { setSelectedSchedule(schedule) }
+    const onSelectAppointment = (appointment: AppointmentEnriched) => { setSelectedAppointment(appointment) }
 
     const {
         data: operations,
@@ -80,23 +80,35 @@ const DashboardOperations = ({ refreshDashboardQueries, setFeedback }: Props) =>
                 {operations && (
                     <section className="grid grid-cols-1 xl:grid-cols-5 gap-4">
                         <TodayAgendaCard
-                            schedules={operations.todaySchedules}
-                            onSelectSchedule={onSelectSchedule}
+                            appointments={operations.todayAppointments}
+                            onSelectAppointment={onSelectAppointment}
                         />
                         <PendingFollowupsCard
                             pendingToConfirm={operations.pendingToConfirm}
                             upcomingFollowups={operations.upcomingFollowups}
-                            onSelectSchedule={onSelectSchedule}
+                            onSelectAppointment={onSelectAppointment}
                         />
                     </section>
                 )}
             </Fallback>
 
             {/* MODAL DETALLE DE CITA */}
-            <ScheduleDetailModal
-                schedule={selectedSchedule}
-                onClose={() => setSelectedSchedule(null)}
-                onEdit={handleOpenEditSchedule}
+            <AppointmentsDetailModal
+                appointment={selectedAppointment}
+                onClose={() => setSelectedAppointment(null)}
+                onEdit={handleOpenEditAppointment}
+                onSuccessFeedback={(message) => {
+                    refreshDashboardQueries();
+                    setFeedback({ variant: "success", message });
+                }}
+                onErrorFeedback={(message) => setFeedback({ variant: "error", message })}
+            />
+
+            {/* MODAL EDITAR CITA */}
+            <AddOrEditAppointmentsModal
+                isOpen={isAppointmentModalOpen}
+                onClose={() => setIsAppointmentModalOpen(false)}
+                appointmentToEdit={appointmentToEdit}
                 onSuccessFeedback={(message) => {
                     refreshDashboardQueries();
                     setFeedback({ variant: "success", message });

@@ -11,11 +11,10 @@ export const AddUpdateServicesSchema = z.object({
     price: z
         .number({ message: "Ingresa un precio válido" })
         .min(0, "El precio no puede ser negativo"),
-    discount: z
+    discount_percent: z
         .number({ message: "Ingresa un porcentaje válido" })
         .min(0, "El descuento mínimo es 0%")
-        .max(100, "El descuento máximo es 100%")
-        .nullable(),
+        .max(100, "El descuento máximo es 100%"),
     currency: z.string().optional(),
     durationMinutes: z
         .number({ message: "La duración es requerida" })
@@ -37,7 +36,7 @@ export const AddUpdateServicesDefault: AddUpdateServicesData = {
     description: '',
     category: '',
     price: 0,
-    discount: null,
+    discount_percent: 0,
     currency: 'MXN',
     durationMinutes: 30,
     image: '',

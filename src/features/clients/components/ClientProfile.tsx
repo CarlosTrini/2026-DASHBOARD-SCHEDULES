@@ -31,7 +31,7 @@ import {
 import {
     ClientsActionService,
     type ClientHistoryEnriched,
-    type ScheduleDetailEnriched,
+    type AppointmentDetailEnriched,
 } from "../services";
 import {
     AddClientHistoryData,
@@ -130,14 +130,14 @@ const ClientProfile: React.FC<Props> = ({ idClient }) => {
         placeholderData: (prev) => prev,
     });
 
-    // 3. LAZY QUERY DE LA CITA VINCULADA (Solo si el ítem seleccionado tiene idSchedule)
+    // 3. LAZY QUERY DE LA CITA VINCULADA (Solo si el ítem seleccionado tiene idAppointment)
     const {
-        data: linkedSchedule,
-        isLoading: isLoadingSchedule,
-    } = useQuery<ScheduleDetailEnriched>({
-        queryKey: ["client-history-schedule", selectedEntry?.idSchedule],
-        queryFn: () => ClientsActionService.getScheduleDetailById(selectedEntry!.idSchedule!),
-        enabled: Boolean(selectedEntry?.idSchedule),
+        data: linkedAppointment,
+        isLoading: isLoadingAppointment,
+    } = useQuery<AppointmentDetailEnriched>({
+        queryKey: ["client-history-appointment", selectedEntry?.idAppointment],
+        queryFn: () => ClientsActionService.getAppointmentDetailById(selectedEntry!.idAppointment!),
+        enabled: Boolean(selectedEntry?.idAppointment),
     });
 
     // FORM PARA AGREGAR NOTA MANUAL AL EXPEDIENTE
@@ -417,7 +417,7 @@ const ClientProfile: React.FC<Props> = ({ idClient }) => {
                                                             <h4 className="text-sm font-bold text-gray-dark dark:text-light-accent group-hover:text-brand dark:group-hover:text-brand-light transition-colors">
                                                                 {item.title}
                                                             </h4>
-                                                            {item.idSchedule ? (
+                                                            {item.idAppointment ? (
                                                                 <Badge
                                                                     color="info"
                                                                     variant="light"
@@ -586,26 +586,26 @@ const ClientProfile: React.FC<Props> = ({ idClient }) => {
                         )}
 
                         {/* DETALLE LAZY-LOAD DE LA CITA VINCULADA */}
-                        {selectedEntry.idSchedule && (
+                        {selectedEntry.idAppointment && (
                             <div className="pt-3 border-t border-gray/15 dark:border-white/10 space-y-2.5">
                                 <h4 className="text-xs font-semibold uppercase tracking-wider text-info flex items-center gap-1.5">
                                     <CalendarCheck2 className="size-3.5" />
                                     Datos de la cita vinculada
                                 </h4>
 
-                                {isLoadingSchedule ? (
+                                {isLoadingAppointment ? (
                                     <div className="flex items-center gap-2 text-xs system-text-theme-light-gray py-3">
                                         <Loader2 className="size-4 animate-spin text-brand" />
                                         Cargando información de la cita...
                                     </div>
-                                ) : linkedSchedule ? (
+                                ) : linkedAppointment ? (
                                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-info/5 dark:bg-info/10 border border-info/20 text-xs">
                                         <div>
                                             <span className="text-[11px] system-text-theme-light-gray block">
                                                 Servicio
                                             </span>
                                             <span className="font-semibold text-gray-dark dark:text-light-accent">
-                                                {linkedSchedule.serviceName}
+                                                {linkedAppointment.serviceName}
                                             </span>
                                         </div>
                                         <div>
@@ -613,7 +613,7 @@ const ClientProfile: React.FC<Props> = ({ idClient }) => {
                                                 Duración
                                             </span>
                                             <span className="font-semibold text-gray-dark dark:text-light-accent">
-                                                {linkedSchedule.durationMinutes} min
+                                                {linkedAppointment.durationMinutes} min
                                             </span>
                                         </div>
                                         <div>
@@ -624,8 +624,8 @@ const ClientProfile: React.FC<Props> = ({ idClient }) => {
                                                 <CreditCard className="size-3 text-info" />
 
                                                 {formatCurrency(
-                                                    linkedSchedule.finalPrice,
-                                                    linkedSchedule.currency
+                                                    linkedAppointment.finalPrice,
+                                                    linkedAppointment.currency
                                                 )}
                                             </span>
                                         </div>
@@ -634,7 +634,7 @@ const ClientProfile: React.FC<Props> = ({ idClient }) => {
                                                 Estatus cita
                                             </span>
                                             <Badge color="info" variant="light" size="xs" dot={false}>
-                                                {linkedSchedule.status}
+                                                {linkedAppointment.status}
                                             </Badge>
                                         </div>
                                         <div>
@@ -643,7 +643,7 @@ const ClientProfile: React.FC<Props> = ({ idClient }) => {
                                             </span>
                                             <Badge
                                                 color={
-                                                    linkedSchedule.paymentStatus === "paid"
+                                                    linkedAppointment.paymentStatus === "paid"
                                                         ? "success"
                                                         : "warning"
                                                 }
@@ -651,7 +651,7 @@ const ClientProfile: React.FC<Props> = ({ idClient }) => {
                                                 size="xs"
                                                 dot={false}
                                             >
-                                                {linkedSchedule.paymentStatus || "pending"}
+                                                {linkedAppointment.paymentStatus || "pending"}
                                             </Badge>
                                         </div>
                                         <div>
@@ -659,7 +659,7 @@ const ClientProfile: React.FC<Props> = ({ idClient }) => {
                                                 Canal
                                             </span>
                                             <span className="font-medium capitalize text-gray-dark dark:text-light-accent">
-                                                {linkedSchedule.source || "admin"}
+                                                {linkedAppointment.source || "admin"}
                                             </span>
                                         </div>
                                     </div>

@@ -1,34 +1,34 @@
 import { z } from "zod";
 import {
-    PAYMENT_STATUS_SCHEDULE,
-    SCHEDULE_SOURCE,
-    STATUS_SCHEDULE,
+    PAYMENT_STATUS_APPOINTMENT,
+    APPOINTMENT_SOURCE,
+    STATUS_APPOINTMENT,
 } from "@/utils/constants";
 
-export const ScheduleServiceItemSchema = z.object({
+export const AppointmentServiceItemSchema = z.object({
     idService: z.string().min(1),
     name: z.string().min(1),
     quantity: z.number().int().min(1, "La cantidad mínima es 1"),
     durationMinutes: z.number().min(1),
     price: z.number().min(0),
-    discount: z.number().min(0).max(100).nullable().optional(),
+    discount_percent: z.number().min(0).max(100),
     finalPrice: z.number().min(0),
 });
 
-export const AddUpdateScheduleSchema = z
+export const AddUpdateAppointmentSchema = z
     .object({
         id: z.string().optional(),
         idClient: z.string().min(1, "Selecciona un cliente"),
         services: z
-            .array(ScheduleServiceItemSchema)
+            .array(AppointmentServiceItemSchema)
             .min(1, "Agrega al menos un servicio a la cita"),
         idStaff: z.string().min(1, "Selecciona un colaborador"),
         date: z.string().min(1, "Selecciona la fecha"),
         startTime: z.string().min(1, "Selecciona la hora de inicio"),
         endTime: z.string().optional(),
-        status: z.enum(STATUS_SCHEDULE),
-        source: z.enum(SCHEDULE_SOURCE),
-        paymentStatus: z.enum(PAYMENT_STATUS_SCHEDULE),
+        status: z.enum(STATUS_APPOINTMENT),
+        source: z.enum(APPOINTMENT_SOURCE),
+        paymentStatus: z.enum(PAYMENT_STATUS_APPOINTMENT),
         notes: z.string().optional(),
     })
     .refine(
@@ -42,9 +42,9 @@ export const AddUpdateScheduleSchema = z
         }
     );
 
-export type AddUpdateScheduleData = z.infer<typeof AddUpdateScheduleSchema>;
+export type AddUpdateAppointmentData = z.infer<typeof AddUpdateAppointmentSchema>;
 
-export const AddUpdateScheduleDefault: AddUpdateScheduleData = {
+export const AddUpdateAppointmentDefault: AddUpdateAppointmentData = {
     id: "",
     idClient: "",
     services: [],

@@ -10,7 +10,7 @@ export const STATUS_STAFF = [
     "vacation",    // Vacaciones
     "sick",        // Incapacidad médica
     "leave",       // Permiso / Licencia
-    "dayOff",      // Día libre / Descanso
+    "day_off",      // Día libre / Descanso
     "training",    // En capacitación
     "pending",     // Pendiente de alta / Onboarding
     "suspended",   // Suspendido
@@ -29,7 +29,7 @@ export const STATUS_CLIENT = [
     "blocked",     // Cliente bloqueado (no-shows, etc.)
 ] as const;
 
-export const STATUS_SCHEDULE = [
+export const STATUS_APPOINTMENT = [
     "pending",
     "confirmed",
     "in_progress",
@@ -39,7 +39,7 @@ export const STATUS_SCHEDULE = [
     "rescheduled",
 ] as const;
 
-export const SCHEDULE_SOURCE = [
+export const APPOINTMENT_SOURCE = [
     "admin",
     "web",
     "whatsapp",
@@ -47,7 +47,7 @@ export const SCHEDULE_SOURCE = [
     "walk_in",
 ] as const;
 
-export const PAYMENT_STATUS_SCHEDULE = [
+export const PAYMENT_STATUS_APPOINTMENT = [
     "pending",
     "paid",
     "partial",
@@ -58,7 +58,6 @@ export const ROLE_SYSTEM = [
     "administrator",
     "employee",
     "receptionist",
-    ''
 ] as const;
 
 export const SYSTEM_PERMISSIONS = [
@@ -72,10 +71,10 @@ export const SYSTEM_PERMISSIONS = [
     'clients:delete',
 
     // Citas / Agenda
-    'schedules:read',
-    'schedules:create',
-    'schedules:update',
-    'schedules:delete',
+    'appointments:read',
+    'appointments:create',
+    'appointments:update',
+    'appointments:delete',
 
     // Personal / Staff
     'staff:read',
@@ -109,10 +108,10 @@ export const PERMISSIONS_EMPLOYEE: SystemPermission[] = [
     'clients:delete',
 
     // Citas / Agenda
-    'schedules:read',
-    'schedules:create',
-    'schedules:update',
-    'schedules:delete',
+    'appointments:read',
+    'appointments:create',
+    'appointments:update',
+    'appointments:delete',
 
     // sedes
     'headquarters:read',
@@ -125,10 +124,10 @@ export const PERMISSIONS_RECEPTIONIST: SystemPermission[] = [
     'clients:delete',
 
     // Citas / Agenda
-    'schedules:read',
-    'schedules:create',
-    'schedules:update',
-    'schedules:delete',
+    'appointments:read',
+    'appointments:create',
+    'appointments:update',
+    'appointments:delete',
 
     // sedes
     'headquarters:read',
@@ -155,7 +154,7 @@ export const ROUTES_LINKS = {
     headquarter_new_route: `${PREFIX_PATH_ADMIN}/headquarters/new`,
     clients_route: `${PREFIX_PATH_ADMIN}/clients`,
     client_detail_route: (id: string | number) => `${PREFIX_PATH_ADMIN}/clients/${id}`,
-    schedules_route: `${PREFIX_PATH_ADMIN}/schedules`,
+    appointments_route: `${PREFIX_PATH_ADMIN}/appointments`,
     opending_hours_route: `${PREFIX_PATH_ADMIN}/opening_hours`,  // PENDIENTE DE DEFINIR PERMANENCIA
     staff_route: `${PREFIX_PATH_ADMIN}/staff`,
     staff_edit_route: (id: string | number) => `${PREFIX_PATH_ADMIN}/staff/${id}`,
@@ -169,20 +168,20 @@ export const ROUTES_LINKS = {
 export const TRANSLATE_DAYS = {
     'monday': 'Lunes',
     'tuesday': 'Martes',
-    'wednesday': 'Miercoles',
+    'wednesday': 'Miércoles',
     'thursday': 'Jueves',
     'friday': 'Viernes',
-    'saturday': 'Sabado',
-    'sunday': 'Domingo'
+    'saturday': 'Sábado',
+    'sunday': 'Domingo',
 };
 
 export const ALL_WEEK_DAYS: Days[] = [
-    "sunday",
-    "saturday",
     "monday",
     "tuesday",
     "wednesday",
     "thursday",
     "friday",
+    "saturday",
+    "sunday",
 ];
 

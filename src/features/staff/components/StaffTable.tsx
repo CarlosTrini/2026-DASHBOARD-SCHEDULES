@@ -62,7 +62,6 @@ const ROLE_CONFIG: Record<
     administrator: { label: "Administrador", color: "primary" },
     employee: { label: "Empleado", color: "success" },
     receptionist: { label: "Recepcionista", color: "info" },
-    "": { label: "Sin rol", color: "warning" },
 };
 
 // Configuración visual de Estados
@@ -79,7 +78,7 @@ const STATUS_CONFIG: Record<
     vacation: { label: "Vacaciones", color: "warning" },
     sick: { label: "Incapacidad", color: "error" },
     leave: { label: "Permiso", color: "warning" },
-    dayOff: { label: "Día libre", color: "light" },
+    day_off: { label: "Día libre", color: "light" },
     training: { label: "Capacitación", color: "info" },
     pending: { label: "Pendiente", color: "info" },
     suspended: { label: "Suspendido", color: "error" },

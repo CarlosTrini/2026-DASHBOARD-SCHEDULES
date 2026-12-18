@@ -214,15 +214,15 @@ const AddOrEditServices = ({ idServices, isNewServices = false }: Props) => {
     });
 
     const watchedPrice = watch("price") || 0;
-    const watchedDiscount = watch("discount");
+    const watchedDiscount = watch("discount_percent") || 0;
     const watchedCurrency = watch("currency") || "MXN";
     const watchedAvailable = watch("available");
     const watchedName = watch("name");
     const watchedCategory = watch("category");
 
-    const hasDiscount = watchedDiscount !== null && watchedDiscount !== undefined && watchedDiscount > 0;
+    const hasDiscount = watchedDiscount > 0;
     const finalPrice = hasDiscount
-        ? watchedPrice * (1 - (watchedDiscount || 0) / 100)
+        ? watchedPrice * (1 - watchedDiscount / 100)
         : watchedPrice;
 
     // EFFECTS
@@ -489,18 +489,18 @@ const AddOrEditServices = ({ idServices, isNewServices = false }: Props) => {
                                         type="number"
                                         min={0}
                                         max={100}
-                                        placeholder="0 - 100 (opcional)"
-                                        {...register("discount", {
+                                        placeholder="0 - 100"
+                                        {...register("discount_percent", {
                                             setValueAs: (v) =>
                                                 v === "" || v === null || Number.isNaN(Number(v))
-                                                    ? null
+                                                    ? 0
                                                     : Number(v),
                                         })}
-                                        error={!!errors.discount}
-                                        defaultValue={getValues("discount") ?? ""}
+                                        error={!!errors.discount_percent}
+                                        defaultValue={getValues("discount_percent") ?? 0}
                                     />
-                                    {errors?.discount?.message && (
-                                        <ErrorMsgInput message={errors.discount.message} />
+                                    {errors?.discount_percent?.message && (
+                                        <ErrorMsgInput message={errors.discount_percent.message} />
                                     )}
                                 </div>
 

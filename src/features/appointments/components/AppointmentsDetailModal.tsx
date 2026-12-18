@@ -24,16 +24,16 @@ import {
     XCircle,
 } from "lucide-react";
 
-import { SchedulesActionService, type ScheduleEnriched } from "../services";
+import { AppointmentsActionService, type AppointmentEnriched } from "../services";
 import { ServicesActionService } from "../../services/services";
-import type { ScheduleServiceItem, Service, StatusSchedule } from "@/types/systemTypes";
+import type { AppointmentServiceItem, Service, StatusAppointment } from "@/types/systemTypes";
 import { useHeadquarterStore } from "@/store/useHeadquarterStore";
 import { useUserStore } from "@/store/useUserStore";
 import { ROUTES_LINKS } from "@/utils/constants";
 import {
     translatePaymentStatus,
-    translateScheduleSource,
-    translateStatusSchedule,
+    translateAppointmentSource,
+    translateStatusAppointment,
 } from "@/utils/systemCatalogs";
 import { getDateInfo } from "@/utils/dates";
 
@@ -44,15 +44,15 @@ import Input from "@/components/form/input/InputField";
 import Select from "@/components/form/select/Select";
 
 interface Props {
-    schedule: ScheduleEnriched | null;
+    appointment: AppointmentEnriched | null;
     onClose: () => void;
-    onEdit: (schedule: ScheduleEnriched) => void;
+    onEdit: (appointment: AppointmentEnriched) => void;
     onSuccessFeedback?: (message: string) => void;
     onErrorFeedback?: (message: string) => void;
 }
 
 const STATUS_BADGE_COLOR: Record<
-    StatusSchedule,
+    StatusAppointment,
     "warning" | "info" | "primary" | "success" | "error" | "light"
 > = {
     pending: "warning",
@@ -72,13 +72,13 @@ const formatPrice = (price: number, currency: string = "MXN") =>
         maximumFractionDigits: 2,
     }).format(price);
 
-const calcLineFinalPrice = (price: number, discount: number | null | undefined, quantity: number) => {
-    const unit = discount && discount > 0 ? price * (1 - discount / 100) : price;
+const calcLineFinalPrice = (price: number, discountPercent: number, quantity: number) => {
+    const unit = discountPercent > 0 ? price * (1 - discountPercent / 100) : price;
     return Math.round(unit * quantity * 100) / 100;
 };
 
-const ScheduleDetailModal: React.FC<Props> = ({
-    schedule,
+const AppointmentsDetailModal: React.FC<Props> = ({
+    appointment,
     onClose,
     onEdit,
     onSuccessFeedback,
@@ -88,21 +88,21 @@ const ScheduleDetailModal: React.FC<Props> = ({
     const { currentHeadquarter } = useHeadquarterStore();
     const { userInfo } = useUserStore();
 
-    const [currentSchedule, setCurrentSchedule] = useState<ScheduleEnriched | null>(schedule);
+    const [currentAppointment, setCurrentAppointment] = useState<AppointmentEnriched | null>(appointment);
     const [showCancelReason, setShowCancelReason] = useState(false);
     const [cancelReason, setCancelReason] = useState("");
     const [showAddExtraService, setShowAddExtraService] = useState(false);
     const [extraServiceId, setExtraServiceId] = useState("");
 
     useEffect(() => {
-        setCurrentSchedule(schedule);
+        setCurrentAppointment(appointment);
         setShowAddExtraService(false);
         setExtraServiceId("");
-    }, [schedule]);
+    }, [appointment]);
 
     // Catálogo de servicios para agregar servicios extra en curso
     const { data: availableServices = [] } = useQuery<Service[]>({
-        queryKey: ["schedules-detail-services", currentHeadquarter?.id],
+        queryKey: ["appointments-detail-services", currentHeadquarter?.id],
         queryFn: () =>
             ServicesActionService.getAllServices(
                 1,
@@ -110,28 +110,28 @@ const ScheduleDetailModal: React.FC<Props> = ({
                 currentHeadquarter?.id || "",
                 userInfo?.idOrganization
             ).then((r) => r.docs.filter((s) => s.available)),
-        enabled: Boolean(currentSchedule) && showAddExtraService,
+        enabled: Boolean(currentAppointment) && showAddExtraService,
     });
 
     const invalidateAll = () => {
-        queryClient.invalidateQueries({ queryKey: ["schedules-calendar"] });
-        queryClient.invalidateQueries({ queryKey: ["schedules-table"] });
-        queryClient.invalidateQueries({ queryKey: ["schedules-metrics"] });
+        queryClient.invalidateQueries({ queryKey: ["appointments-calendar"] });
+        queryClient.invalidateQueries({ queryKey: ["appointments-table"] });
+        queryClient.invalidateQueries({ queryKey: ["appointments-metrics"] });
         queryClient.invalidateQueries({ queryKey: ["clients-table"] });
     };
 
     const { mutate: changeStatus, isPending: isUpdatingStatus } = useMutation({
-        mutationKey: ["update-schedule-status"],
+        mutationKey: ["update-appointment-status"],
         mutationFn: async ({
             status,
             reason,
         }: {
-            status: StatusSchedule;
+            status: StatusAppointment;
             reason?: string;
         }) => {
-            if (!currentSchedule) return;
-            return SchedulesActionService.updateScheduleStatus(
-                currentSchedule.id,
+            if (!currentAppointment) return;
+            return AppointmentsActionService.updateAppointmentStatus(
+                currentAppointment.id,
                 status,
                 reason
             );
@@ -149,17 +149,17 @@ const ScheduleDetailModal: React.FC<Props> = ({
     });
 
     const { mutate: updateServices, isPending: isUpdatingServices } = useMutation({
-        mutationKey: ["update-schedule-services"],
-        mutationFn: async (nextServices: ScheduleServiceItem[]) => {
-            if (!currentSchedule) return;
-            return SchedulesActionService.updateScheduleServices(
-                currentSchedule.id,
+        mutationKey: ["update-appointment-services"],
+        mutationFn: async (nextServices: AppointmentServiceItem[]) => {
+            if (!currentAppointment) return;
+            return AppointmentsActionService.updateAppointmentServices(
+                currentAppointment.id,
                 nextServices
             );
         },
         onSuccess: (updated) => {
             if (updated) {
-                setCurrentSchedule(updated);
+                setCurrentAppointment(updated);
             }
             invalidateAll();
             setExtraServiceId("");
@@ -170,11 +170,11 @@ const ScheduleDetailModal: React.FC<Props> = ({
         },
     });
 
-    const { mutate: deleteSchedule, isPending: isDeleting } = useMutation({
-        mutationKey: ["delete-schedule"],
+    const { mutate: deleteAppointment, isPending: isDeleting } = useMutation({
+        mutationKey: ["delete-appointment"],
         mutationFn: async () => {
-            if (!currentSchedule) return;
-            return SchedulesActionService.deleteSchedule(currentSchedule.id);
+            if (!currentAppointment) return;
+            return AppointmentsActionService.deleteAppointment(currentAppointment.id);
         },
         onSuccess: () => {
             invalidateAll();
@@ -186,44 +186,44 @@ const ScheduleDetailModal: React.FC<Props> = ({
         },
     });
 
-    if (!currentSchedule) return null;
+    if (!currentAppointment) return null;
 
     const canEditServicesInline =
-        currentSchedule.status !== "cancelled" &&
-        currentSchedule.status !== "no_show" &&
-        currentSchedule.status !== "completed";
+        currentAppointment.status !== "cancelled" &&
+        currentAppointment.status !== "no_show" &&
+        currentAppointment.status !== "completed";
 
     const handleAddExtraService = (idService: string) => {
         if (!idService) return;
         const found = availableServices.find((s) => s.id === idService);
         if (!found) return;
 
-        const existingIndex = currentSchedule.services.findIndex(
+        const existingIndex = currentAppointment.services.findIndex(
             (i) => i.idService === idService
         );
 
-        let nextServices: ScheduleServiceItem[];
+        let nextServices: AppointmentServiceItem[];
         if (existingIndex !== -1) {
-            nextServices = currentSchedule.services.map((item, idx) => {
+            nextServices = currentAppointment.services.map((item, idx) => {
                 if (idx !== existingIndex) return item;
                 const nextQty = item.quantity + 1;
                 return {
                     ...item,
                     quantity: nextQty,
-                    finalPrice: calcLineFinalPrice(item.price, item.discount, nextQty),
+                    finalPrice: calcLineFinalPrice(item.price, item.discount_percent, nextQty),
                 };
             });
         } else {
             nextServices = [
-                ...currentSchedule.services,
+                ...currentAppointment.services,
                 {
                     idService: found.id,
                     name: found.name,
                     quantity: 1,
                     durationMinutes: found.durationMinutes,
                     price: found.price,
-                    discount: found.discount ?? null,
-                    finalPrice: calcLineFinalPrice(found.price, found.discount, 1),
+                    discount_percent: found.discount_percent ?? 0,
+                    finalPrice: calcLineFinalPrice(found.price, found.discount_percent ?? 0, 1),
                 },
             ];
         }
@@ -232,7 +232,7 @@ const ScheduleDetailModal: React.FC<Props> = ({
     };
 
     const handleAdjustItemQty = (idService: string, delta: number) => {
-        const nextServices = currentSchedule.services
+        const nextServices = currentAppointment.services
             .map((item) => {
                 if (item.idService !== idService) return item;
                 const nextQty = item.quantity + delta;
@@ -240,10 +240,10 @@ const ScheduleDetailModal: React.FC<Props> = ({
                 return {
                     ...item,
                     quantity: nextQty,
-                    finalPrice: calcLineFinalPrice(item.price, item.discount, nextQty),
+                    finalPrice: calcLineFinalPrice(item.price, item.discount_percent, nextQty),
                 };
             })
-            .filter(Boolean) as ScheduleServiceItem[];
+            .filter(Boolean) as AppointmentServiceItem[];
 
         if (nextServices.length === 0) {
             onErrorFeedback?.("La cita debe conservar al menos un servicio");
@@ -252,9 +252,9 @@ const ScheduleDetailModal: React.FC<Props> = ({
         updateServices(nextServices);
     };
 
-    const startTime = format(parseISO(currentSchedule.startAt), "HH:mm");
-    const endTime = currentSchedule.endAt
-        ? format(parseISO(currentSchedule.endAt), "HH:mm")
+    const startTime = format(parseISO(currentAppointment.startAt), "HH:mm");
+    const endTime = currentAppointment.endAt
+        ? format(parseISO(currentAppointment.endAt), "HH:mm")
         : null;
 
     const extraServiceOptions = availableServices.map((s) => ({
@@ -264,7 +264,7 @@ const ScheduleDetailModal: React.FC<Props> = ({
 
     return (
         <Modal
-            isOpen={Boolean(schedule)}
+            isOpen={Boolean(appointment)}
             onClose={() => {
                 setShowCancelReason(false);
                 setCancelReason("");
@@ -275,11 +275,11 @@ const ScheduleDetailModal: React.FC<Props> = ({
                 <div className="flex items-center gap-2.5 flex-wrap">
                     <span>Detalle de la cita</span>
                     <Badge
-                        color={STATUS_BADGE_COLOR[currentSchedule.status]}
+                        color={STATUS_BADGE_COLOR[currentAppointment.status]}
                         variant="light"
                         size="xs"
                     >
-                        {translateStatusSchedule[currentSchedule.status]}
+                        {translateStatusAppointment[currentAppointment.status]}
                     </Badge>
                 </div>
             }
@@ -293,20 +293,20 @@ const ScheduleDetailModal: React.FC<Props> = ({
                         </span>
                         <div className="flex items-center justify-between gap-2">
                             <span className="text-sm font-bold text-gray-dark dark:text-light-accent truncate">
-                                {currentSchedule.clientName}
+                                {currentAppointment.clientName}
                             </span>
                             <Link
-                                href={ROUTES_LINKS.client_detail_route(currentSchedule.idClient)}
+                                href={ROUTES_LINKS.client_detail_route(currentAppointment.idClient)}
                                 className="inline-flex items-center gap-1 text-[11px] font-medium text-brand hover:underline shrink-0"
                             >
                                 Expediente
                                 <ExternalLink className="size-3" />
                             </Link>
                         </div>
-                        {currentSchedule.clientPhone && (
+                        {currentAppointment.clientPhone && (
                             <span className="inline-flex items-center gap-1 system-text-theme-light-gray">
                                 <Phone className="size-3 text-brand" />
-                                {currentSchedule.clientPhone}
+                                {currentAppointment.clientPhone}
                             </span>
                         )}
                     </div>
@@ -317,12 +317,12 @@ const ScheduleDetailModal: React.FC<Props> = ({
                         </span>
                         <p className="text-sm font-bold text-gray-dark dark:text-light-accent inline-flex items-center gap-1.5">
                             <Calendar className="size-3.5 text-brand" />
-                            {getDateInfo(currentSchedule.startAt).dateLong}
+                            {getDateInfo(currentAppointment.startAt).dateLong}
                         </p>
                         <p className="system-text-theme-light-gray inline-flex items-center gap-1.5">
                             <Clock className="size-3.5 text-brand" />
                             {endTime
-                                ? `${startTime} - ${endTime} (${currentSchedule.durationMinutes} min)`
+                                ? `${startTime} - ${endTime} (${currentAppointment.durationMinutes} min)`
                                 : `${startTime} - xx:xx (No especificada)`}
                         </p>
                     </div>
@@ -333,7 +333,7 @@ const ScheduleDetailModal: React.FC<Props> = ({
                     <div className="flex items-center justify-between gap-2">
                         <span className="text-[11px] uppercase tracking-wider font-semibold text-gray/70 dark:text-gray-light/60 inline-flex items-center gap-1.5">
                             <ShoppingBag className="size-3.5 text-brand" />
-                            Servicios incluidos ({currentSchedule.services.length})
+                            Servicios incluidos ({currentAppointment.services.length})
                         </span>
 
                         {canEditServicesInline && (
@@ -365,7 +365,7 @@ const ScheduleDetailModal: React.FC<Props> = ({
                     )}
 
                     <div className="divide-y divide-gray/10 dark:divide-white/10">
-                        {currentSchedule.services.map((item) => (
+                        {currentAppointment.services.map((item) => (
                             <div
                                 key={item.idService}
                                 className="flex items-center justify-between gap-3 py-2 text-xs first:pt-0 last:pb-0"
@@ -410,7 +410,7 @@ const ScheduleDetailModal: React.FC<Props> = ({
                                 )}
 
                                 <span className="font-bold text-gray-dark dark:text-light-accent min-w-16 text-right shrink-0">
-                                    {formatPrice(item.finalPrice, currentSchedule.currency)}
+                                    {formatPrice(item.finalPrice, currentAppointment.currency)}
                                 </span>
                             </div>
                         ))}
@@ -425,17 +425,17 @@ const ScheduleDetailModal: React.FC<Props> = ({
                         </span>
                         <span className="font-semibold text-gray-dark dark:text-light-accent inline-flex items-center gap-1 mt-0.5">
                             <User className="size-3 text-brand shrink-0" />
-                            <span className="truncate">{currentSchedule.staffName}</span>
+                            <span className="truncate">{currentAppointment.staffName}</span>
                         </span>
                     </div>
 
                     <div className="p-2.5 rounded-xl bg-gray/5 dark:bg-white/4 border border-gray/10 dark:border-white/10">
                         <span className="text-[11px] system-text-theme-light-gray block">
-                            Total ({translatePaymentStatus[currentSchedule.paymentStatus || "pending"]})
+                            Total ({translatePaymentStatus[currentAppointment.paymentStatus || "pending"]})
                         </span>
                         <span className="font-semibold text-gray-dark dark:text-light-accent inline-flex items-center gap-1 mt-0.5">
                             <CreditCard className="size-3 text-brand shrink-0" />
-                            {formatPrice(currentSchedule.finalPrice, currentSchedule.currency)}
+                            {formatPrice(currentAppointment.finalPrice, currentAppointment.currency)}
                         </span>
                     </div>
 
@@ -444,21 +444,21 @@ const ScheduleDetailModal: React.FC<Props> = ({
                             Canal
                         </span>
                         <span className="font-semibold text-gray-dark dark:text-light-accent block mt-0.5">
-                            {translateScheduleSource[currentSchedule.source || "admin"]}
+                            {translateAppointmentSource[currentAppointment.source || "admin"]}
                         </span>
                     </div>
                 </div>
 
-                {currentSchedule.notes && (
+                {currentAppointment.notes && (
                     <div className="p-3 rounded-xl bg-gray/5 dark:bg-white/4 border border-gray/10 dark:border-white/10 text-xs flex items-start gap-2">
                         <FileText className="size-4 text-brand shrink-0 mt-0.5" />
-                        <p className="system-text-theme-light-gray">{currentSchedule.notes}</p>
+                        <p className="system-text-theme-light-gray">{currentAppointment.notes}</p>
                     </div>
                 )}
 
-                {currentSchedule.cancellationReason && currentSchedule.status === "cancelled" && (
+                {currentAppointment.cancellationReason && currentAppointment.status === "cancelled" && (
                     <div className="p-3 rounded-xl bg-error/10 border border-error/20 text-xs text-error">
-                        <strong>Motivo de cancelación:</strong> {currentSchedule.cancellationReason}
+                        <strong>Motivo de cancelación:</strong> {currentAppointment.cancellationReason}
                     </div>
                 )}
 
@@ -469,7 +469,7 @@ const ScheduleDetailModal: React.FC<Props> = ({
                     </span>
 
                     <div className="flex flex-wrap gap-2">
-                        {currentSchedule.status === "pending" && (
+                        {currentAppointment.status === "pending" && (
                             <Button
                                 type="button"
                                 size="sm"
@@ -482,8 +482,8 @@ const ScheduleDetailModal: React.FC<Props> = ({
                             </Button>
                         )}
 
-                        {(currentSchedule.status === "pending" ||
-                            currentSchedule.status === "confirmed") && (
+                        {(currentAppointment.status === "pending" ||
+                            currentAppointment.status === "confirmed") && (
                             <Button
                                 type="button"
                                 size="sm"
@@ -496,8 +496,8 @@ const ScheduleDetailModal: React.FC<Props> = ({
                             </Button>
                         )}
 
-                        {currentSchedule.status !== "completed" &&
-                            currentSchedule.status !== "cancelled" && (
+                        {currentAppointment.status !== "completed" &&
+                            currentAppointment.status !== "cancelled" && (
                                 <Button
                                     type="button"
                                     size="sm"
@@ -513,9 +513,9 @@ const ScheduleDetailModal: React.FC<Props> = ({
                                 </Button>
                             )}
 
-                        {currentSchedule.status !== "completed" &&
-                            currentSchedule.status !== "cancelled" &&
-                            currentSchedule.status !== "no_show" && (
+                        {currentAppointment.status !== "completed" &&
+                            currentAppointment.status !== "cancelled" &&
+                            currentAppointment.status !== "no_show" && (
                                 <>
                                     <Button
                                         type="button"
@@ -573,7 +573,7 @@ const ScheduleDetailModal: React.FC<Props> = ({
                     <button
                         type="button"
                         disabled={isDeleting}
-                        onClick={() => deleteSchedule()}
+                        onClick={() => deleteAppointment()}
                         className="inline-flex items-center gap-1.5 text-xs font-medium text-error hover:underline cursor-pointer disabled:opacity-50"
                     >
                         <Trash2 className="size-3.5" />
@@ -590,7 +590,7 @@ const ScheduleDetailModal: React.FC<Props> = ({
                             variant="outline"
                             onClick={() => {
                                 onClose();
-                                onEdit(currentSchedule);
+                                onEdit(currentAppointment);
                             }}
                         >
                             <Pencil className="size-3.5" />
@@ -603,4 +603,4 @@ const ScheduleDetailModal: React.FC<Props> = ({
     );
 };
 
-export default ScheduleDetailModal;
+export default AppointmentsDetailModal;

@@ -7,7 +7,7 @@ export const translatePermissionsCatalog = (permission: SystemPermission): strin
     const translateSection = {
         dashboard: 'Dashboard',
         clients: 'Clientes',
-        schedules: 'Citas',
+        appointments: 'Citas',
         staff: 'Personal',
         headquarters: 'Sedes',
         services: 'Servicios',
@@ -25,7 +25,7 @@ export const translatePermissionsCatalog = (permission: SystemPermission): strin
 }
 
 export const getPermissionsCatalog = (
-    type: RoleSystem | 'custom' | 'current',
+    type: RoleSystem | 'custom' | 'current' | '',
     currentPermissions?: SystemPermission[]
 ): { value: SystemPermission; label: string }[] => {
     if (!type || (type === 'current' && !currentPermissions)) {
@@ -37,7 +37,6 @@ export const getPermissionsCatalog = (
         'administrator': [...PERMISSIONS_ADMIN],
         'employee': [...PERMISSIONS_EMPLOYEE],
         'receptionist': [...PERMISSIONS_RECEPTIONIST],
-        '': [],
         'custom': [...PERMISSIONS_ADMIN],
         'current': currentPermissions ? [...currentPermissions] : []
     };
@@ -74,7 +73,7 @@ export const translateStatusStaff = {
     "vacation": 'Vacaciones',
     "sick": 'Incapacidad médica',
     "leave": 'Permiso / Licencia',
-    "dayOff": 'Día libre / Descanso',
+    "day_off": 'Día libre / Descanso',
     "training": 'En capacitación',
     "pending": 'Pendiente de alta / Onboarding',
     "suspended": 'Suspendido',
@@ -90,8 +89,8 @@ export const translateStatusClient = {
 };
 export const getStatusClientCatalog = (): Option[] => STATUS_CLIENT.map(s => ({ value: s, label: translateStatusClient[s] }));
 
-// ESTATUS Y CATÁLOGOS DE CITAS (SCHEDULES)
-export const translateStatusSchedule = {
+// ESTATUS Y CATÁLOGOS DE CITAS (APPOINTMENTS)
+export const translateStatusAppointment = {
     pending: "Pendiente",
     confirmed: "Confirmada",
     in_progress: "En curso",
@@ -101,7 +100,7 @@ export const translateStatusSchedule = {
     rescheduled: "Reagendada",
 } as const;
 
-export const translateScheduleSource = {
+export const translateAppointmentSource = {
     admin: "Panel admin",
     web: "Web",
     whatsapp: "WhatsApp",
@@ -138,7 +137,7 @@ export const STATUS_CLIENT_CATALOG: Option[] = [
     { value: "blocked", label: "Bloqueado" },
 ];
 
-export const STATUS_SCHEDULE_CATALOG: Option[] = [
+export const STATUS_APPOINTMENT_CATALOG: Option[] = [
     { value: "pending", label: "Pendiente" },
     { value: "confirmed", label: "Confirmada" },
     { value: "in_progress", label: "En curso" },
@@ -148,7 +147,7 @@ export const STATUS_SCHEDULE_CATALOG: Option[] = [
     { value: "rescheduled", label: "Reagendada" },
 ];
 
-export const SCHEDULE_SOURCE_CATALOG: Option[] = [
+export const APPOINTMENT_SOURCE_CATALOG: Option[] = [
     { value: "admin", label: "Panel administrativo" },
     { value: "whatsapp", label: "WhatsApp" },
     { value: "web", label: "Reserva web" },

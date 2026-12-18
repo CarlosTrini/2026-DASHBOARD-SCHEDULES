@@ -15,18 +15,18 @@ import {
 } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { SchedulesActionService, type ScheduleEnriched } from "../services";
+import { AppointmentsActionService, type AppointmentEnriched } from "../services";
 import { StaffActionService } from "../../staff/services";
-import type { StatusSchedule } from "@/types/systemTypes";
+import type { StatusAppointment } from "@/types/systemTypes";
 import { useHeadquarterStore } from "@/store/useHeadquarterStore";
 import { useUserStore } from "@/store/useUserStore";
 import { usePagination } from "@/hooks/usePagination";
 import { useParamsUrl } from "@/hooks/useParamsUrl";
 import { ROUTES_LINKS } from "@/utils/constants";
 import {
-    STATUS_SCHEDULE_CATALOG,
+    STATUS_APPOINTMENT_CATALOG,
     translatePaymentStatus,
-    translateStatusSchedule,
+    translateStatusAppointment,
 } from "@/utils/systemCatalogs";
 import { getDateInfo } from "@/utils/dates";
 
@@ -44,8 +44,8 @@ import Pagination from "@/components/ui/table/Pagination";
 import EmptyDataFilters from "@/components/common/EmptyDataFilters";
 import Alert from "@/components/ui/alert/Alert";
 import ButtonsActions from "@/components/ui/button/ButtonsActions";
-import AddOrEditScheduleModal from "./AddOrEditScheduleModal";
-import ScheduleDetailModal from "./ScheduleDetailModal";
+import AddOrEditAppointmentsModal from "./AddOrEditAppointmentsModal";
+import AppointmentsDetailModal from "./AppointmentsDetailModal";
 import { formatCurrency } from "@/utils/utils";
 import LoaderTablesOne from "@/components/shared/LoaderTablesOne";
 
@@ -59,7 +59,7 @@ const COLUMNS = [
 ] as const;
 
 const STATUS_BADGE_COLOR: Record<
-    StatusSchedule,
+    StatusAppointment,
     "warning" | "info" | "primary" | "success" | "error" | "light"
 > = {
     pending: "warning",
@@ -73,7 +73,7 @@ const STATUS_BADGE_COLOR: Record<
 
 
 
-const SchedulesBoard: React.FC = () => {
+const AppointmentsBoard: React.FC = () => {
     const { currentHeadquarter } = useHeadquarterStore();
     const { userInfo } = useUserStore();
     const { updateAddParam, deleteParam, getParam } = useParamsUrl();
@@ -90,9 +90,9 @@ const SchedulesBoard: React.FC = () => {
     const [statusFilter, setStatusFilter] = useState("");
 
     const [isFormModalOpen, setIsFormModalOpen] = useState(false);
-    const [scheduleToEdit, setScheduleToEdit] = useState<ScheduleEnriched | null>(null);
+    const [appointmentToEdit, setAppointmentToEdit] = useState<AppointmentEnriched | null>(null);
     const [prefillSlot, setPrefillSlot] = useState<{ date?: string; startTime?: string }>({});
-    const [selectedSchedule, setSelectedSchedule] = useState<ScheduleEnriched | null>(null);
+    const [selectedAppointment, setSelectedAppointment] = useState<AppointmentEnriched | null>(null);
     const [feedback, setFeedback] = useState<{
         variant: "success" | "error";
         message: string;
@@ -100,7 +100,7 @@ const SchedulesBoard: React.FC = () => {
 
     // QUERY 1: STAFF PARA FILTRO
     const { data: staffList = [] } = useQuery({
-        queryKey: ["schedules-filter-staff", currentHeadquarter?.id],
+        queryKey: ["appointments-filter-staff", currentHeadquarter?.id],
         queryFn: () =>
             StaffActionService.getAllStaff(1, 200, currentHeadquarter?.id || "").then(
                 (r) => r.docs
@@ -110,21 +110,21 @@ const SchedulesBoard: React.FC = () => {
 
     // QUERY 2: CITAS PAGINADAS PARA TABLA
     const {
-        data: tableSchedules = [],
+        data: tableAppointments = [],
         isLoading: isLoadingTable,
         isError: isErrorTable,
         error: errorTable,
         refetch: refetchTable,
-    } = useQuery<ScheduleEnriched[]>({
+    } = useQuery<AppointmentEnriched[]>({
         queryKey: [
-            "schedules-table",
+            "appointments-table",
             page,
             limit,
             currentHeadquarter?.id,
             userInfo?.idOrganization,
         ],
         queryFn: () =>
-            SchedulesActionService.getAllSchedules(
+            AppointmentsActionService.getAllAppointments(
                 page,
                 limit,
                 currentHeadquarter?.id,
@@ -137,15 +137,15 @@ const SchedulesBoard: React.FC = () => {
     });
 
     // MUTATION DELETE
-    const { mutate: handleDeleteSchedule, isPending: isDeleting } = useMutation({
-        mutationKey: ["delete-schedule"],
-        mutationFn: async (idSchedule: string) => {
-            await SchedulesActionService.deleteSchedule(idSchedule);
+    const { mutate: handleDeleteAppointment, isPending: isDeleting } = useMutation({
+        mutationKey: ["delete-appointment"],
+        mutationFn: async (idAppointment: string) => {
+            await AppointmentsActionService.deleteAppointment(idAppointment);
         },
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["schedules-calendar"] });
-            queryClient.invalidateQueries({ queryKey: ["schedules-table"] });
-            queryClient.invalidateQueries({ queryKey: ["schedules-metrics"] });
+            queryClient.invalidateQueries({ queryKey: ["appointments-calendar"] });
+            queryClient.invalidateQueries({ queryKey: ["appointments-table"] });
+            queryClient.invalidateQueries({ queryKey: ["appointments-metrics"] });
             setFeedback({ variant: "success", message: "Cita eliminada correctamente" });
         },
         onError: (err: Error) => {
@@ -159,20 +159,20 @@ const SchedulesBoard: React.FC = () => {
 
     // FILTRADO COMPARTIDO
     const applyFilters = useCallback(
-        (items: ScheduleEnriched[]): ScheduleEnriched[] => {
-            return items.filter((s) => {
-                const matchesStaff = staffFilter ? s.idStaff === staffFilter : true;
-                const matchesStatus = statusFilter ? s.status === statusFilter : true;
+        (items: AppointmentEnriched[]): AppointmentEnriched[] => {
+            return items.filter((a) => {
+                const matchesStaff = staffFilter ? a.idStaff === staffFilter : true;
+                const matchesStatus = statusFilter ? a.status === statusFilter : true;
 
                 if (!matchesStaff || !matchesStatus) return false;
                 if (!searchTerm.trim()) return true;
 
                 const term = searchTerm.toLowerCase().trim();
                 return (
-                    s.clientName.toLowerCase().includes(term) ||
-                    s.staffName.toLowerCase().includes(term) ||
-                    s.serviceName.toLowerCase().includes(term) ||
-                    translateStatusSchedule[s.status].toLowerCase().includes(term)
+                    a.clientName.toLowerCase().includes(term) ||
+                    a.staffName.toLowerCase().includes(term) ||
+                    a.serviceName.toLowerCase().includes(term) ||
+                    translateStatusAppointment[a.status].toLowerCase().includes(term)
                 );
             });
         },
@@ -181,21 +181,21 @@ const SchedulesBoard: React.FC = () => {
 
 
     const filteredTable = useMemo(
-        () => applyFilters(tableSchedules),
-        [tableSchedules, applyFilters]
+        () => applyFilters(tableAppointments),
+        [tableAppointments, applyFilters]
     );
 
 
 
     // HANDLERS
     const handleOpenCreate = (date?: string, startTime?: string) => {
-        setScheduleToEdit(null);
+        setAppointmentToEdit(null);
         setPrefillSlot({ date, startTime });
         setIsFormModalOpen(true);
     };
 
-    const handleOpenEdit = (schedule: ScheduleEnriched) => {
-        setScheduleToEdit(schedule);
+    const handleOpenEdit = (appointment: AppointmentEnriched) => {
+        setAppointmentToEdit(appointment);
         setPrefillSlot({});
         setIsFormModalOpen(true);
     };
@@ -252,7 +252,7 @@ const SchedulesBoard: React.FC = () => {
                             className="py-2 px-3 text-xs rounded-lg system-generic-border-shadow bg-light dark:bg-black-light text-gray-dark dark:text-light-accent focus:outline-none cursor-pointer"
                         >
                             <option value="">Todos los estatus</option>
-                            {STATUS_SCHEDULE_CATALOG.map((opt) => (
+                            {STATUS_APPOINTMENT_CATALOG.map((opt) => (
                                 <option key={opt.value} value={opt.value}>
                                     {opt.label}
                                 </option>
@@ -312,14 +312,14 @@ const SchedulesBoard: React.FC = () => {
                         staffFilter={staffFilter}
                         setFeedback={setFeedback}
                         handleOpenCreate={handleOpenCreate}
-                        setSelectedSchedule={setSelectedSchedule}
+                        setSelectedAppointment={setSelectedAppointment}
                     />
                 )}
 
                 {/* VISTA 2: TABLA */}
                 {viewMode === "table" && (
                     <Fallback
-                        id="schedules-table-fallback"
+                        id="appointments-table-fallback"
                         data={filteredTable}
                         isLoading={isLoadingTable || isDeleting}
                         isError={isErrorTable}
@@ -353,7 +353,7 @@ const SchedulesBoard: React.FC = () => {
                         <section className="w-full flex-1 min-h-0 flex flex-col">
                             <div className="w-full flex-1 min-h-0 overflow-hidden rounded-2xl border border-gray/15 bg-light-accent shadow-theme-xs dark:border-gray/20 dark:bg-black-light flex flex-col">
                                 <div className="flex-1 min-h-0 overflow-auto custom-scrollbar">
-                                    <Table className="w-full border-collapse" id="schedules-table">
+                                    <Table className="w-full border-collapse" id="appointments-table">
                                         <TableHeader className="sticky top-0 z-10 border-b border-gray/15 bg-brand dark:border-gray/20 dark:bg-brand-dark">
                                             <TableRow>
                                                 {COLUMNS.map((col) => (
@@ -369,9 +369,9 @@ const SchedulesBoard: React.FC = () => {
                                         </TableHeader>
 
                                         <TableBody className="divide-y divide-gray/10 dark:divide-gray/20">
-                                            {filteredTable.map((schedule) => (
+                                            {filteredTable.map((appointment) => (
                                                 <TableRow
-                                                    key={schedule.id}
+                                                    key={appointment.id}
                                                     className="group transition-colors hover:bg-brand/5 dark:hover:bg-brand/10"
                                                 >
                                                     {/* 1. Cliente */}
@@ -379,14 +379,14 @@ const SchedulesBoard: React.FC = () => {
                                                         <div className="flex flex-col gap-0.5">
                                                             <Link
                                                                 href={ROUTES_LINKS.client_detail_route(
-                                                                    schedule.idClient
+                                                                    appointment.idClient
                                                                 )}
                                                                 className="text-sm font-semibold text-gray-dark dark:text-light-accent hover:text-brand dark:hover:text-brand-light transition-colors"
                                                             >
-                                                                {schedule.clientName}
+                                                                {appointment.clientName}
                                                             </Link>
                                                             <span className="text-xs system-text-theme-light-gray">
-                                                                {schedule.clientPhone}
+                                                                {appointment.clientPhone}
                                                             </span>
                                                         </div>
                                                     </TableCell>
@@ -396,14 +396,14 @@ const SchedulesBoard: React.FC = () => {
                                                         <div className="flex flex-col gap-1">
                                                             <button
                                                                 type="button"
-                                                                onClick={() => setSelectedSchedule(schedule)}
+                                                                onClick={() => setSelectedAppointment(appointment)}
                                                                 className="text-left text-sm font-semibold text-gray-dark dark:text-light-accent hover:text-brand transition-colors cursor-pointer"
                                                             >
-                                                                {schedule.serviceName}
+                                                                {appointment.serviceName}
                                                             </button>
                                                             <span className="inline-flex items-center gap-1 text-xs system-text-theme-light-gray">
                                                                 <User className="size-3 text-brand" />
-                                                                {schedule.staffName}
+                                                                {appointment.staffName}
                                                             </span>
                                                         </div>
                                                     </TableCell>
@@ -412,13 +412,13 @@ const SchedulesBoard: React.FC = () => {
                                                     <TableCell className="px-5 py-4 text-center whitespace-nowrap">
                                                         <div className="inline-flex flex-col items-center gap-0.5 text-xs">
                                                             <span className="font-medium text-gray-dark dark:text-light-accent">
-                                                                {getDateInfo(schedule.startAt).dateLong}
+                                                                {getDateInfo(appointment.startAt).dateLong}
                                                             </span>
                                                             <span className="inline-flex items-center gap-1 system-text-theme-light-gray">
                                                                 <Clock className="size-3 text-brand" />
-                                                                {format(parseISO(schedule.startAt), "HH:mm")} -{" "}
-                                                                {schedule.endAt
-                                                                    ? format(parseISO(schedule.endAt), "HH:mm")
+                                                                {format(parseISO(appointment.startAt), "HH:mm")} -{" "}
+                                                                {appointment.endAt
+                                                                    ? format(parseISO(appointment.endAt), "HH:mm")
                                                                     : "xx:xx"}
                                                             </span>
                                                         </div>
@@ -429,13 +429,13 @@ const SchedulesBoard: React.FC = () => {
                                                         <div className="flex flex-col items-center gap-1">
                                                             <span className="text-sm font-bold text-gray-dark dark:text-light-accent">
                                                                 {formatCurrency(
-                                                                    schedule.finalPrice,
-                                                                    schedule.currency
+                                                                    appointment.finalPrice,
+                                                                    appointment.currency
                                                                 )}
                                                             </span>
                                                             <Badge
                                                                 color={
-                                                                    schedule.paymentStatus === "paid"
+                                                                    appointment.paymentStatus === "paid"
                                                                         ? "success"
                                                                         : "warning"
                                                                 }
@@ -444,7 +444,7 @@ const SchedulesBoard: React.FC = () => {
                                                                 dot={false}
                                                             >
                                                                 {translatePaymentStatus[
-                                                                    schedule.paymentStatus || "pending"
+                                                                    appointment.paymentStatus || "pending"
                                                                 ]}
                                                             </Badge>
                                                         </div>
@@ -453,21 +453,21 @@ const SchedulesBoard: React.FC = () => {
                                                     {/* 5. Estado */}
                                                     <TableCell className="px-5 py-4 text-center whitespace-nowrap">
                                                         <Badge
-                                                            color={STATUS_BADGE_COLOR[schedule.status]}
+                                                            color={STATUS_BADGE_COLOR[appointment.status]}
                                                             variant="light"
                                                             size="xs"
                                                         >
-                                                            {translateStatusSchedule[schedule.status]}
+                                                            {translateStatusAppointment[appointment.status]}
                                                         </Badge>
                                                     </TableCell>
 
                                                     {/* 6. Acciones */}
                                                     <TableCell className="px-5 py-4 text-right whitespace-nowrap">
                                                         <ButtonsActions
-                                                            editFunction={() => handleOpenEdit(schedule)}
+                                                            editFunction={() => handleOpenEdit(appointment)}
                                                             editTooltip="Editar cita"
                                                             deleteFunction={() =>
-                                                                handleDeleteSchedule(schedule.id)
+                                                                handleDeleteAppointment(appointment.id)
                                                             }
                                                             deleteTooltip="Eliminar cita"
                                                         />
@@ -492,10 +492,10 @@ const SchedulesBoard: React.FC = () => {
             </div>
 
             {/* MODAL CREAR / EDITAR CITA */}
-            <AddOrEditScheduleModal
+            <AddOrEditAppointmentsModal
                 isOpen={isFormModalOpen}
                 onClose={() => setIsFormModalOpen(false)}
-                scheduleToEdit={scheduleToEdit}
+                appointmentToEdit={appointmentToEdit}
                 initialDate={prefillSlot.date}
                 initialStartTime={prefillSlot.startTime}
                 onSuccessFeedback={(message) => setFeedback({ variant: "success", message })}
@@ -503,10 +503,10 @@ const SchedulesBoard: React.FC = () => {
             />
 
             {/* MODAL DETALLE Y CAMBIO DE ESTATUS */}
-            <ScheduleDetailModal
-                schedule={selectedSchedule}
-                onClose={() => setSelectedSchedule(null)}
-                onEdit={(sc) => handleOpenEdit(sc)}
+            <AppointmentsDetailModal
+                appointment={selectedAppointment}
+                onClose={() => setSelectedAppointment(null)}
+                onEdit={(apt) => handleOpenEdit(apt)}
                 onSuccessFeedback={(message) => setFeedback({ variant: "success", message })}
                 onErrorFeedback={(message) => setFeedback({ variant: "error", message })}
             />
@@ -526,4 +526,4 @@ const SchedulesBoard: React.FC = () => {
     );
 };
 
-export default SchedulesBoard;
+export default AppointmentsBoard;

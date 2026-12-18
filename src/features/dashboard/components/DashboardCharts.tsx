@@ -5,7 +5,7 @@ import type { ApexOptions } from "apexcharts";
 import { BarChart3, PieChart } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { DashboardActionService, type DateRangeFilter } from "../services";
-import type { StatusSchedule } from "@/types/systemTypes";
+import type { StatusAppointment } from "@/types/systemTypes";
 import { useHeadquarterStore } from "@/store/useHeadquarterStore";
 import { useUserStore } from "@/store/useUserStore";
 import { useTheme } from "@/context/ThemeContext";
@@ -18,7 +18,7 @@ const ReactApexChart = dynamic(() => import("react-apexcharts"), {
 });
 
 // Paleta alineada con las variables de src/app/globals.css
-const STATUS_CHART_COLOR: Record<StatusSchedule, string> = {
+const STATUS_CHART_COLOR: Record<StatusAppointment, string> = {
     confirmed: "#0284c7", // --color-blue-light
     completed: "#10b981", // --color-success
     in_progress: "#6366f1", // --color-brand
