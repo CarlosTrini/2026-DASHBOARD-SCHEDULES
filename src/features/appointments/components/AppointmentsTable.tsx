@@ -15,7 +15,8 @@ import {
 } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { AppointmentsActionService, type AppointmentEnriched } from "../services";
+import { AppointmentsActionService } from "../services";
+import type { AppointmentEnriched } from "@/types/apiTypes";
 import { StaffActionService } from "../../staff/services";
 import type { StatusAppointment } from "@/types/systemTypes";
 import { useHeadquarterStore } from "@/store/useHeadquarterStore";

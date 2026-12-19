@@ -1,5 +1,5 @@
 // import { apiClient } from "@/lib/axios";
-import type { Client, ClientHistory, Appointments } from "@/types/systemTypes";
+import type { Client, ClientHistory } from "@/types/systemTypes";
 import {
     mockClients,
     mockClientHistory,
@@ -10,27 +10,15 @@ import {
     mockStaff,
 } from "@/utils/fakeData";
 import { makePagination } from "@/lib/api/paginationApi";
-import type { ResponseDataPaginated } from "@/types/apiTypes";
+import type {
+    AppointmentDetailEnriched,
+    ClientHistoryEnriched,
+    ClientHistoryPayload,
+    ClientMetrics,
+    ClientPayload,
+    ResponseDataPaginated,
+} from "@/types/apiTypes";
 import { getDateInfo } from "@/utils/dates";
-
-export interface ClientMetrics {
-    total: number;
-    active: number;
-    inactive: number;
-    blocked: number;
-    withNoShows: number;
-    activePercentage: number;
-}
-
-export type ClientPayload = Omit<
-    Client,
-    "id" | "idOrganization" | "noShowCount" | "lastVisitAt" | "completedCount" | "nextAppointmentAt" | "createdAt" | "updatedAt"
-> & {
-    id?: string;
-    idOrganization?: string;
-    createdAt?: string;
-    updatedAt?: string;
-};
 
 // Deriva estadísticas de solo lectura desde mockAppointments (espejo de vista v_client_stats)
 const enrichClientWithStats = (client: Client): Client => {
@@ -58,20 +46,6 @@ const enrichClientWithStats = (client: Client): Client => {
         nextAppointmentAt,
     };
 };
-
-export interface ClientHistoryEnriched extends ClientHistory {
-    staffName: string;
-    serviceName?: string;
-    headquarterName: string;
-}
-
-export interface AppointmentDetailEnriched extends Appointments {
-    staffName: string;
-    serviceName: string;
-    headquarterName: string;
-}
-
-export type ClientHistoryPayload = Omit<ClientHistory, "id" | "createdAt" | "updatedAt">;
 
 const resolveStaffName = (idStaff: string) => {
     const staff = mockStaff.find((s) => s.id === idStaff);

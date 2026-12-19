@@ -117,7 +117,7 @@ export default function UserDropdown() {
             <DropdownItem
               onItemClick={closeDropdown}
               tag="a"
-              href="/profile"
+              href={ROUTES_LINKS.profile_route}
               className="group flex items-center gap-2.5 rounded-lg px-3 py-2 text-theme-sm font-medium text-gray-dark hover:bg-light hover:text-gray-dark dark:text-gray-light dark:hover:bg-light-accent/5 dark:hover:text-gray-light"
             >
               <User className="h-4 w-4 text-gray dark:text-gray-light" />

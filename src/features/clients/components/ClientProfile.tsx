@@ -28,11 +28,11 @@ import {
     User,
 } from "lucide-react";
 
-import {
-    ClientsActionService,
-    type ClientHistoryEnriched,
-    type AppointmentDetailEnriched,
-} from "../services";
+import { ClientsActionService } from "../services";
+import type {
+    ClientHistoryEnriched,
+    AppointmentDetailEnriched,
+} from "@/types/apiTypes";
 import {
     AddClientHistoryData,
     AddClientHistoryDefault,

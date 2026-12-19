@@ -7,7 +7,8 @@ import {
     Users,
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { DashboardActionService, type DateRangeFilter } from "../services";
+import { DashboardActionService } from "../services";
+import type { DateRangeFilter } from "@/types/apiTypes";
 import { useHeadquarterStore } from "@/store/useHeadquarterStore";
 import { useUserStore } from "@/store/useUserStore";
 import { formatCurrency } from "@/utils/utils";

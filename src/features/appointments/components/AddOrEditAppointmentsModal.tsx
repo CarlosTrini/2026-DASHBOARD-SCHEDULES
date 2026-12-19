@@ -18,7 +18,8 @@ import {
     UserPlus,
 } from "lucide-react";
 
-import { AppointmentsActionService, type AppointmentEnriched } from "../services";
+import { AppointmentsActionService } from "../services";
+import type { AppointmentEnriched } from "@/types/apiTypes";
 import {
     AddUpdateAppointmentData,
     AddUpdateAppointmentDefault,

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { format, parseISO } from "date-fns";
 import { Calendar, Clock, ArrowRight, User } from "lucide-react";
-import type { AppointmentEnriched } from "@/features/appointments/services";
+import type { AppointmentEnriched } from "@/types/apiTypes";
 import type { StatusAppointment } from "@/types/systemTypes";
 import { ROUTES_LINKS } from "@/utils/constants";
 import { translateStatusAppointment } from "@/utils/systemCatalogs";

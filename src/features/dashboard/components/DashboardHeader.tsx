@@ -8,7 +8,7 @@ import { ROUTES_LINKS } from "@/utils/constants";
 import { getDateInfo } from "@/utils/dates";
 import Button from "@/components/ui/button/Button";
 import { useState } from "react";
-import type { AppointmentEnriched } from "@/features/appointments/services";
+import type { AppointmentEnriched } from "@/types/apiTypes";
 import AddOrEditAppointmentsModal from "@/features/appointments/components/AddOrEditAppointmentsModal";
 import AddOrEditClientModal from "@/features/clients/components/AddOrEditClientModal";
 import type { Feedback } from "@/types/systemTypes";

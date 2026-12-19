@@ -24,7 +24,8 @@ import {
     XCircle,
 } from "lucide-react";
 
-import { AppointmentsActionService, type AppointmentEnriched } from "../services";
+import { AppointmentsActionService } from "../services";
+import type { AppointmentEnriched } from "@/types/apiTypes";
 import { ServicesActionService } from "../../services/services";
 import type {
     AppointmentServiceItem,

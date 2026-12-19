@@ -1,12 +1,7 @@
 import type { authLoginData } from "../signin/schemas/authLoginSchema";
 // FAKE DATA
 import { mockOrganizations, mockStaff } from "@/utils/fakeData";
-import type { Organization, UserSystem } from "@/types/systemTypes";
-
-export interface AuthLoginResponse {
-    user: UserSystem;
-    organization: Organization | null;
-}
+import type { AuthLoginResponse } from "@/types/apiTypes";
 
 export const AuthActionService = {
 

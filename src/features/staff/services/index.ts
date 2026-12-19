@@ -1,11 +1,11 @@
 // import { apiClient } from "@/lib/axios";
-import type { EffectiveStaffStatus, Staff, StaffTimeOff, TimeOffType } from "@/types/systemTypes";
+import type { EffectiveStaffStatus, Staff, StaffTimeOff } from "@/types/systemTypes";
 import type { StaffMetrics } from "../types/index";
 import type { AddUpdateStaffData } from "../schemas/AddUpdateStaffSchema";
 
 import { mockDelay, mockStaff, mockStaffTimeOff } from "@/utils/fakeData";
 import { makePagination } from "@/lib/api/paginationApi";
-import type { ResponseDataPaginated } from "@/types/apiTypes";
+import type { CreateStaffTimeOffPayload, ResponseDataPaginated } from "@/types/apiTypes";
 import { getDateInfo } from "@/utils/dates";
 
 // Resuelve effectiveStatus cruzando staff.status con ausencias vigentes en staff_time_off (v_staff_current_status)
@@ -28,15 +28,6 @@ const resolveStaffWithStatus = (staff: Staff): Staff => {
         currentTimeOff: activeTimeOff,
     };
 };
-
-export interface CreateStaffTimeOffPayload {
-    idOrganization: string;
-    idStaff: string;
-    type: TimeOffType;
-    startsAt: string;
-    endsAt: string;
-    reason?: string;
-}
 
 export const StaffActionService = {
     getAllStaff: async function (

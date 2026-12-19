@@ -12,8 +12,16 @@ import {
     startOfYear,
 } from "date-fns";
 import type { Days, AppointmentSource, StatusAppointment } from "@/types/systemTypes";
-import type { StatusHeadquarter } from "@/types/headquarters";
-import type { AppointmentEnriched } from "@/features/appointments/services";
+import type {
+    AppointmentEnriched,
+    DashboardChartsData,
+    DashboardKpisData,
+    DashboardOperationsData,
+    DateRangeFilter,
+    HeadquarterSummaryItem,
+    IncomeSummaryRow,
+    UpcomingFollowup,
+} from "@/types/apiTypes";
 import {
     mockClientHistory,
     mockClients,
@@ -29,75 +37,6 @@ import {
     translateAppointmentSource,
     translateStatusAppointment,
 } from "@/utils/systemCatalogs";
-
-export interface DateRangeFilter {
-    startDate: string; // ISO 8601 inicio del rango
-    endDate: string;   // ISO 8601 fin del rango
-}
-
-export interface IncomeSummaryRow {
-    key: "today" | "week" | "month" | "year";
-    label: string;
-    paidRevenue: number;
-    pendingRevenue: number;
-    appointmentsCount: number;
-}
-
-export interface DashboardKpisData {
-    periodTotal: number;
-    periodConfirmed: number;
-    periodInProgress: number;
-    periodPending: number;
-    paidRevenue: number;
-    pendingRevenue: number;
-    attendanceRate: number;
-    noShowAndCancelled: number;
-    staffWorkingToday: number;
-    totalBranchStaff: number;
-}
-
-export interface UpcomingFollowup {
-    id: string;
-    idClient: string;
-    clientName: string;
-    clientPhone: string;
-    title: string;
-    recommendedDate: string;
-}
-
-export interface DashboardOperationsData {
-    todayAppointments: AppointmentEnriched[];
-    pendingToConfirm: AppointmentEnriched[];
-    upcomingFollowups: UpcomingFollowup[];
-}
-
-export interface DashboardChartsData {
-    statusDistribution: {
-        labels: string[];
-        series: number[];
-        statuses: StatusAppointment[];
-    };
-    topServices: {
-        labels: string[];
-        quantities: number[];
-    };
-    sourceDistribution: {
-        labels: string[];
-        series: number[];
-    };
-}
-
-export interface HeadquarterSummaryItem {
-    id: string;
-    name: string;
-    city: string;
-    status: StatusHeadquarter;
-    isMain?: boolean;
-    totalAppointments: number;
-    todayAppointments: number;
-    paidRevenue: number;
-    activeStaff: number;
-}
 
 // Enriquece una cita con nombres legibles de cliente, colaborador, sede, pagos y resumen de servicios
 const enrichAppointmentItem = (appointment: (typeof mockAppointments)[number]): AppointmentEnriched => {

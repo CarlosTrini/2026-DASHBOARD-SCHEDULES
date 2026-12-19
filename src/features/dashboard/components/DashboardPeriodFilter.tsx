@@ -13,7 +13,7 @@ import {
     startOfYear,
 } from "date-fns";
 import { CalendarRange, SlidersHorizontal } from "lucide-react";
-import type { DateRangeFilter } from "../services";
+import type { DateRangeFilter } from "@/types/apiTypes";
 import DatePicker from "@/components/form/picker/date-picker";
 import type { DashboardPeriodPreset } from "@/types/systemTypes";
 import { PERIOD_DASHBOARD_CATALOG } from "@/utils/systemCatalogs";

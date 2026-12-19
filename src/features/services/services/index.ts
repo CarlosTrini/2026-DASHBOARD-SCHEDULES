@@ -2,24 +2,12 @@
 import type { Service, ServiceCategory } from "@/types/systemTypes";
 import { mockDelay, mockOrganizations, mockServiceCategories, mockServices } from "@/utils/fakeData";
 import { makePagination } from "@/lib/api/paginationApi";
-import type { ResponseDataPaginated } from "@/types/apiTypes";
+import type {
+    ResponseDataPaginated,
+    ServiceMetrics,
+    ServicePayload,
+} from "@/types/apiTypes";
 import { getDateInfo } from "@/utils/dates";
-
-export interface ServiceMetrics {
-    total: number;
-    available: number;
-    unavailable: number;
-    withDiscount: number;
-    averagePrice: number;
-    availablePercentage: number;
-}
-
-export type ServicePayload = Omit<Service, "id" | "idOrganization" | "createdAt" | "updatedAt"> & {
-    id?: string;
-    idOrganization?: string;
-    createdAt?: string;
-    updatedAt?: string;
-};
 
 export const ServicesActionService = {
     getAllServices: async function (

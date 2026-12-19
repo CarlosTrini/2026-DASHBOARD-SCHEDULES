@@ -11,7 +11,7 @@ import IncomeSummaryTable from "./components/IncomeSummaryTable";
 import DashboardOperations from "./components/DashboardOperations";
 import DashboardCharts from "./components/DashboardCharts";
 import MultiHeadquartersSummary from "./components/MultiHeadquartersSummary";
-import type { DateRangeFilter } from "./services";
+import type { DateRangeFilter } from "@/types/apiTypes";
 import type { DashboardPeriodPreset, Feedback } from "@/types/systemTypes";
 import { PERIOD_DASHBOARD_CATALOG } from "@/utils/systemCatalogs";
 

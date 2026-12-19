@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { DashboardActionService } from "../services";
-import type { AppointmentEnriched } from "@/features/appointments/services";
+import type { AppointmentEnriched } from "@/types/apiTypes";
 import { useHeadquarterStore } from "@/store/useHeadquarterStore";
 import { useUserStore } from "@/store/useUserStore";
 import Fallback from "@/components/fallbackQuery/Fallback";

@@ -4,8 +4,6 @@ import type {
     Appointments,
     AppointmentServiceItem,
     Payment,
-    PaymentKind,
-    PaymentMethod,
     PaymentStatusAppointment,
     StatusAppointment,
 } from "@/types/systemTypes";
@@ -20,56 +18,14 @@ import {
     mockStaff,
 } from "@/utils/fakeData";
 import { makePagination } from "@/lib/api/paginationApi";
-import type { ResponseDataPaginated } from "@/types/apiTypes";
+import type {
+    AddPaymentPayload,
+    AppointmentEnriched,
+    AppointmentMetrics,
+    AppointmentPayload,
+    ResponseDataPaginated,
+} from "@/types/apiTypes";
 import { getDateInfo } from "@/utils/dates";
-
-export interface AppointmentEnriched extends Appointments {
-    clientName: string;
-    clientPhone: string;
-    staffName: string;
-    serviceName: string;
-    headquarterName: string;
-    payments: Payment[];
-    amountPaid: number;
-    paymentStatus: PaymentStatusAppointment;
-}
-
-export interface AppointmentMetrics {
-    total: number;
-    today: number;
-    confirmed: number;
-    pending: number;
-    completed: number;
-    cancelled: number;
-    estimatedRevenue: number;
-    completionRate: number;
-}
-
-export type AppointmentPayload = Omit<
-    Appointments,
-    "id" | "durationMinutes" | "price" | "finalPrice" | "amountPaid" | "paymentStatus" | "createdAt" | "updatedAt"
-> & {
-    id?: string;
-    durationMinutes?: number;
-    price?: number;
-    finalPrice?: number;
-    initialPaymentAmount?: number;
-    initialPaymentMethod?: PaymentMethod;
-    createdAt?: string;
-    updatedAt?: string;
-};
-
-export interface AddPaymentPayload {
-    idAppointment: string;
-    idOrganization: string;
-    kind: PaymentKind;
-    method: PaymentMethod;
-    amount: number;
-    currency?: string;
-    reference?: string;
-    notes?: string;
-    receivedByStaffId?: string | null;
-}
 
 const formatServicesSummary = (items: AppointmentServiceItem[]): string => {
     if (!items || items.length === 0) return "Sin servicios";

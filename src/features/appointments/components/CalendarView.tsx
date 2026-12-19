@@ -20,7 +20,8 @@ import { useMemo } from "react";
 import Fallback from "@/components/fallbackQuery/Fallback";
 import Skeleton from "@/components/skeleton/Skeleton";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { type AppointmentEnriched, AppointmentsActionService } from "../services";
+import { AppointmentsActionService } from "../services";
+import type { AppointmentEnriched } from "@/types/apiTypes";
 import { useHeadquarterStore } from "@/store/useHeadquarterStore";
 import { useUserStore } from "@/store/useUserStore";
 

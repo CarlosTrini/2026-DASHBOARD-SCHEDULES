@@ -187,6 +187,7 @@ export const ROUTES_LINKS = {
     services_route: `${PREFIX_PATH_ADMIN}/services`,
     service_edit_route: (id: string | number) => `${PREFIX_PATH_ADMIN}/services/${id}`,
     service_new_route: `${PREFIX_PATH_ADMIN}/services/new`,
+    profile_route: `${PREFIX_PATH_ADMIN}/profile`,
 };
 
 export const TRANSLATE_DAYS = {
