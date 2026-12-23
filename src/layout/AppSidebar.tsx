@@ -93,17 +93,17 @@ const navigationSections: NavigationSection[] = [
       }
     ],
   },
-  // {
-  //   title: "UI",
-  //   items: [
-  //     {
-  //       key: "elements-ui",
-  //       label: "Elementos UI",
-  //       icon: <Layers className="h-5 w-5" />,
-  //       path: `/admin/elements-ui`,
-  //     },
-  //   ],
-  // },
+  {
+    title: "UI",
+    items: [
+      {
+        key: "elements-ui",
+        label: "Elementos UI",
+        icon: <Layers className="h-5 w-5" />,
+        path: `/admin/elements-ui`,
+      },
+    ],
+  },
 ];
 
 

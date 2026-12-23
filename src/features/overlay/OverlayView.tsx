@@ -21,6 +21,9 @@ import type { Headquarters } from "@/types/headquarters";
 import Badge from "@/components/ui/badge/Badge";
 import Avatar from "@/components/ui/avatar/Avatar";
 import AvatarText from "@/components/ui/avatar/AvatarText";
+import Fallback from "@/components/fallbackQuery/Fallback";
+import SwiperComponent, { SwiperSlide } from "@/components/swiper/SwiperComponent";
+import type { SwiperI } from "@/components/swiper/swiperType";
 
 // ICONS
 import {
@@ -60,6 +63,7 @@ export default function OverlayView() {
         data: dataHq,
         isLoading,
         isError,
+        error,
         refetch,
     } = useQuery({
         queryKey: ['headquarterbyid', hqIds],
@@ -82,14 +86,6 @@ export default function OverlayView() {
         }, 250);
     };
 
-    // Evalúa si no hay datos de forma segura (sin confundir 0 o false con vacío)
-    const isNoData = (dataHq: Headquarters[] | undefined) => {
-        if (dataHq === undefined || dataHq === null) return true;
-        if (Array.isArray(dataHq) && dataHq.length === 0) return true;
-        if (typeof dataHq === 'object' && Object.keys(dataHq).length === 0) return true;
-        return false;
-    };
-
     // HANDLER LOGOUT
     const handleLogout = () => {
         clearAllSession();
@@ -101,14 +97,36 @@ export default function OverlayView() {
 
     const userName = userInfo?.name ? `${userInfo.name} ${userInfo?.lastName || ''}`.trim() : 'Colaborador';
 
+    // Configuración responsive del slider de sedes (sin paginación, solo flechas)
+    const overlaySwiperOptions: SwiperI = {
+        slidesPerView: 1,
+        spaceBetween: 16,
+        loop: false,
+        autoplay: false,
+        watchOverflow: true,
+        centerInsufficientSlides: true,
+        breakpoints: {
+            768: {
+                // md
+                slidesPerView: 2,
+                spaceBetween: 20,
+            },
+            // 1256: {
+            //     // lg / xl+
+            //     slidesPerView: 3,
+            //     spaceBetween: 20,
+            // },
+        },
+    };
+
     return (
-        <div className="fixed inset-0 z-99999 overflow-y-auto bg-black/80 backdrop-blur-md flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8 select-none">
+        <div className="fixed inset-0 z-99999 overflow-hidden bg-black/80 backdrop-blur-md flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8 select-none">
             {/* AMBIENT GLOW EFFECTS */}
             <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-137.5 h-87.5 bg-brand/20 blur-[130px] rounded-full pointer-events-none -z-10" />
             <div className="absolute bottom-10 right-10 w-75 h-75 bg-brand-light/10 blur-[100px] rounded-full pointer-events-none -z-10" />
 
             {/* CONTENEDOR PRINCIPAL GLASSMORPHISM */}
-            <div className="relative z-10 w-full max-w-3xl bg-white/95 dark:bg-[#121620]/95 backdrop-blur-2xl border border-white/40 dark:border-white/10 rounded-3xl shadow-2xl p-6 sm:p-8 md:p-10 my-auto ring-1 ring-black/5 dark:ring-white/5 transition-all">
+            <div className="relative z-10 w-full max-w-4xl bg-white/95 dark:bg-[#121620]/95 backdrop-blur-2xl border border-white/40 dark:border-white/10 rounded-3xl shadow-2xl p-6 sm:p-8 md:p-10 my-auto ring-1 ring-black/5 dark:ring-white/5 transition-all">
 
                 {/* HEADER / USER BAR */}
                 <div className="flex flex-wrap items-center justify-between gap-3 pb-6 border-b border-gray/10 dark:border-white/10">
@@ -164,71 +182,67 @@ export default function OverlayView() {
 
                 {/* GRID DE SEDES / ESTADO DE CARGA */}
                 <div className="my-6 sm:my-8">
-                    {/* LOADING */}
-                    {
-                        isLoading && !isError
-                        && (
-                            // SKELETON LOADERS
-                            <>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    {[1, 2].map((n) => (
-                                        <div
-                                            key={n}
-                                            className="p-5 rounded-2xl border border-gray/15 dark:border-white/10 bg-light-accent/50 dark:bg-white/2 animate-pulse space-y-4"
-                                        >
-                                            <div className="flex items-center gap-3">
-                                                <div className="w-12 h-12 rounded-xl bg-gray/20 dark:bg-gray/30" />
-                                                <div className="space-y-2 flex-1">
-                                                    <div className="h-4 bg-gray/20 dark:bg-gray/30 rounded w-3/4" />
-                                                    <div className="h-3 bg-gray/15 dark:bg-gray/25 rounded w-1/2" />
-                                                </div>
-                                            </div>
-                                            <div className="space-y-1.5 pt-2">
-                                                <div className="h-3 bg-gray/15 dark:bg-gray/25 rounded w-full" />
-                                                <div className="h-3 bg-gray/15 dark:bg-gray/25 rounded w-2/3" />
+                    <Fallback
+                        id="overlay-headquarters-fallback"
+                        isLoading={isLoading}
+                        isError={isError}
+                        data={dataHq}
+                        errorMsg={error?.message || "Ocurrió un error al cargar tus sedes asignadas."}
+                        onRetry={() => refetch()}
+                        customLoader={
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                {[1, 2].map((n) => (
+                                    <div
+                                        key={n}
+                                        className="p-5 rounded-2xl border border-gray/15 dark:border-white/10 bg-light-accent/50 dark:bg-white/2 animate-pulse space-y-4"
+                                    >
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-12 h-12 rounded-xl bg-gray/20 dark:bg-gray/30" />
+                                            <div className="space-y-2 flex-1">
+                                                <div className="h-4 bg-gray/20 dark:bg-gray/30 rounded w-3/4" />
+                                                <div className="h-3 bg-gray/15 dark:bg-gray/25 rounded w-1/2" />
                                             </div>
                                         </div>
-                                    ))}
-                                </div>
-                                <div className="loader"></div>
-                            </>
-                        )
-                    }
+                                        <div className="space-y-1.5 pt-2">
+                                            <div className="h-3 bg-gray/15 dark:bg-gray/25 rounded w-full" />
+                                            <div className="h-3 bg-gray/15 dark:bg-gray/25 rounded w-2/3" />
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        }
+                        noDataPlaceholder={
+                            <div className="text-center py-10 px-4">
+                                <Building2 className="w-10 h-10 text-gray/40 mx-auto mb-2" />
+                                <p className="text-sm font-semibold text-gray-dark dark:text-white">
+                                    No se encontraron sedes asociadas a tu cuenta.
+                                </p>
+                                <p className="text-xs text-gray dark:text-gray-light mt-1">
+                                    Por favor contacta al administrador del sistema para que asigne tus sucursales.
+                                </p>
+                            </div>
+                        }
+                    >
+                        {/* CARRUSEL DE SEDES */}
+                        <SwiperComponent
+                            optionsSwiper={overlaySwiperOptions}
+                            classSwiperWrapperUser="px-9 sm:px-11"
+                            classSwiperUser="w-full"
+                            classNavigationUser="!size-8 after:!text-base !text-brand dark:!text-brand-light"
+                            navigationUser={true}
+                            paginationUser={false}
+                        >
+                            {dataHq && dataHq.map((headquarter) => {
+                                const isCurrent = currentHeadquarter?.id === headquarter.id;
+                                const isSelected = selectedHqId === headquarter.id;
 
-
-                    {/* 2. ESTADO DE ERROR */}
-                    {!isLoading && isError && (
-                        <div className="text-center py-8 px-4 rounded-2xl border border-error/20 bg-error/5">
-                            <p className="text-sm font-semibold text-error mb-2">
-                                Ocurrió un error al cargar tus sedes asignadas.
-                            </p>
-                            <button
-                                type="button"
-                                onClick={() => refetch()}
-                                className="text-xs font-bold text-brand hover:underline cursor-pointer"
-                            >
-                                Reintentar cargar sedes
-                            </button>
-                        </div>
-                    )
-                    }
-
-                    {/* 3. CON DATOS EXITOSOS */}
-                    {
-                        !isLoading && !isError && !isNoData(dataHq) && (
-                            // TARJETAS DE SEDES
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-                                {dataHq && dataHq.map((headquarter) => {
-                                    const isCurrent = currentHeadquarter?.id === headquarter.id;
-                                    const isSelected = selectedHqId === headquarter.id;
-
-                                    return (
+                                return (
+                                    <SwiperSlide key={headquarter.id} className="h-auto py-2">
                                         <button
-                                            key={headquarter.id}
                                             type="button"
                                             disabled={selectedHqId !== null}
                                             onClick={() => handleSelectHeadquarter(headquarter)}
-                                            className={`group text-left p-5 sm:p-6 rounded-2xl border transition-all duration-300 relative overflow-hidden cursor-pointer flex flex-col justify-between ${isSelected
+                                            className={`group w-full h-full text-left p-5 sm:p-6 rounded-2xl border transition-all duration-300 relative overflow-hidden cursor-pointer flex flex-col justify-between ${isSelected
                                                 ? 'bg-brand/10 dark:bg-brand/15 border-brand ring-2 ring-brand shadow-lg scale-[1.01]'
                                                 : isCurrent
                                                     ? 'bg-brand/4 dark:bg-brand/8 border-brand/50 hover:border-brand hover:shadow-xl hover:-translate-y-1'
@@ -254,7 +268,7 @@ export default function OverlayView() {
                                                     ) : null}
                                                 </div>
 
-                                                <h3 className="text-base sm:text-lg font-bold text-gray-dark dark:text-white group-hover:text-brand transition-colors line-clamp-1">
+                                                <h3 className="text-base  sm:text-lg font-bold text-gray-dark dark:text-white group-hover:text-brand transition-colors lg:line-clamp-1">
                                                     {headquarter.name}
                                                 </h3>
 
@@ -291,25 +305,11 @@ export default function OverlayView() {
                                                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                                             </div>
                                         </button>
-                                    );
-                                })}
-                            </div>
-                        )
-                    }
-
-                    {/* NO DATA */}
-                    {
-                        !isLoading && !isError && isNoData(dataHq) && (
-                            <div className="text-center py-10 px-4">
-                                <Building2 className="w-10 h-10 text-gray/40 mx-auto mb-2" />
-                                <p className="text-sm font-semibold text-gray-dark dark:text-white">
-                                    No se encontraron sedes asociadas a tu cuenta.
-                                </p>
-                                <p className="text-xs text-gray dark:text-gray-light mt-1">
-                                    Por favor contacta al administrador del sistema para que asigne tus sucursales.
-                                </p>
-                            </div>
-                        )}
+                                    </SwiperSlide>
+                                );
+                            })}
+                        </SwiperComponent>
+                    </Fallback>
                 </div>
 
                 {/* FOOTER */}

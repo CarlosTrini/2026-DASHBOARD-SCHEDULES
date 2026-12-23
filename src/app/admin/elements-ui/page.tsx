@@ -45,6 +45,8 @@ import {
 import Tooltip from "@/components/ui/tooltip/Tooltip";
 import Fallback from "@/components/fallbackQuery/Fallback";
 import Skeleton from "@/components/skeleton/Skeleton";
+import SwiperComponent, { SwiperSlide } from "@/components/swiper/SwiperComponent";
+import type { SwiperI } from "@/components/swiper/swiperType";
 
 // Icons
 import {
@@ -56,6 +58,7 @@ import {
   Plus,
   Activity,
   Inbox,
+  GalleryHorizontal,
 } from "lucide-react";
 
 export default function ElementsUiPage() {
@@ -74,6 +77,49 @@ export default function ElementsUiPage() {
     openModal,
     closeModal,
   } = useModal(false);
+
+  // Configuración y datos de ejemplo para SwiperComponent
+  const demoSwiperOptions: SwiperI = {
+    slidesPerView: 1,
+    spaceBetween: 16,
+    loop: true,
+    autoplay: {
+      delay: 3000,
+      disableOnInteraction: false,
+      pauseOnMouseEnter: true,
+    },
+    breakpoints: {
+      640: { slidesPerView: 2, spaceBetween: 16 },
+      1024: { slidesPerView: 3, spaceBetween: 20 },
+    },
+  };
+
+  const demoSwiperItems = [
+    {
+      id: "sw-1",
+      badge: "Agenda",
+      title: "Calendario Interactivo",
+      desc: "Vista semanal, mensual y diaria con bloques de horario configurables.",
+    },
+    {
+      id: "sw-2",
+      badge: "Multi-Sede",
+      title: "Gestión por Sucursal",
+      desc: "Cambia de sede desde el panel y filtra citas, personal y métricas al instante.",
+    },
+    {
+      id: "sw-3",
+      badge: "CRM",
+      title: "Expediente Digital",
+      desc: "Historial cronológico por cliente con notas, evidencias y seguimientos.",
+    },
+    {
+      id: "sw-4",
+      badge: "Finanzas",
+      title: "Cobros y Anticipos",
+      desc: "Control de pagos parciales, reembolsos y flujo de caja en tiempo real.",
+    },
+  ];
 
   // Countries for PhoneInput
   const phoneCountries = [
@@ -162,7 +208,7 @@ export default function ElementsUiPage() {
             </div>
             <p className="text-xs sm:text-sm text-gray dark:text-gray-light leading-relaxed">
               Referencia completa de todos los componentes modulares incluidos en el template.
-              Organizados por secciones funcionales: <strong>FORM</strong>, <strong>TABS</strong>, <strong>UI</strong> y <strong>FALLBACK & SKELETON</strong>.
+              Organizados por secciones funcionales: <strong>FORM</strong>, <strong>TABS</strong>, <strong>UI</strong>, <strong>FALLBACK & SKELETON</strong> y <strong>SWIPER</strong>.
             </p>
           </div>
 
@@ -191,6 +237,12 @@ export default function ElementsUiPage() {
               className="rounded-lg border border-gray-light bg-light px-3 py-1.5 text-xs font-semibold text-gray-dark hover:border-brand hover:text-brand dark:border-gray/30 dark:bg-black/30 dark:text-light dark:hover:border-brand-light transition-colors"
             >
               # 4. FALLBACK & SKELETON
+            </a>
+            <a
+              href="#section-swiper"
+              className="rounded-lg border border-gray-light bg-light px-3 py-1.5 text-xs font-semibold text-gray-dark hover:border-brand hover:text-brand dark:border-gray/30 dark:bg-black/30 dark:text-light dark:hover:border-brand-light transition-colors"
+            >
+              # 5. SWIPER
             </a>
           </div>
         </div>
@@ -1127,6 +1179,70 @@ export default function ElementsUiPage() {
             </div>
           </ComponentCard>
         </div>
+      </section>
+
+      {/* ========================================================= */}
+      {/* SECCIÓN 5: SWIPER (CARRUSEL / SLIDER)                     */}
+      {/* ========================================================= */}
+      <section id="section-swiper" className="space-y-6 scroll-mt-24">
+        <div className="flex items-center gap-2.5 border-b border-gray-light pb-3 dark:border-gray/30">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-light shadow-theme-xs">
+            <GalleryHorizontal className="h-4 w-4" />
+          </div>
+          <div>
+            <h2 className="text-base font-bold text-gray-dark dark:text-light tracking-tight">
+              5. Carrusel / Slider (src/components/swiper/*)
+            </h2>
+            <p className="text-xs text-gray dark:text-gray-light">
+              Wrapper ligero sobre swiper/react con autoplay, breakpoints responsivos, navegación y paginación opcionales.
+            </p>
+          </div>
+        </div>
+
+        <ComponentCard
+          title="SwiperComponent & SwiperSlide"
+          desc="Ejemplo con paginación (bullets), navegación por flechas y clases opcionales para controlar alto, ancho y espaciado."
+        >
+          <div className="space-y-5">
+            <SwiperComponent
+              optionsSwiper={demoSwiperOptions}
+              classSwiperWrapperUser="px-10 pb-10"
+              classSwiperUser="w-full"
+              classNavigationUser="!size-8 after:!text-base"
+              classPaginationUser="!bottom-0"
+              paginationUser={true}
+              navigationUser={true}
+            >
+              {demoSwiperItems.map((item) => (
+                <SwiperSlide key={item.id} className="h-auto">
+                  <article className="h-full rounded-xl border border-gray-light bg-light/60 p-5 dark:border-gray/30 dark:bg-black/25 flex flex-col justify-between gap-3">
+                    <div className="space-y-2">
+                      <Badge color="primary" variant="light" size="sm">
+                        {item.badge}
+                      </Badge>
+                      <h4 className="text-sm font-bold text-gray-dark dark:text-light">
+                        {item.title}
+                      </h4>
+                      <p className="text-xs text-gray dark:text-gray-light leading-relaxed">
+                        {item.desc}
+                      </p>
+                    </div>
+                  </article>
+                </SwiperSlide>
+              ))}
+            </SwiperComponent>
+
+            <div className="text-xs text-gray dark:text-gray-light bg-light-accent p-3 rounded-lg border border-gray/10 dark:bg-black-light space-y-1 font-mono overflow-x-auto">
+              <p className="text-gray-dark dark:text-light font-sans font-semibold">Uso básico:</p>
+              <p>{`import SwiperComponent, { SwiperSlide } from "@/components/swiper/SwiperComponent";`}</p>
+              <p>{`<SwiperComponent optionsSwiper={options} classSwiperWrapperUser="px-10 pb-10" paginationUser navigationUser>`}</p>
+              <p className="pl-4">{`{items.map((item) => (`}</p>
+              <p className="pl-8">{`<SwiperSlide key={item.id} className="h-auto">...</SwiperSlide>`}</p>
+              <p className="pl-4">{`))}`}</p>
+              <p>{`</SwiperComponent>`}</p>
+            </div>
+          </div>
+        </ComponentCard>
       </section>
     </div>
   );

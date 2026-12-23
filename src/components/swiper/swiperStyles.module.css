@@ -1,0 +1,20 @@
+.classSwiperWrapper {
+    position: relative;
+    width: 100%;
+}
+
+.classSwiper {
+    width: 100%;
+    height: 100%;
+}
+
+/* Personalización base de bullets (scoped al componente) */
+.classSwiperWrapper :global(.swiper-pagination-bullet) {
+    background: var(--color-brand, #465fff);
+    opacity: 0.45;
+}
+
+.classSwiperWrapper :global(.swiper-pagination-bullet-active) {
+    background: var(--color-brand, #465fff);
+    opacity: 1;
+}

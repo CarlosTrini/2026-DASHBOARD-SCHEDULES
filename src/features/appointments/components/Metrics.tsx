@@ -102,7 +102,7 @@ function Metrics() {
                     <div className="w-full h-2.5 rounded-full bg-gray-light dark:bg-gray/60 overflow-hidden flex">
                         <div
                             style={{ width: `${appointmentMetrics?.completionRate || 0}%` }}
-                            className="h-full bg-success transition-all duration-500 rounded-full"
+                            className="h-full bg-blue-light transition-all duration-500 rounded-full"
                         />
                     </div>
                 </article>
